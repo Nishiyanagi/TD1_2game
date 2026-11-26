@@ -139,6 +139,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Vector2 rightBottom = { halfWidth, halfHeight };
 
 
+	int controllerPushUIGraphHandle = Novice::LoadTexture("./");
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
