@@ -286,7 +286,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			player->Pos().x + player->Size().x * 0.5f,
 			player->Pos().y - player->Size().y * 0.5f));
 
-		rotateTheta += 0.2f;
+		rotateTheta += 0.4f;
 		Matrix3x3 rotateMatrix = MakeRotateMatrix(rotateTheta);
 		Matrix3x3 weaponTranslateMatrix = MakeTranslateMatrix(weapon->Pos()); // 2, 5. 移動
 
