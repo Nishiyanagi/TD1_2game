@@ -41,34 +41,19 @@ const char kWindowTitle[] = "1206_ゲームタイトル";
 
 
 // ワールド座標の矩形(pos は左上・Y上向き)をカメラ越しに描画する
-static void DrawWorldBox(const Camera& camera, const Vector2& pos, const Vector2& size,float rotate, const int graphHandle, unsigned int color)
+static void DrawWorldBox(const Camera& camera, const Vector2& pos, const Vector2& size, const int graphHandle, unsigned int color)
 {
-	const Vector2 leftTop = {	-size.x / 2.0f	,size.y / 2.0f };
-	const Vector2 rightTop = {	size.x /2.0f	,size.y / 2.0f };
-	const Vector2 leftBottom = { -size.x / 2.0f	,-size.y / 2.0f };
-	const Vector2 rightBottom = { size.x / 2.0f	, -size.y / 2.0f };
-	
-	Matrix3x3 rotateMatrix = MakeRotateMatrix(rotate);
-	Matrix3x3 translateMatrix = MakeTranslateMatrix(pos);
-	Matrix3x3 worldMatrix = Multiply(rotateMatrix, translateMatrix);
-
-	Vector2 screenLeftTop = camera.WorldToScreen(Transform(leftTop, worldMatrix));
-	Vector2 screenRightTop = camera.WorldToScreen(Transform(rightTop, worldMatrix));
-	Vector2 screenLeftBottom = camera.WorldToScreen(Transform(leftBottom, worldMatrix));
-	Vector2 screenRightBottom = camera.WorldToScreen(Transform(rightBottom, worldMatrix));
-	/*Novice::DrawBox(
-		static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
-		static_cast<int>(rightBottom.x - leftTop.x), static_cast<int>(rightBottom.y - leftTop.y),
-		0.0f, color, kFillModeSolid);*/
-
+	const Vector2 leftTop = camera.WorldToScreen(pos);
+	const Vector2 rightTop = camera.WorldToScreen({ pos.x + size.x, pos.y });
+	const Vector2 leftBottom = camera.WorldToScreen({ pos.x, pos.y - size.y });
+	const Vector2 rightBottom = camera.WorldToScreen({ pos.x + size.x, pos.y - size.y });
 
 	Novice::DrawQuad(
-		static_cast<int>(screenLeftTop.x), static_cast<int>(screenLeftTop.y),
-		static_cast<int>(screenRightTop.x), static_cast<int>(screenRightTop.y),
-		static_cast<int>(screenLeftBottom.x), static_cast<int>(screenLeftBottom.y),
-		static_cast<int>(screenRightBottom.x), static_cast<int>(screenRightBottom.y),
+		static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+		static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+		static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+		static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
 		0, 0, static_cast<int>(size.x), static_cast<int>(size.y), graphHandle, color);
-
 }
 
 // ワールド座標の回転した長方形(中心・大きさ・角度)をカメラ越しに描画する
@@ -212,6 +197,7 @@ static MenuInput ReadMenuInput(const char* keys, const char* preKeys, int& prevS
 
 Camera* camera;
 Player* player;
+Weapon* weapon;
 UIs* UI;
 
 // Windowsアプリでのエントリーポイント(main関数)
@@ -235,7 +221,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	EnemyCloud* enemycloud = nullptr;
 	EnemySpark* enemyspark = nullptr;
 	EnemyCentipede* enemycentipede = nullptr;
-	Weapon* weapon = nullptr;
 	// camera と player はグローバル変数(最初から nullptr)。startStage で作る
 		
 	
@@ -309,10 +294,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			kCameraY,            // minY: 今の見た目(地面が画面の800px)より下には行かない
 			kCameraY + 1000.0f); // maxY: 上方向にどこまでスクロールするか
 
-		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera,
-			Novice::LoadTexture("./NoviceResources/white1x1.png"));
+		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
 
-		Weapon* weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),
+		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),
 			Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png"));
 
 		enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
@@ -341,17 +325,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		};
 
 	
-	float halfWidth = weapon->Size().x / 2.0f;
+	/*float halfWidth = weapon->Size().x / 2.0f;
 	float halfHeight = weapon->Size().y / 2.0f;
 	Vector2 leftTop = { -halfWidth, -halfHeight };
 	Vector2 rightTop = { halfWidth, -halfHeight };
 	Vector2 leftBottom = { -halfWidth, halfHeight };
-	Vector2 rightBottom = { halfWidth, halfHeight };
+	Vector2 rightBottom = { halfWidth, halfHeight };*/
 
 
-	int controllerPushUIGraphHandle = Novice::LoadTexture("./");
+	/*int controllerPushUIGraphHandle = Novice::LoadTexture("./");
 	int controllerOffUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOffUI.png");
-	int controllerOnUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOnUI.png");
+	int controllerOnUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOnUI.png");*/
 
 
 	// ウィンドウの×ボタンが押されるまでループ
@@ -656,14 +640,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				player->Pos().x + player->Size().x * 0.5f,
 				player->Pos().y - player->Size().y * 0.5f));
 
-		rotateTheta += 0.4f;
-		Matrix3x3 rotateMatrix = MakeRotateMatrix(rotateTheta);
-		Matrix3x3 weaponTranslateMatrix = MakeTranslateMatrix(weapon->Pos()); // 2, 5. 移動
+			// ▼ ここに移動（ここなら weapon は必ず生成済み）
+			float halfWidth = weapon->Size().x / 2.0f;
+			float halfHeight = weapon->Size().y / 2.0f;
+			Vector2 leftTop = { -halfWidth, -halfHeight };
+			Vector2 rightTop = { halfWidth, -halfHeight };
+			Vector2 leftBottom = { -halfWidth, halfHeight };
+			Vector2 rightBottom = { halfWidth, halfHeight };
 
+			rotateTheta += 0.4f;
+			Matrix3x3 rotateMatrix = MakeRotateMatrix(rotateTheta);
+			Matrix3x3 weaponTranslateMatrix = MakeTranslateMatrix(weapon->Pos());
 
-			///
-			/// ↑更新処理ここまで
-			///
+					
 		Matrix3x3 weaponMatrix = Multiply(rotateMatrix,weaponTranslateMatrix);
 
 		Vector2 weaponLeftTopPos = Transform(leftTop,weaponMatrix);
@@ -703,14 +692,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					for (const ThunderBolt& bolt : bolts) {
 						if (!bolt.isVisible) { continue; }   // 点滅で消えているフレーム
 						DrawWorldBox(*camera, { bolt.rect.left, bolt.rect.top },
-							{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom }, 0.0f,
+							{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom },
 							enemycloud->GraphHandle(), bolt.isStriking ? 0xFFFF40ff : 0xFF2020B0);
 					}
 				}
 
 				// 雲本体(分裂中は2体)。攻撃の予兆中は黄色くなる
 				for (int i = 0; i < enemycloud->BodyCount(); ++i) {
-					DrawWorldBox(*camera, enemycloud->BodyPos(i), enemycloud->Size(), 0.0f, enemycloud->GraphHandle(),
+					DrawWorldBox(*camera, enemycloud->BodyPos(i), enemycloud->Size(), enemycloud->GraphHandle(),
 						enemycloud->IsTelegraphing() ? 0xFFE040ff : 0x8090B0ff);
 				}
 
@@ -758,7 +747,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 
 				// 本体。攻撃の予兆中は黄色くなる
-				DrawWorldBox(*camera, enemyspark->Pos(), enemyspark->Size(), 0.0f, enemyspark->GraphHandle(),
+				DrawWorldBox(*camera, enemyspark->Pos(), enemyspark->Size(), enemyspark->GraphHandle(),
 					enemyspark->IsTelegraphing() ? 0xFFE040ff : 0x60A0FFff);
 
 				// 単発弾
@@ -790,7 +779,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				CentipedeBigBeamDraw bigBeam{};
 				if (enemycentipede->GetBigBeam(bigBeam) && bigBeam.isVisible) {
 					DrawWorldBox(*camera, { bigBeam.rect.left, bigBeam.rect.top },
-						{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom }, 0.0f,
+						{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom },
 						whiteTexture, bigBeam.isFiring ? 0xA0F0FFff : 0xFF202060);
 				}
 
@@ -826,7 +815,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemycentipede->GetMinions(minions);
 					for (const Rect& rect : minions) {
 						DrawWorldBox(*camera, { rect.left, rect.top }, { rect.right - rect.left, rect.top - rect.bottom },
-							0.0f, whiteTexture, 0xA060C0ff);
+							whiteTexture, 0xA060C0ff);
 					}
 				}
 
@@ -843,25 +832,28 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 回復アイテム(ドロップ)
 			for (const HealDrop& drop : drops) {
 				if (drop.ShouldDraw()) {
-					DrawWorldBox(*camera, drop.Pos(), drop.Size(), 0.0f, drop.GraphHandle(), 0x60FF90ff);
+					DrawWorldBox(*camera, drop.Pos(), drop.Size(), drop.GraphHandle(), 0x60FF90ff);
 				}
 			}
 
 		if (weapon->IsFlying()) {//攻撃時
-			DrawWorldBox(*camera, player->Pos(), player->Size(), 0.0f, player->GraphHandle(), 0xD06060ff);
+			DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), 0xD06060ff);
 		}
 		else if (player->Defence()) {//ガード時
-			DrawWorldBox(*camera, player->Pos(), player->Size(), 0.0f, player->GraphHandle(), 0x6060D0ff);
+			DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), 0x6060D0ff);
 		}
 		else {//攻撃、ガード無し
-			DrawWorldBox(*camera, player->Pos(), player->Size(), 0.0f, player->GraphHandle(), WHITE);
+			DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), WHITE);
 		}
 
-		// 武器の描画
+		// 武器の描画（weapon->Pos() が左上基準の場合）
 		if (weapon->IsActive()) {
-			DrawWorldBox(*camera, weapon->Pos(), weapon->Size(),rotateTheta, weapon->GraphHandle(), 0xffffffff);
-
-			}
+			const Vector2 weaponCenter = {
+				weapon->Pos().x + weapon->Size().x * 0.5f,
+				weapon->Pos().y - weapon->Size().y * 0.5f
+			};
+			DrawWorldRotatedBox(*camera, weaponCenter, weapon->Size(), rotateTheta, weapon->GraphHandle(), 0xffffffff);
+		}
 
 			// 地面
 			DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
