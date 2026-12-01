@@ -193,8 +193,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	EnemyCloud* enemycloud = nullptr;
 	EnemySpark* enemyspark = nullptr;
 	Weapon* weapon = nullptr;
-	camera = nullptr;
-	player = nullptr;
+	// camera と player はグローバル変数(最初から nullptr)。startStage で作る
 
 	// どの敵が出ているか(ステージごとに、ステージを始めるときに決まる)
 	bool enableCloud = false;
@@ -350,6 +349,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		case SCENE_STAGE2:
 		case SCENE_STAGE3:
 		{
+			// 戦闘に必要なものが作られているか確認する(startStage で作る。万一ないときは、ステージ選択へ戻す)
+			if (camera == nullptr || player == nullptr || weapon == nullptr || enemycloud == nullptr || enemyspark == nullptr) {
+				nextScene = SCENE_STAGE_SELECT;
+				break;
+			}
+
 			///
 			/// ↓更新処理ここから
 			///
