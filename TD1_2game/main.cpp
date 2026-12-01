@@ -7,6 +7,7 @@
 #include "Theta.h"
 #include "Line.h"
 #include "EnemyCloud.h"
+#include "EnemySpark.h"   // 人型の敵
 #include "Random.h"
 #include "Collision.h"
 #include "Cooldown.h"
@@ -112,6 +113,77 @@ static void DrawWorldCircle(const Camera& camera, const Vector2& center, float r
 		0.0f, color, kFillModeSolid);
 }
 
+// ---- シーン ----
+enum SceneType {
+	SCENE_TITLE,         // タイトル
+	SCENE_STAGE_SELECT,  // ステージ選択(左から 人型 → 雲 → ムカデのような敵)
+	SCENE_STAGE1,        // 1ステージ目: 人型の敵
+	SCENE_STAGE2,        // 2ステージ目: 雲の敵
+	SCENE_STAGE3,        // 3ステージ目: ムカデのような敵(まだいないので、プレイヤーが動けるだけ)
+	SCENE_GAME_CLEAR,    // ゲームクリア
+	SCENE_GAME_OVER,     // ゲームオーバー
+};
+
+// ステージ選択で出すデバッグ表示用の名前(ScreenPrintf は半角のみ)
+static const char* const kStageNames[3] = {
+	"Stage1: Humanoid",
+	"Stage2: Cloud",
+	"Stage3: Centipede (not made yet)",
+};
+
+// メニュー(タイトル・ステージ選択・ゲームクリア・ゲームオーバー)の入力
+struct MenuInput {
+	bool confirm = false;   // 決定を押した瞬間(キーボード: SPACE / パッド: A)
+	int moveX = 0;          // 選択の左右の移動(-1: 左 / +1: 右 / 0: なし)。キーボード: A・D / パッド: Lスティック
+	int moveY = 0;          // 選択の上下の移動(-1: 上 / +1: 下 / 0: なし)。キーボード: W・S / パッド: Lスティック
+};
+
+// スティックの値(-32768〜32767)を、-1 / 0 / +1 にする
+static int StickDirection(int value)
+{
+	constexpr int kStickThreshold = 16000;   // これ以上倒したら「倒している」とみなす
+	if (value < -kStickThreshold) { return -1; }
+	if (value > kStickThreshold) { return 1; }
+	return 0;
+}
+
+// メニューの入力を読む。毎フレーム呼ぶ(スティックを倒した「瞬間」を調べるため)
+//   prevStickX / prevStickY: 前のフレームのスティックの向き(この関数が更新する)
+//   setDevice: true のとき、使った方(キーボード / パッド)を、ゲーム中の操作デバイスにする
+static MenuInput ReadMenuInput(const char* keys, const char* preKeys, int& prevStickX, int& prevStickY, bool setDevice)
+{
+	MenuInput input;
+	bool usedKeyboard = false;
+	bool usedPad = false;
+
+	// キーボード: SPACE で決定。A・D・W・S で選択
+	if (keys[DIK_SPACE] && !preKeys[DIK_SPACE]) { input.confirm = true; usedKeyboard = true; }
+	if (keys[DIK_A] && !preKeys[DIK_A]) { input.moveX = -1; usedKeyboard = true; }
+	if (keys[DIK_D] && !preKeys[DIK_D]) { input.moveX = 1; usedKeyboard = true; }
+	if (keys[DIK_W] && !preKeys[DIK_W]) { input.moveY = -1; usedKeyboard = true; }
+	if (keys[DIK_S] && !preKeys[DIK_S]) { input.moveY = 1; usedKeyboard = true; }
+
+	// パッド: A で決定。Lスティックで選択(倒した瞬間だけ反応する)。メニューでは操作デバイスに関係なく読む
+	if (Novice::IsTriggerButton(0, kPadButton10)) { input.confirm = true; usedPad = true; }
+
+	int lx = 0;
+	int ly = 0;
+	Novice::GetAnalogInputLeft(0, &lx, &ly);
+	const int stickX = StickDirection(lx);
+	const int stickY = StickDirection(ly);   // スティックは上が負なので、そのまま「-1: 上」になる
+	if (stickX != 0 && stickX != prevStickX) { input.moveX = stickX; usedPad = true; }
+	if (stickY != 0 && stickY != prevStickY) { input.moveY = stickY; usedPad = true; }
+	prevStickX = stickX;
+	prevStickY = stickY;
+
+	// 使った方を、ゲーム中の操作デバイスにする(両方使ったときはパッド)
+	if (setDevice) {
+		if (usedKeyboard) { InputDevice::SetUsePad(false); }
+		if (usedPad) { InputDevice::SetUsePad(true); }
+	}
+	return input;
+}
+
 Camera* camera;
 Player* player;
 UIs* UI;
@@ -124,13 +196,29 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	Random::Init();
 
-	EnemyCloud* enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f,
-		Novice::LoadTexture("./NoviceResources/white1x1.png"));
+	const int whiteTexture = Novice::LoadTexture("./NoviceResources/white1x1.png");
+
+	// ---- シーン ----
+	SceneType scene = SCENE_TITLE;
+	int selectedStage = 0;   // ステージ選択で選んでいるステージ(0: 人型 / 1: 雲 / 2: ムカデ)
+	int prevStickX = 0;      // 前のフレームの、Lスティックの向き(メニュー用)
+	int prevStickY = 0;
+
+	// ---- 戦闘で使うもの(ステージを始めるたびに作り直す) ----
+	EnemyCloud* enemycloud = nullptr;
+	EnemySpark* enemyspark = nullptr;
+	Weapon* weapon = nullptr;
+	camera = nullptr;
+	player = nullptr;
 
 	Weapon* weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),
 		Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png"));
 
 	
+	// どの敵が出ているか(ステージごとに、ステージを始めるときに決まる)
+	bool enableCloud = false;
+	bool enableSpark = false;
+
 	Cooldown playerInvincible{ 60 };	// プレイヤーの被弾後の無敵時間(フレーム)
 	const int kWeaponDamage = 5;
 	const float kReturnDamageMultiplier = 1.5f;	// ブーメランの復路のダメージ倍率
@@ -167,9 +255,57 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	std::vector<HealDrop> drops;
 
 	Vector2 mouseDirection = {};
+
+	// 人型の敵のビームに当たっていて動けない間は true(前のフレームの結果を、今フレームの入力に使う)
+	bool playerHeld = false;
+	// ブーメランの「往路・復路」ごとに変わる番号(誘導弾が、同じ往路・復路で2回ダメージを受けないようにする)
+	int boomerangPhaseId = 0;
+	bool prevFlying = false;
+	bool prevReturning = false;
 	// キー入力結果を受け取る箱
 	char keys[256] = { 0 };
 	char preKeys[256] = { 0 };
+
+	// ステージを始める準備(stage: 0 = 1ステージ目 / 1 = 2ステージ目 / 2 = 3ステージ目)
+	// 前の戦闘のものを全部作り直すので、何度戦っても、毎回同じ状態から始まる
+	auto startStage = [&](int stage) {
+		delete enemycloud;
+		delete enemyspark;
+		delete weapon;
+		delete player;
+		delete camera;
+
+		camera = new Camera(
+			Vector2(kWindowWidth * 0.5f, kCameraY),
+			Vector2(static_cast<float>(kWindowWidth), static_cast<float>(kWindowHeight)),
+			kWorldWidth,
+			kCameraY,            // minY: 今の見た目(地面が画面の800px)より下には行かない
+			kCameraY + 1000.0f); // maxY: 上方向にどこまでスクロールするか
+
+		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
+
+		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(48.0f, 48.0f), Vector2(5.0f, 5.0f), whiteTexture);
+
+		enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
+
+		// 人型の敵(雲より弱い)。左上の座標・大きさ 128x128・HP 100
+		enemyspark = new EnemySpark(Vector2(900.0f, 420.0f), Vector2(128.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
+
+		// ステージごとに出る敵: 1ステージ目 = 人型 / 2ステージ目 = 雲 / 3ステージ目 = なし
+		enableSpark = (stage == 0);
+		enableCloud = (stage == 1);
+
+		playerInvincible = Cooldown{ 60 };
+		flask = HealFlask(kFlaskCooldown, kFlaskAmount);
+		regen = RegenEffect(kRegenFrames, kRegenTickInterval, kRegenTickAmount);
+		drops.clear();
+
+		mouseDirection = Vector2{};
+		playerHeld = false;
+		boomerangPhaseId = 0;
+		prevFlying = false;
+		prevReturning = false;
+		};
 
 	
 	float halfWidth = weapon->Size().x / 2.0f;
@@ -194,8 +330,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		memcpy(preKeys, keys, 256);
 		Novice::GetHitKeyStateAll(keys);
 
-		// 操作デバイスの切り替え(仮): K キー。K はどちらのデバイスの操作中でも効く
-		// タイトル/ポーズ画面ができたら、ここの代わりに InputDevice::SetUsePad(true / false) を呼ぶ
+		// 操作デバイスの切り替え(デバッグ用): K キー。K はどちらのデバイスの操作中でも効く
+		// ふだんは、メニューで SPACE / A を押した方に自動で切り替わる(ReadMenuInput)
 		if (keys[DIK_K] && !preKeys[DIK_K]) {
 			InputDevice::Toggle();
 		}
@@ -206,149 +342,257 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		InputDevice::FilterKeys(keys, inputKeys);
 		InputDevice::FilterKeys(preKeys, inputPreKeys);
 
-		///
-		/// ↓更新処理ここから
-		///
-	/*	ImGui::Begin("");
+		// メニュー(タイトル・ステージ選択・ゲームクリア・ゲームオーバー)の入力。毎フレーム読む
+		const bool isMenuScene = (scene == SCENE_TITLE || scene == SCENE_STAGE_SELECT ||
+			scene == SCENE_GAME_CLEAR || scene == SCENE_GAME_OVER);
+		const MenuInput menu = ReadMenuInput(keys, preKeys, prevStickX, prevStickY, isMenuScene);
 
-		ImGui::End();*/
+		SceneType nextScene = scene;   // シーンの切り替えは、このフレームの処理が終わってから行う
+
+		switch (scene) {
+		case SCENE_TITLE:
+			///
+			/// 更新処理
+			///
+			if (menu.confirm) {
+				nextScene = SCENE_STAGE_SELECT;
+			}
+			///
+			/// 描画処理
+			///
+			Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0xFFD4DEFF, kFillModeSolid);
+#ifdef _DEBUG
+			Novice::ScreenPrintf(0, 0, "Scene: TITLE");
+			Novice::ScreenPrintf(0, 20, "Input: %s", InputDevice::UsePad() ? "PAD" : "KEYBOARD");
+#endif
+			break;
+
+		case SCENE_STAGE_SELECT:
+			///
+			/// 更新処理
+			///
+			// 左右で選択(端で止まる)。左から 人型 → 雲 → ムカデ
+			selectedStage += menu.moveX;
+			if (selectedStage < 0) { selectedStage = 0; }
+			if (selectedStage > 2) { selectedStage = 2; }
+
+			if (menu.confirm) {
+				nextScene = static_cast<SceneType>(SCENE_STAGE1 + selectedStage);
+			}
+			///
+			/// 描画処理
+			///
+			Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0x9EC5FEFF, kFillModeSolid);
+#ifdef _DEBUG
+			Novice::ScreenPrintf(0, 0, "Scene: STAGE SELECT");
+			Novice::ScreenPrintf(0, 20, "Selected: %d  (%s)", selectedStage + 1, kStageNames[selectedStage]);
+			Novice::ScreenPrintf(0, 40, "Input: %s", InputDevice::UsePad() ? "PAD" : "KEYBOARD");
+#endif
+			break;
+
+		case SCENE_STAGE1:
+		case SCENE_STAGE2:
+		case SCENE_STAGE3:
+		{
+			///
+			/// ↓更新処理ここから
+			///
+		/*	ImGui::Begin("");
+
+			ImGui::End();*/
 
 #pragma region Enemy1
 
-		Vector2 playerCenter{
-		player->Pos().x + player->Size().x * 0.5f,
-		player->Pos().y - player->Size().y * 0.5f
-		};
-		// 画面(カメラ)の中心と幅の半分を渡す。敵はこの画面の中に収まり、スクロールにもついていく
-		enemycloud->Move(playerCenter, camera->Pos().x, kWindowWidth * 0.5f);
+			Vector2 playerCenter{
+			player->Pos().x + player->Size().x * 0.5f,
+			player->Pos().y - player->Size().y * 0.5f
+			};
+			// 画面(カメラ)の中心と幅の半分を渡す。敵は自分からは画面の外に出ない(置いていかれたら戻ってくる)
+			if (enableCloud) {
+				enemycloud->Move(playerCenter, camera->Pos().x, kWindowWidth * 0.5f);
+			}
+			if (enableSpark) {
+				enemyspark->Move(playerCenter, camera->Pos(), Vector2(kWindowWidth * 0.5f, kWindowHeight * 0.5f));
+			}
 
 #pragma endregion
 
-		player->Jump(inputKeys, inputPreKeys, *player->Velocity());
-		if (!player->Defence()) {
-			player->Move(inputKeys, *player->Velocity(), pad);
-		}
-		pad->Input();
+			// ビームを受けている間は、ジャンプも移動もできない(ブーメランは投げられるので、起点を壊して抜け出せる)
+			if (!playerHeld) {
+				player->Jump(inputKeys, inputPreKeys, *player->Velocity());
+				if (!player->Defence()) {
+					player->Move(inputKeys, *player->Velocity(), pad);
+				}
+			}
+			pad->Input();
 
-		// 重力は常にかかる(攻撃中も、空中にいれば落ちる)
-		player->UpdateGravity();
+			// 重力は常にかかる(攻撃中も、空中にいれば落ちる)
+			player->UpdateGravity();
 
-		//if (player->isSingleAttack())
-		//{
-		//	// パッド操作中の mouseDirection は純粋な方向なので、マウス用のスクロール補正は入れない
-		//	const Vector2 scrollForAim = InputDevice::UsePad() ? Vector2{ 0.0f, 0.0f } : camera->ScrollPos();
-		//	weapon->SingleAttack(weapon->Velocity(), mouseDirection, scrollForAim, isPadAttackTrigger/*, pad*/);
-		//}
+			//if (player->isSingleAttack())
+			//{
+			//	// パッド操作中の mouseDirection は純粋な方向なので、マウス用のスクロール補正は入れない
+			//	const Vector2 scrollForAim = InputDevice::UsePad() ? Vector2{ 0.0f, 0.0f } : camera->ScrollPos();
+			//	weapon->SingleAttack(weapon->Velocity(), mouseDirection, scrollForAim, isPadAttackTrigger/*, pad*/);
+			//}
 
-		player->Defence();
+			player->Defence();
 
-		// 追加: プレイヤーがステージの外に出ないようにする(Player に ClampX を追加する必要あり)
-		player->ClampX(0.0f, kWorldWidth);
+			// 追加: プレイヤーがステージの外に出ないようにする(Player に ClampX を追加する必要あり)
+			player->ClampX(0.0f, kWorldWidth);
 
-		// 攻撃ボタンを押した瞬間にブーメランを投げる状態になる
-		player->UpdateAttack(mouseDirection);
+			// 攻撃ボタンを押した瞬間にブーメランを投げる状態になる
+			player->UpdateAttack(mouseDirection);
 
-		// ブーメラン: 投げる → 飛行の更新 → キャッチ
-		const Vector2 playerCenterNow{
-			player->Pos().x + player->Size().x * 0.5f,
-			player->Pos().y - player->Size().y * 0.5f
-		};
-		if (player->isSingleAttack() && !weapon->IsFlying()) {
-			weapon->Throw(playerCenterNow, mouseDirection);
-		}
-		if (weapon->UpdateBoomerang(playerCenterNow)) {
-			player->SetSingleAttack(false);   // キャッチ → 次の攻撃が可能に
-			// ここにキャッチ成功の演出やクールタイム短縮を入れられる
-		}
+			// ブーメラン: 投げる → 飛行の更新 → キャッチ
+			const Vector2 playerCenterNow{
+				player->Pos().x + player->Size().x * 0.5f,
+				player->Pos().y - player->Size().y * 0.5f
+			};
+			if (player->isSingleAttack() && !weapon->IsFlying()) {
+				weapon->Throw(playerCenterNow, mouseDirection);
+			}
+			if (weapon->UpdateBoomerang(playerCenterNow)) {
+				player->SetSingleAttack(false);   // キャッチ → 次の攻撃が可能に
+				// ここにキャッチ成功の演出やクールタイム短縮を入れられる
+			}
+
+			// 往路・復路が切り替わるたび(投げた瞬間も)に番号を進める
+			if ((weapon->IsFlying() && !prevFlying) || (weapon->IsReturning() && !prevReturning)) {
+				++boomerangPhaseId;
+			}
+			prevFlying = weapon->IsFlying();
+			prevReturning = weapon->IsReturning();
 
 #pragma region Collision
 
-		playerInvincible.Update();
+			playerInvincible.Update();
 
-		const Rect playerRect = MakeRect(player->Pos(), player->Size());
+			const Rect playerRect = MakeRect(player->Pos(), player->Size());
 
-		// 敵 → プレイヤー
-		if (playerInvincible.IsReady()) {
-			// 弾・電気玉・雷(無敵時間中は当たらずに通り抜ける)
-			if (enemycloud->HitsPlayer(playerRect)) {
-				player->Damage(kEnemyAttackDamage);
-				playerInvincible.Start();
-			}
-			else {
-				// 接触ダメージ。敵の状態にかかわらず、重なっていれば入る(分裂中は2体とも)
-				for (int i = 0; i < enemycloud->BodyCount(); ++i) {
-					if (IsHit(playerRect, enemycloud->BodyRect(i))) {
+			// 敵 → プレイヤー
+			if (playerInvincible.IsReady()) {
+				// 弾・電気玉・雷・誘導弾(無敵時間中は当たらずに通り抜ける)。両方の敵を必ず判定する
+				bool attacked = false;
+				if (enableCloud && enemycloud->HitsPlayer(playerRect)) { attacked = true; }
+				if (enableSpark && enemyspark->HitsPlayer(playerRect)) { attacked = true; }
+
+				if (attacked) {
+					player->Damage(kEnemyAttackDamage);
+					playerInvincible.Start();
+				}
+				else {
+					// 接触ダメージ。敵の状態にかかわらず、重なっていれば入る(雲は分裂中なら2体とも)
+					bool touched = false;
+					if (enableCloud) {
+						for (int i = 0; i < enemycloud->BodyCount(); ++i) {
+							if (IsHit(playerRect, enemycloud->BodyRect(i))) { touched = true; }
+						}
+					}
+					if (enableSpark && IsHit(playerRect, enemyspark->GetRect())) { touched = true; }
+					if (touched) {
 						player->Damage(kContactDamage);
 						playerInvincible.Start();
+					}
+				}
+			}
+
+			// 人型の敵のビーム: 連続で当たるので、無敵時間とは関係なく毎フレームダメージが入る。当たっている間は動けない
+			{
+				float beamDamage = 0.0f;
+				playerHeld = enableSpark && enemyspark->HitsPlayerWithBeam(playerRect, beamDamage);
+				if (beamDamage > 0.0f) { player->Damage(beamDamage); }
+			}
+
+			// 武器(ブーメラン) → 雲の敵: 往路と復路で1回ずつ当たる(復路はダメージ増)
+			// 分裂中は2体のどちらに当たってもHPは共通。1回の当たりで入るのは1体分だけ
+			if (enableCloud && weapon->IsFlying()) {
+				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
+				for (int i = 0; i < enemycloud->BodyCount(); ++i) {
+					const Vector2 bodyPos = enemycloud->BodyPos(i);
+					const Vector2 enemyCenter{
+						bodyPos.x + enemycloud->Size().x * 0.5f,
+						bodyPos.y - enemycloud->Size().y * 0.5f };
+
+					if (IsHit(weaponRect, enemycloud->BodyRect(i)) && weapon->TryHit(enemyCenter)) {
+						const float damage = weapon->IsReturning()
+							? kWeaponDamage * kReturnDamageMultiplier
+							: static_cast<float>(kWeaponDamage);
+						enemycloud->Damage(damage);
+
+						// 一定確率でリジェネのアイテムが敵の位置に出る
+						if (Random::Chance(kDropChance)) {
+							drops.push_back(HealDrop(enemyCenter, 0));
+						}
 						break;
 					}
 				}
 			}
-		}
 
-		// 武器(ブーメラン) → 敵: 往路と復路で1回ずつ当たる(復路はダメージ増)
-		// 分裂中は2体のどちらに当たってもHPは共通。1回の当たりで入るのは1体分だけ
-		if (weapon->IsFlying()) {
-			const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
-			for (int i = 0; i < enemycloud->BodyCount(); ++i) {
-				const Vector2 bodyPos = enemycloud->BodyPos(i);
-				const Vector2 enemyCenter{
-					bodyPos.x + enemycloud->Size().x * 0.5f,
-					bodyPos.y - enemycloud->Size().y * 0.5f };
+			// 武器(ブーメラン) → 人型の敵
+			if (enableSpark && weapon->IsFlying()) {
+				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
+				const float damage = weapon->IsReturning()
+					? kWeaponDamage * kReturnDamageMultiplier
+					: static_cast<float>(kWeaponDamage);
 
-				if (IsHit(weaponRect, enemycloud->BodyRect(i)) && weapon->TryHit(enemyCenter)) {
-					const float damage = weapon->IsReturning()
-						? kWeaponDamage * kReturnDamageMultiplier
-						: static_cast<float>(kWeaponDamage);
-					enemycloud->Damage(damage);
+				// ビームの起点: 当たると壊れる(1回の飛行で、軌道上の起点を何個でも壊せる)
+				enemyspark->BreakBeamNodes(weaponRect);
 
-					// 一定確率でリジェネのアイテムが敵の位置に出る
+				// 誘導弾: 耐久値が減る。同じ往路・復路では1回だけ
+				enemyspark->DamageHoming(weaponRect, boomerangPhaseId, damage);
+
+				// 本体: 往路と復路で1回ずつ(雲と同じ)
+				const Vector2 enemyCenter = enemyspark->BodyCenter();
+				if (IsHit(weaponRect, enemyspark->GetRect()) && weapon->TryHit(enemyCenter)) {
+					enemyspark->Damage(damage);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
 					}
-					break;
 				}
 			}
-		}
 
 #pragma endregion
 
 #pragma region Heal
 
-		// 常備の回復: E キー or パッドの Y(押した瞬間)
-		flask.Update();
-		const bool healPressed = HealFlask::HealTrigger(inputKeys, inputPreKeys);
-		if (healPressed && flask.TryUse()) {
-			player->Heal(flask.Amount());
-		}
-
-		// リジェネ: 重ね掛けの数だけ、毎フレームの回復量が増える
-		player->Heal(regen.Update());
-
-		// ドロップ: 落下・消滅の管理と、プレイヤーが触れたらリジェネ開始
-		for (HealDrop& drop : drops) {
-			drop.Update();
-			if (drop.IsActive() && IsHit(playerRect, drop.GetRect())) {
-				regen.AddStack();
-				drop.Collect();   // その時点でアイテムは消える
+			// 常備の回復: E キー or パッドの Y(押した瞬間)
+			flask.Update();
+			const bool healPressed = HealFlask::HealTrigger(inputKeys, inputPreKeys);
+			if (healPressed && flask.TryUse()) {
+				player->Heal(flask.Amount());
 			}
-		}
-		drops.erase(
-			std::remove_if(drops.begin(), drops.end(), [](const HealDrop& drop) { return !drop.IsActive(); }),
-			drops.end());
+
+			// リジェネ: 重ね掛けの数だけ、毎フレームの回復量が増える
+			player->Heal(regen.Update());
+
+			// ドロップ: 落下・消滅の管理と、プレイヤーが触れたらリジェネ開始
+			for (HealDrop& drop : drops) {
+				drop.Update();
+				if (drop.IsActive() && IsHit(playerRect, drop.GetRect())) {
+					regen.AddStack();
+					drop.Collect();   // その時点でアイテムは消える
+				}
+			}
+			drops.erase(
+				std::remove_if(drops.begin(), drops.end(), [](const HealDrop& drop) { return !drop.IsActive(); }),
+				drops.end());
 
 #pragma endregion
 
-		// 追加: カメラの更新(プレイヤーの位置が確定した後、描画の前に行う)
-		camera->Update(Vector2(
-			player->Pos().x + player->Size().x * 0.5f,
-			player->Pos().y - player->Size().y * 0.5f));
+			// 追加: カメラの更新(プレイヤーの位置が確定した後、描画の前に行う)
+			camera->Update(Vector2(
+				player->Pos().x + player->Size().x * 0.5f,
+				player->Pos().y - player->Size().y * 0.5f));
 
 		rotateTheta += 0.4f;
 		Matrix3x3 rotateMatrix = MakeRotateMatrix(rotateTheta);
 		Matrix3x3 weaponTranslateMatrix = MakeTranslateMatrix(weapon->Pos()); // 2, 5. 移動
 
 
+			///
+			/// ↑更新処理ここまで
+			///
 		Matrix3x3 weaponMatrix = Multiply(rotateMatrix,weaponTranslateMatrix);
 
 		Vector2 weaponLeftTopPos = Transform(leftTop,weaponMatrix);
@@ -361,59 +605,114 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/// ↑更新処理ここまで
 		///
 
-		///
-		/// ↓描画処理ここから
-		///
+		Vector2 weaponLeftTopPos = Transform(leftTop,weaponMatrix);
+		Vector2 weaponRightTopPos = Transform(rightTop,weaponMatrix);
+		Vector2 weaponLeftBottomPos = Transform(leftBottom,weaponMatrix);
+		Vector2 weaponRightBottomPos = Transform(rightBottom,weaponMatrix);
+		
+
+			///
+			/// ↓描画処理ここから
+			///
 
 #ifdef _DEBUG
 
-		// 仮背景
-		//Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0x90ee90FF, kFillModeSolid);
+			// 仮背景
+			//Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0x90ee90FF, kFillModeSolid);
 
-		// 【仮】スクロールが分かりやすいよう、ステージに縦線を引く(不要になったら消してください)
-		for (float x = 0.0f; x <= kWorldWidth; x += 240.0f) {
-			DrawWorldLine(*camera, Vector2(x, 800.0f), Vector2(x, 0.0f), 0x404040ff);
-		}
+			// 【仮】スクロールが分かりやすいよう、ステージに縦線を引く(不要になったら消してください)
+			for (float x = 0.0f; x <= kWorldWidth; x += 240.0f) {
+				DrawWorldLine(*camera, Vector2(x, 800.0f), Vector2(x, 0.0f), 0x404040ff);
+			}
 
 #endif // DEBUG	
 
 #pragma region Enemy1
 
-		// 雷(予兆は落雷と同じ太さで、赤く点滅。落雷は黄色い柱)
-		{
-			std::vector<ThunderBolt> bolts;
-			enemycloud->GetThunders(bolts);
-			for (const ThunderBolt& bolt : bolts) {
-				if (!bolt.isVisible) { continue; }   // 点滅で消えているフレーム
-				DrawWorldBox(*camera, { bolt.rect.left, bolt.rect.top },
-					{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom },
-					enemycloud->GraphHandle(), bolt.isStriking ? 0xFFFF40ff : 0xFF2020B0);
-			}
-		}
+			if (enableCloud) {
+				// 雷(予兆は落雷と同じ太さで、赤く点滅。落雷は黄色い柱)
+				{
+					std::vector<ThunderBolt> bolts;
+					enemycloud->GetThunders(bolts);
+					for (const ThunderBolt& bolt : bolts) {
+						if (!bolt.isVisible) { continue; }   // 点滅で消えているフレーム
+						DrawWorldBox(*camera, { bolt.rect.left, bolt.rect.top },
+							{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom },
+							enemycloud->GraphHandle(), bolt.isStriking ? 0xFFFF40ff : 0xFF2020B0);
+					}
+				}
 
-		// 雲本体(分裂中は2体)。攻撃の予兆中は黄色くなる
-		for (int i = 0; i < enemycloud->BodyCount(); ++i) {
-			DrawWorldBox(*camera, enemycloud->BodyPos(i), enemycloud->Size(), enemycloud->GraphHandle(),
-				enemycloud->IsTelegraphing() ? 0xFFE040ff : 0x8090B0ff);
-		}
+				// 雲本体(分裂中は2体)。攻撃の予兆中は黄色くなる
+				for (int i = 0; i < enemycloud->BodyCount(); ++i) {
+					DrawWorldBox(*camera, enemycloud->BodyPos(i), enemycloud->Size(), enemycloud->GraphHandle(),
+						enemycloud->IsTelegraphing() ? 0xFFE040ff : 0x8090B0ff);
+				}
 
-		// 単発弾(プレイヤーの方向を向いた長方形)
-		{
-			std::vector<AttackBox> bullets;
-			enemycloud->GetBullets(bullets);
-			for (const AttackBox& bullet : bullets) {
-				DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemycloud->GraphHandle(), 0xFFF060ff);
-			}
-		}
+				// 単発弾(プレイヤーの方向を向いた長方形)
+				{
+					std::vector<AttackBox> bullets;
+					enemycloud->GetBullets(bullets);
+					for (const AttackBox& bullet : bullets) {
+						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemycloud->GraphHandle(), 0xFFF060ff);
+					}
+				}
 
-		// 回転する電気玉
-		{
-			std::vector<AttackCircle> circles;
-			enemycloud->GetDamageCircles(circles);
-			for (const AttackCircle& circle : circles) {
-				DrawWorldCircle(*camera, circle.center, circle.radius, 0xFFF060ff);
+				// 回転する電気玉
+				{
+					std::vector<AttackCircle> circles;
+					enemycloud->GetDamageCircles(circles);
+					for (const AttackCircle& circle : circles) {
+						DrawWorldCircle(*camera, circle.center, circle.radius, 0xFFF060ff);
+					}
+				}
 			}
-		}
+
+			// ---- 人型の敵 ----
+			if (enableSpark) {
+				// ビーム(狙いの線 → 向きを固定した点滅 → 発射)
+				{
+					std::vector<BeamDraw> beams;
+					enemyspark->GetBeams(beams);
+					for (const BeamDraw& beam : beams) {
+						if (!beam.isVisible) { continue; }
+						unsigned int color = 0xFF606090;          // 狙いの線(プレイヤーを追う)
+						if (beam.stage == BeamStage::Locked) { color = 0xFF2020D0; }   // 向きを固定(点滅)
+						if (beam.stage == BeamStage::Fire) { color = 0xA0F0FFff; }     // 発射中
+						DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, enemyspark->GraphHandle(), color);
+					}
+				}
+
+				// ビームの起点(ブーメランを当てると壊れる)
+				{
+					std::vector<BeamNodeDraw> nodes;
+					enemyspark->GetBeamNodes(nodes);
+					for (const BeamNodeDraw& node : nodes) {
+						DrawWorldCircle(*camera, node.center, node.radius, node.isCharging ? 0xFFFF60ff : 0xC0C0FFff);
+					}
+				}
+
+				// 本体。攻撃の予兆中は黄色くなる
+				DrawWorldBox(*camera, enemyspark->Pos(), enemyspark->Size(), enemyspark->GraphHandle(),
+					enemyspark->IsTelegraphing() ? 0xFFE040ff : 0x60A0FFff);
+
+				// 単発弾
+				{
+					std::vector<AttackBox> bullets;
+					enemyspark->GetBullets(bullets);
+					for (const AttackBox& bullet : bullets) {
+						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemyspark->GraphHandle(), 0xFFF060ff);
+					}
+				}
+
+				// 誘導弾(耐久値が減ると色が変わる)
+				{
+					std::vector<HomingDraw> homings;
+					enemyspark->GetHoming(homings);
+					for (const HomingDraw& homing : homings) {
+						DrawWorldCircle(*camera, homing.center, homing.radius, homing.hpRatio > 0.5f ? 0xC060FFff : 0xFF60C0ff);
+					}
+				}
+			}
 
 #pragma endregion
 
@@ -438,34 +737,36 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		if (weapon->IsActive()) {
 			DrawWorldBox(*camera, weapon->Pos(), weapon->Size(),rotateTheta, weapon->GraphHandle(), 0xffffffff);
 
-		}
+			}
 
-		// 地面
-		DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
+			// 地面
+			DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
 
 #ifdef _DEBUG
-		Novice::ScreenPrintf(0, 0, "JumpCount:%.1f", player->JumpCount());
-		if (weapon->IsFlying()) {//攻撃時
-			Novice::ScreenPrintf(0, 20, "Acction:Attack");
+			Novice::ScreenPrintf(0, 0, "JumpCount:%.1f", player->JumpCount());
+			if (weapon->IsFlying()) {//攻撃時
+				Novice::ScreenPrintf(0, 20, "Acction:Attack");
 
-		}
-		else if (player->Defence()) {//ガード時
-			Novice::ScreenPrintf(0, 20, "Acction:Defence");
+			}
+			else if (player->Defence()) {//ガード時
+				Novice::ScreenPrintf(0, 20, "Acction:Defence");
 
-		}
-		else {//攻撃、ガード無し
-			Novice::ScreenPrintf(0, 20, "Acction:None");
+			}
+			else {//攻撃、ガード無し
+				Novice::ScreenPrintf(0, 20, "Acction:None");
 
-		}
+			}
 
 
-		Novice::ScreenPrintf(0, 60, "PlayerHP:%.1f", player->HP());
-		Novice::ScreenPrintf(200, 60, "PlayerSpeed:%.1f %.1f", player->Velocity()->x, player->Velocity()->y);
-		Novice::ScreenPrintf(0, 80, "EnemyHP:%.1f", enemycloud->Hp());
-		Novice::ScreenPrintf(0, 180, "Cloud:%s  Bodies:%d", enemycloud->StateName(), enemycloud->BodyCount());
-		Novice::ScreenPrintf(0, 120, "Camera:%.1f %.1f", camera->Pos().x, camera->Pos().y);
-		Novice::ScreenPrintf(0, 140, "Flask:%s  Regen:x%d", flask.IsReady() ? "READY" : "COOLDOWN", regen.Stacks());
-		Novice::ScreenPrintf(0, 160, "Input:%s  (Kで切り替え)", InputDevice::UsePad() ? "PAD" : "KEYBOARD+MOUSE");
+			Novice::ScreenPrintf(0, 60, "PlayerHP:%.1f", player->HP());
+			Novice::ScreenPrintf(200, 60, "PlayerSpeed:%.1f %.1f", player->Velocity()->x, player->Velocity()->y);
+			Novice::ScreenPrintf(0, 80, "EnemyCloudHP:%.1f", enemycloud->Hp());
+			Novice::ScreenPrintf(200, 80, "EnemySparkHP:%.1f", enemyspark->Hp());
+			Novice::ScreenPrintf(0, 180, "Cloud:%s  Bodies:%d", enemycloud->StateName(), enemycloud->BodyCount());
+			Novice::ScreenPrintf(0, 260, "Spark:%s  HP:%.1f  Homing:%d  Held:%d", enemyspark->StateName(), enemyspark->Hp(), enemyspark->HomingCount(), playerHeld ? 1 : 0);
+			Novice::ScreenPrintf(0, 120, "Camera:%.1f %.1f", camera->Pos().x, camera->Pos().y);
+			Novice::ScreenPrintf(0, 140, "Flask:%s  Regen:x%d", flask.IsReady() ? "READY" : "COOLDOWN", regen.Stacks());
+			Novice::ScreenPrintf(0, 160, "Input:%s  (Kで切り替え)", InputDevice::UsePad() ? "PAD" : "KEYBOARD+MOUSE");
 
 		pad->Show();
 		player->Show();
@@ -474,9 +775,63 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #endif
 
 
-		///
-		/// ↑描画処理ここまで
-		///
+			///
+			/// ↑描画処理ここまで
+			///
+
+			// 勝敗の判定。結果によって、ゲームクリアかゲームオーバーへ
+			// (3ステージ目は敵がまだいないので、勝敗はつかない)
+			if (player->HP() <= 0.0f) {
+				nextScene = SCENE_GAME_OVER;
+			}
+			else if ((enableSpark && enemyspark->Hp() <= 0.0f) || (enableCloud && enemycloud->Hp() <= 0.0f)) {
+				nextScene = SCENE_GAME_CLEAR;
+			}
+			break;
+		}
+
+		case SCENE_GAME_CLEAR:
+			///
+			/// 更新処理
+			///
+			if (menu.confirm) {
+				nextScene = SCENE_STAGE_SELECT;
+			}
+			///
+			/// 描画処理
+			///
+			Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0xFFE699FF, kFillModeSolid);
+#ifdef _DEBUG
+			Novice::ScreenPrintf(0, 0, "Scene: GAME CLEAR");
+			Novice::ScreenPrintf(0, 20, "Input: %s", InputDevice::UsePad() ? "PAD" : "KEYBOARD");
+#endif
+			break;
+
+		case SCENE_GAME_OVER:
+			///
+			/// 更新処理
+			///
+			if (menu.confirm) {
+				nextScene = SCENE_STAGE_SELECT;
+			}
+			///
+			/// 描画処理
+			///
+			Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0x7A1F2BFF, kFillModeSolid);
+#ifdef _DEBUG
+			Novice::ScreenPrintf(0, 0, "Scene: GAME OVER");
+			Novice::ScreenPrintf(0, 20, "Input: %s", InputDevice::UsePad() ? "PAD" : "KEYBOARD");
+#endif
+			break;
+		}
+
+		// シーンの切り替え。戦闘に入るときは、ステージを作り直す
+		if (nextScene != scene) {
+			if (nextScene >= SCENE_STAGE1 && nextScene <= SCENE_STAGE3) {
+				startStage(nextScene - SCENE_STAGE1);
+			}
+			scene = nextScene;
+		}
 
 		// フレームの終了
 		Novice::EndFrame();
@@ -486,6 +841,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			break;
 		}
 	}
+
+	delete enemycloud;
+	delete enemyspark;
+	delete weapon;
+	delete player;
+	delete camera;
 
 	// ライブラリの終了
 	Novice::Finalize();
