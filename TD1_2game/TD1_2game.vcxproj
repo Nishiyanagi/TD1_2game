@@ -175,6 +175,7 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="Cooldown.cpp" />
+    <ClCompile Include="EnemyCentipede.cpp" />
     <ClCompile Include="EnemySpark.cpp" />
     <ClCompile Include="HealDrop.cpp" />
     <ClCompile Include="HealFlask.cpp" />
@@ -226,6 +227,7 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
     <ClInclude Include="Camera.h" />
     <ClInclude Include="Collision.h" />
     <ClInclude Include="Cooldown.h" />
+    <ClInclude Include="EnemyCentipede.h" />
     <ClInclude Include="EnemySpark.h" />
     <ClInclude Include="HealDrop.h" />
     <ClInclude Include="HealFlask.h" />

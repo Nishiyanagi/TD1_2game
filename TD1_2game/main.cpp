@@ -6,6 +6,7 @@
 #include "Line.h"
 #include "EnemyCloud.h"
 #include "EnemySpark.h"   // 人型の敵
+#include "EnemyCentipede.h"   // ムカデの敵
 #include "Random.h"
 #include "Collision.h"
 #include "Cooldown.h"
@@ -99,13 +100,38 @@ static void DrawWorldCircle(const Camera& camera, const Vector2& center, float r
 		0.0f, color, kFillModeSolid);
 }
 
+// ムカデの1節を描画する。画像は横に 頭・体・しっぽ の順で並んだスプライトシート(1コマ 64x64、真上向き)
+static void DrawCentipedeSegment(const Camera& camera, const CentipedeSegmentDraw& segment, int graphHandle, unsigned int color)
+{
+	const int frameSize = static_cast<int>(EnemyCentipede::kSegmentSize);
+	const int srcX = frameSize * static_cast<int>(segment.type);   // 頭: 0 / 体: 64 / しっぽ: 128
+
+	const float half = EnemyCentipede::kSegmentSize * 0.5f;
+	const float c = cosf(segment.angle) * half;
+	const float s = sinf(segment.angle) * half;
+	const Vector2 center = segment.center;
+
+	// 画像の四隅(左上・右上・左下・右下)を、中心のまわりに回す
+	const Vector2 leftTop = camera.WorldToScreen({ center.x - c - s, center.y - s + c });
+	const Vector2 rightTop = camera.WorldToScreen({ center.x + c - s, center.y + s + c });
+	const Vector2 leftBottom = camera.WorldToScreen({ center.x - c + s, center.y - s - c });
+	const Vector2 rightBottom = camera.WorldToScreen({ center.x + c + s, center.y + s - c });
+
+	Novice::DrawQuad(
+		static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+		static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+		static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+		static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+		srcX, 0, frameSize, frameSize, graphHandle, color);
+}
+
 // ---- シーン ----
 enum SceneType {
 	SCENE_TITLE,         // タイトル
 	SCENE_STAGE_SELECT,  // ステージ選択(左から 人型 → 雲 → ムカデのような敵)
 	SCENE_STAGE1,        // 1ステージ目: 人型の敵
 	SCENE_STAGE2,        // 2ステージ目: 雲の敵
-	SCENE_STAGE3,        // 3ステージ目: ムカデのような敵(まだいないので、プレイヤーが動けるだけ)
+	SCENE_STAGE3,        // 3ステージ目: ムカデのような敵
 	SCENE_GAME_CLEAR,    // ゲームクリア
 	SCENE_GAME_OVER,     // ゲームオーバー
 };
@@ -114,7 +140,7 @@ enum SceneType {
 static const char* const kStageNames[3] = {
 	"Stage1: Humanoid",
 	"Stage2: Cloud",
-	"Stage3: Centipede (not made yet)",
+	"Stage3: Centipede",
 };
 
 // メニュー(タイトル・ステージ選択・ゲームクリア・ゲームオーバー)の入力
@@ -182,6 +208,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Random::Init();
 
 	const int whiteTexture = Novice::LoadTexture("./NoviceResources/white1x1.png");
+	const int centipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss3.png");   // 頭・体・しっぽ
 
 	// ---- シーン ----
 	SceneType scene = SCENE_TITLE;
@@ -192,12 +219,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// ---- 戦闘で使うもの(ステージを始めるたびに作り直す) ----
 	EnemyCloud* enemycloud = nullptr;
 	EnemySpark* enemyspark = nullptr;
+	EnemyCentipede* enemycentipede = nullptr;
 	Weapon* weapon = nullptr;
 	// camera と player はグローバル変数(最初から nullptr)。startStage で作る
 
 	// どの敵が出ているか(ステージごとに、ステージを始めるときに決まる)
 	bool enableCloud = false;
 	bool enableSpark = false;
+	bool enableCentipede = false;
+
+	const int kCentipedeBodyCount = 10;	// ムカデの体の節の数(頭としっぽは含まない)
 
 	Cooldown playerInvincible{ 60 };	// プレイヤーの被弾後の無敵時間(フレーム)
 	const int kWeaponDamage = 5;
@@ -240,6 +271,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	auto startStage = [&](int stage) {
 		delete enemycloud;
 		delete enemyspark;
+		delete enemycentipede;
 		delete weapon;
 		delete player;
 		delete camera;
@@ -260,9 +292,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		// 人型の敵(雲より弱い)。左上の座標・大きさ 128x128・HP 100
 		enemyspark = new EnemySpark(Vector2(900.0f, 420.0f), Vector2(128.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
 
-		// ステージごとに出る敵: 1ステージ目 = 人型 / 2ステージ目 = 雲 / 3ステージ目 = なし
+		// ムカデの敵。頭の左上の座標・HP 100・体の節の数
+		enemycentipede = new EnemyCentipede(Vector2(1500.0f, 520.0f), 100.0f, centipedeTexture, kCentipedeBodyCount);
+
+		// ステージごとに出る敵: 1ステージ目 = 人型 / 2ステージ目 = 雲 / 3ステージ目 = ムカデ
 		enableSpark = (stage == 0);
 		enableCloud = (stage == 1);
+		enableCentipede = (stage == 2);
 
 		playerInvincible = Cooldown{ 60 };
 		flask = HealFlask(kFlaskCooldown, kFlaskAmount);
@@ -350,7 +386,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		case SCENE_STAGE3:
 		{
 			// 戦闘に必要なものが作られているか確認する(startStage で作る。万一ないときは、ステージ選択へ戻す)
-			if (camera == nullptr || player == nullptr || weapon == nullptr || enemycloud == nullptr || enemyspark == nullptr) {
+			if (camera == nullptr || player == nullptr || weapon == nullptr || enemycloud == nullptr || enemyspark == nullptr || enemycentipede == nullptr) {
 				nextScene = SCENE_STAGE_SELECT;
 				break;
 			}
@@ -374,6 +410,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 			if (enableSpark) {
 				enemyspark->Move(playerCenter, camera->Pos(), Vector2(kWindowWidth * 0.5f, kWindowHeight * 0.5f));
+			}
+			if (enableCentipede) {
+				enemycentipede->Move(playerCenter, camera->Pos().x, kWindowWidth * 0.5f);
 			}
 
 #pragma endregion
@@ -437,6 +476,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				bool attacked = false;
 				if (enableCloud && enemycloud->HitsPlayer(playerRect)) { attacked = true; }
 				if (enableSpark && enemyspark->HitsPlayer(playerRect)) { attacked = true; }
+				if (enableCentipede && enemycentipede->HitsPlayer(playerRect)) { attacked = true; }
 
 				if (attacked) {
 					player->Damage(kEnemyAttackDamage);
@@ -451,6 +491,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						}
 					}
 					if (enableSpark && IsHit(playerRect, enemyspark->GetRect())) { touched = true; }
+					if (enableCentipede && enemycentipede->TouchesPlayer(playerRect)) { touched = true; }
 					if (touched) {
 						player->Damage(kContactDamage);
 						playerInvincible.Start();
@@ -463,6 +504,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				float beamDamage = 0.0f;
 				playerHeld = enableSpark && enemyspark->HitsPlayerWithBeam(playerRect, beamDamage);
 				if (beamDamage > 0.0f) { player->Damage(beamDamage); }
+			}
+
+			// ムカデの広範囲ビーム: 当たっている間、毎フレームダメージが入る(動くことはできる)
+			if (enableCentipede) {
+				float bigBeamDamage = 0.0f;
+				if (enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage)) { player->Damage(bigBeamDamage); }
 			}
 
 			// 武器(ブーメラン) → 雲の敵: 往路と復路で1回ずつ当たる(復路はダメージ増)
@@ -509,6 +556,27 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemyspark->Damage(damage);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
+					}
+				}
+			}
+
+			// 武器(ブーメラン) → ムカデの敵
+			if (enableCentipede && weapon->IsFlying()) {
+				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
+				const float damage = weapon->IsReturning()
+					? kWeaponDamage * kReturnDamageMultiplier
+					: static_cast<float>(kWeaponDamage);
+
+				// ザコ敵: 当たると倒せる
+				enemycentipede->DefeatMinions(weaponRect);
+
+				// 本体: 往路と復路で1回ずつ
+				Vector2 hitCenter{};
+				float damageRate = 0.0f;
+				if (enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate) && weapon->TryHit(hitCenter)) {
+					enemycentipede->Damage(damage * damageRate);
+					if (Random::Chance(kDropChance)) {
+						drops.push_back(HealDrop(hitCenter, 0));
 					}
 				}
 			}
@@ -656,6 +724,64 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma endregion
 
+			// ---- ムカデの敵 ----
+			if (enableCentipede) {
+				const int centipedeGraph = enemycentipede->GraphHandle();
+
+				// 下向きの広範囲ビーム(予兆は赤く点滅)
+				CentipedeBigBeamDraw bigBeam{};
+				if (enemycentipede->GetBigBeam(bigBeam) && bigBeam.isVisible) {
+					DrawWorldBox(*camera, { bigBeam.rect.left, bigBeam.rect.top },
+						{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom },
+						whiteTexture, bigBeam.isFiring ? 0xA0F0FFff : 0xFF202060);
+				}
+
+				// 体当たり・速いビームの予兆の線
+				CentipedeAimDraw aim{};
+				if (enemycentipede->GetAimLine(aim) && aim.isVisible) {
+					DrawWorldRotatedBox(*camera, aim.box.center, aim.box.size, aim.box.angle,
+						whiteTexture, aim.isLocked ? 0xFF2020D0 : 0xFF606090);
+				}
+
+				// 体。電気を帯びている間は点滅、チャージ中はだんだん白くなる
+				{
+					static int electricFrame = 0;
+					++electricFrame;
+					const bool flash = enemycentipede->IsElectrified() && (electricFrame / 3) % 2 == 0;
+					const float charge = enemycentipede->ChargeRatio();
+
+					std::vector<CentipedeSegmentDraw> segments;
+					enemycentipede->GetSegments(segments);
+					for (const CentipedeSegmentDraw& segment : segments) {
+						unsigned int color = WHITE;   // ふだんは画像の色のまま。状態に合わせて色を重ねる
+						if (charge > 0.66f) { color = 0x60E0FFff; }
+						else if (charge > 0.33f) { color = 0xB0F0FFff; }
+						if (enemycentipede->IsTelegraphing()) { color = 0xFFE040ff; }
+						if (enemycentipede->IsElectrified()) { color = flash ? WHITE : 0x40E0FFff; }
+						DrawCentipedeSegment(*camera, segment, centipedeGraph, color);
+					}
+				}
+
+				// ザコ敵
+				{
+					std::vector<Rect> minions;
+					enemycentipede->GetMinions(minions);
+					for (const Rect& rect : minions) {
+						DrawWorldBox(*camera, { rect.left, rect.top }, { rect.right - rect.left, rect.top - rect.bottom },
+							whiteTexture, 0xA060C0ff);
+					}
+				}
+
+				// 速いビーム
+				{
+					std::vector<AttackBox> beams;
+					enemycentipede->GetFastBeams(beams);
+					for (const AttackBox& beam : beams) {
+						DrawWorldRotatedBox(*camera, beam.center, beam.size, beam.angle, whiteTexture, 0xFFF060ff);
+					}
+				}
+			}
+
 			// 回復アイテム(ドロップ)
 			for (const HealDrop& drop : drops) {
 				if (drop.ShouldDraw()) {
@@ -704,6 +830,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Novice::ScreenPrintf(200, 80, "EnemySparkHP:%.1f", enemyspark->Hp());
 			Novice::ScreenPrintf(0, 180, "Cloud:%s  Bodies:%d", enemycloud->StateName(), enemycloud->BodyCount());
 			Novice::ScreenPrintf(0, 260, "Spark:%s  HP:%.1f  Homing:%d  Held:%d", enemyspark->StateName(), enemyspark->Hp(), enemyspark->HomingCount(), playerHeld ? 1 : 0);
+			Novice::ScreenPrintf(0, 280, "Centipede:%s  HP:%.1f  Minions:%d", enemycentipede->StateName(), enemycentipede->Hp(), enemycentipede->MinionCount());
 			Novice::ScreenPrintf(0, 120, "Camera:%.1f %.1f", camera->Pos().x, camera->Pos().y);
 			Novice::ScreenPrintf(0, 140, "Flask:%s  Regen:x%d", flask.IsReady() ? "READY" : "COOLDOWN", regen.Stacks());
 			Novice::ScreenPrintf(0, 160, "Input:%s  (Kで切り替え)", InputDevice::UsePad() ? "PAD" : "KEYBOARD+MOUSE");
@@ -719,11 +846,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			///
 
 			// 勝敗の判定。結果によって、ゲームクリアかゲームオーバーへ
-			// (3ステージ目は敵がまだいないので、勝敗はつかない)
 			if (player->HP() <= 0.0f) {
 				nextScene = SCENE_GAME_OVER;
 			}
-			else if ((enableSpark && enemyspark->Hp() <= 0.0f) || (enableCloud && enemycloud->Hp() <= 0.0f)) {
+			else if ((enableSpark && enemyspark->Hp() <= 0.0f) || (enableCloud && enemycloud->Hp() <= 0.0f) ||
+				(enableCentipede && enemycentipede->Hp() <= 0.0f)) {
 				nextScene = SCENE_GAME_CLEAR;
 			}
 			break;
@@ -783,6 +910,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	delete enemycloud;
 	delete enemyspark;
+	delete enemycentipede;
 	delete weapon;
 	delete player;
 	delete camera;
