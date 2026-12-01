@@ -237,10 +237,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	EnemyCentipede* enemycentipede = nullptr;
 	Weapon* weapon = nullptr;
 	// camera と player はグローバル変数(最初から nullptr)。startStage で作る
-
-	Weapon* weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),
-		Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png"));
-
+		
 	
 	// どの敵が出ているか(ステージごとに、ステージを始めるときに決まる)
 	bool enableCloud = false;
@@ -260,16 +257,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	// カメラ: 今までと同じ見た目(Y=0が画面の800px)になるよう、カメラ中心のYを決める
 	const float kCameraY = kWorldOriginY - kWindowHeight * 0.5f;
-
-	camera = new Camera(
-		Vector2(kWindowWidth * 0.5f, kCameraY),
-		Vector2(static_cast<float>(kWindowWidth), static_cast<float>(kWindowHeight)),
-		kWorldWidth,
-		kCameraY,            // minY: 今の見た目(地面が画面の800px)より下には行かない
-		kCameraY + 1000.0f); // maxY: 上方向にどこまでスクロールするか
-
-	player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera,
-		Novice::LoadTexture("./NoviceResources/white1x1.png"));
 
 	UI = new UIs(Vector2(1600.0f, 960.0f), Vector2(32.0f, 32.0f));
 	// 回復(数値はここで調整)
@@ -306,6 +293,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		delete player;
 		delete camera;
 
+		//camera = new Camera(
+		//	Vector2(kWindowWidth * 0.5f, kCameraY),
+		//	Vector2(static_cast<float>(kWindowWidth), static_cast<float>(kWindowHeight)),
+		//	kWorldWidth,
+		//	kCameraY,            // minY: 今の見た目(地面が画面の800px)より下には行かない
+		//	kCameraY + 1000.0f); // maxY: 上方向にどこまでスクロールするか
+
+		//player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
+
 		camera = new Camera(
 			Vector2(kWindowWidth * 0.5f, kCameraY),
 			Vector2(static_cast<float>(kWindowWidth), static_cast<float>(kWindowHeight)),
@@ -313,9 +309,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			kCameraY,            // minY: 今の見た目(地面が画面の800px)より下には行かない
 			kCameraY + 1000.0f); // maxY: 上方向にどこまでスクロールするか
 
-		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
+		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera,
+			Novice::LoadTexture("./NoviceResources/white1x1.png"));
 
-		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(48.0f, 48.0f), Vector2(5.0f, 5.0f), whiteTexture);
+		Weapon* weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),
+			Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png"));
 
 		enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
 
@@ -678,15 +676,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		/// ↑更新処理ここまで
 		///
 
-		Vector2 weaponLeftTopPos = Transform(leftTop,weaponMatrix);
-		Vector2 weaponRightTopPos = Transform(rightTop,weaponMatrix);
-		Vector2 weaponLeftBottomPos = Transform(leftBottom,weaponMatrix);
-		Vector2 weaponRightBottomPos = Transform(rightBottom,weaponMatrix);
 		
-
-			///
-			/// ↓描画処理ここから
-			///
+		///
+		/// ↓描画処理ここから
+		///
 
 #ifdef _DEBUG
 
@@ -710,14 +703,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					for (const ThunderBolt& bolt : bolts) {
 						if (!bolt.isVisible) { continue; }   // 点滅で消えているフレーム
 						DrawWorldBox(*camera, { bolt.rect.left, bolt.rect.top },
-							{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom },
+							{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom }, 0.0f,
 							enemycloud->GraphHandle(), bolt.isStriking ? 0xFFFF40ff : 0xFF2020B0);
 					}
 				}
 
 				// 雲本体(分裂中は2体)。攻撃の予兆中は黄色くなる
 				for (int i = 0; i < enemycloud->BodyCount(); ++i) {
-					DrawWorldBox(*camera, enemycloud->BodyPos(i), enemycloud->Size(), enemycloud->GraphHandle(),
+					DrawWorldBox(*camera, enemycloud->BodyPos(i), enemycloud->Size(), 0.0f, enemycloud->GraphHandle(),
 						enemycloud->IsTelegraphing() ? 0xFFE040ff : 0x8090B0ff);
 				}
 
@@ -765,7 +758,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 
 				// 本体。攻撃の予兆中は黄色くなる
-				DrawWorldBox(*camera, enemyspark->Pos(), enemyspark->Size(), enemyspark->GraphHandle(),
+				DrawWorldBox(*camera, enemyspark->Pos(), enemyspark->Size(), 0.0f, enemyspark->GraphHandle(),
 					enemyspark->IsTelegraphing() ? 0xFFE040ff : 0x60A0FFff);
 
 				// 単発弾
@@ -797,7 +790,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				CentipedeBigBeamDraw bigBeam{};
 				if (enemycentipede->GetBigBeam(bigBeam) && bigBeam.isVisible) {
 					DrawWorldBox(*camera, { bigBeam.rect.left, bigBeam.rect.top },
-						{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom },
+						{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom }, 0.0f,
 						whiteTexture, bigBeam.isFiring ? 0xA0F0FFff : 0xFF202060);
 				}
 
@@ -833,7 +826,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemycentipede->GetMinions(minions);
 					for (const Rect& rect : minions) {
 						DrawWorldBox(*camera, { rect.left, rect.top }, { rect.right - rect.left, rect.top - rect.bottom },
-							whiteTexture, 0xA060C0ff);
+							0.0f, whiteTexture, 0xA060C0ff);
 					}
 				}
 
@@ -850,7 +843,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 回復アイテム(ドロップ)
 			for (const HealDrop& drop : drops) {
 				if (drop.ShouldDraw()) {
-					DrawWorldBox(*camera, drop.Pos(), drop.Size(), drop.GraphHandle(), 0x60FF90ff);
+					DrawWorldBox(*camera, drop.Pos(), drop.Size(), 0.0f, drop.GraphHandle(), 0x60FF90ff);
 				}
 			}
 
