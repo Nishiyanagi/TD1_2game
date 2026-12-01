@@ -62,6 +62,9 @@
     <ClCompile Include="InputDevice.cpp">
       <Filter>KamataEngine</Filter>
     </ClCompile>
+    <ClCompile Include="EnemySpark.cpp">
+      <Filter>KamataEngine</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\KamataEngine\DirectXGame\audio\Audio.h">
@@ -163,5 +166,7 @@
     <ClInclude Include="RegenEffect.h" />
     <ClInclude Include="HealDrop.h" />
     <ClInclude Include="InputDevice.h" />
+    <ClInclude Include="EnemySpark.h" />
+    <ClInclude Include="AttackShapes.h" />
   </ItemGroup>
 </Project>

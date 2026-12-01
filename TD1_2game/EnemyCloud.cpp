@@ -11,40 +11,6 @@ namespace {
 		if (value > max) { return max; }
 		return value;
 	}
-
-	// 回転した長方形(弾)と、軸に平行な矩形(プレイヤー)の当たり判定(分離軸判定)
-	bool BoxHitsRect(const Vector2& center, const Vector2& size, float angle, const Rect& rect)
-	{
-		const float c = cosf(angle);
-		const float s = sinf(angle);
-		const float hl = size.x * 0.5f;   // 進む向きの半分の長さ
-		const float hw = size.y * 0.5f;   // 幅の半分
-
-		const float rectCx = (rect.left + rect.right) * 0.5f;
-		const float rectCy = (rect.top + rect.bottom) * 0.5f;
-		const float rx = (rect.right - rect.left) * 0.5f;
-		const float ry = (rect.top - rect.bottom) * 0.5f;
-
-		const float dx = center.x - rectCx;
-		const float dy = center.y - rectCy;
-
-		// 軸は4本: 画面のX・Y(矩形の辺)と、長方形の進む向き・その垂直
-		if (fabsf(dx) > rx + hl * fabsf(c) + hw * fabsf(s)) { return false; }
-		if (fabsf(dy) > ry + hl * fabsf(s) + hw * fabsf(c)) { return false; }
-		if (fabsf(dx * c + dy * s) > hl + rx * fabsf(c) + ry * fabsf(s)) { return false; }
-		if (fabsf(-dx * s + dy * c) > hw + rx * fabsf(s) + ry * fabsf(c)) { return false; }
-		return true;
-	}
-
-	// 円と矩形の当たり判定(矩形の中で円の中心に一番近い点までの距離で判定)
-	bool CircleHitsRect(const Vector2& center, float radius, const Rect& rect)
-	{
-		const float nearestX = Clamp(center.x, rect.left, rect.right);
-		const float nearestY = Clamp(center.y, rect.bottom, rect.top);
-		const float dx = center.x - nearestX;
-		const float dy = center.y - nearestY;
-		return dx * dx + dy * dy <= radius * radius;
-	}
 }
 
 EnemyCloud::EnemyCloud(Vector2 position, Vector2 size, Vector2 velocity, float hp, int graphHandle)

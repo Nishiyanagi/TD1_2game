@@ -1,21 +1,8 @@
 #pragma once
 #include "Enemy.h"
 #include "World.h"
+#include "AttackShapes.h"   // AttackCircle / AttackBox と当たり判定(人型の敵と共通)
 #include <vector>
-
-// 丸い攻撃(回転する電気玉)。当たり判定は円
-struct AttackCircle {
-	Vector2 center;
-	float radius;
-};
-
-// 回転する長方形の攻撃(単発弾)。angle は進む向き(ラジアン。0 が右、反時計回りが正)
-// size.x が進む向きの長さ、size.y が幅
-struct AttackBox {
-	Vector2 center;
-	Vector2 size;
-	float angle;
-};
 
 // 雷。isStriking が false の間は予兆(当たり判定なし。落雷と同じ太さで、赤く点滅する)
 // isVisible が false のフレームは描画しない(予兆の点滅用)
