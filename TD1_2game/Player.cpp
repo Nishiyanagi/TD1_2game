@@ -22,6 +22,8 @@ Player::Player(Vector2 position, Vector2 speed, Vector2 range, float hp, Camera*
 bool Player::Defence() {
 	if (InputDevice::IsPressMouse(1) || InputDevice::IsPressButton(kPadButton11)) {
 		return isDefence_ = true;
+
+
 	}
 	else {
 		return isDefence_ = false;
@@ -33,6 +35,8 @@ void Player::Jump(const char* keys, const char* preKeys, Vector2& speed) {
 	if ((keys[DIK_SPACE] && !preKeys[DIK_SPACE] || InputDevice::IsTriggerButton(kPadButton10)) && !Player::Defence()) {
 		jumpCount_++;
 		speed.y = 10.0f * (1.0f - jumpCount_ / 15);
+
+
 	}
 }
 

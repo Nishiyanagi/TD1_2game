@@ -1,6 +1,7 @@
 #include <Novice.h>
 #include "Player.h"
 #include "Pad.h"
+#include "UI.h"
 #include "Weapon.h"
 #include "Vector2.h"
 #include "Theta.h"
@@ -29,18 +30,20 @@ Line* line = new Line(Vector2(0.0f, 0.0f), Vector2(kWorldWidth, 0.0f));
 
 Pads* pad = new Pads;
 
+
+
 static int IsTriggerButton(int stickNo, PadButton button);
 
-const char kWindowTitle[] = "LC1B_16_ニシヤナギ_リョウマ_タイトル";
+const char kWindowTitle[] = "1206_ゲームタイトル";
 
 
 // ワールド座標の矩形(pos は左上・Y上向き)をカメラ越しに描画する
 static void DrawWorldBox(const Camera& camera, const Vector2& pos, const Vector2& size,float rotate, const int graphHandle, unsigned int color)
 {
-	const Vector2 leftTop = { 0.0f,0.0f };
-	const Vector2 rightTop = {size.x,0.0f };
-	const Vector2 leftBottom = { 0.0f, -size.y };
-	const Vector2 rightBottom = { size.x, -size.y };
+	const Vector2 leftTop = {	-size.x / 2.0f	,size.y / 2.0f };
+	const Vector2 rightTop = {	size.x /2.0f	,size.y / 2.0f };
+	const Vector2 leftBottom = { -size.x / 2.0f	,-size.y / 2.0f };
+	const Vector2 rightBottom = { size.x / 2.0f	, -size.y / 2.0f };
 	
 	Matrix3x3 rotateMatrix = MakeRotateMatrix(rotate);
 	Matrix3x3 translateMatrix = MakeTranslateMatrix(pos);
@@ -77,6 +80,7 @@ static void DrawWorldLine(const Camera& camera, const Vector2& start, const Vect
 }
 Camera* camera;
 Player* player;
+UIs* UI;
 
 // Windowsアプリでのエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
@@ -92,6 +96,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Weapon* weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),
 		Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png"));
 
+	
 	Cooldown playerInvincible{ 60 };	// プレイヤーの被弾後の無敵時間(フレーム)
 	const int kWeaponDamage = 5;
 	const float kReturnDamageMultiplier = 1.5f;	// ブーメランの復路のダメージ倍率
@@ -113,6 +118,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera,
 		Novice::LoadTexture("./NoviceResources/white1x1.png"));
+
+	UI = new UIs(Vector2(1600.0f, 960.0f), Vector2(32.0f, 32.0f));
 	// 回復(数値はここで調整)
 	const int kFlaskCooldown = 600;       // 常備の回復のクールタイム(フレーム。600 = 10秒)
 	const float kFlaskAmount = 20.0f;     // 常備の回復の回復量
@@ -139,9 +146,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Vector2 rightBottom = { halfWidth, halfHeight };
 
 
-	int controllerOffUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOffUI.png");
-	int controllerOnUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOnUI.png");
-
+	
 
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
@@ -380,6 +385,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		pad->Show();
 		player->Show();
+		UI->Show();
 
 #endif
 
