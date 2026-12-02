@@ -24,6 +24,7 @@ public:
 	bool Defence();
 	void Damage(float amount);
 	bool SetSingleAttack(bool isSingleAttack);//単発攻撃の状態を設定(キャッチされたら false に戻す)
+	void CalcAimDirection(Vector2& direction) const;//狙う方向を求めるだけ(デバッグ表示なし。予測線用)
 	void GetCursorDirection(Vector2& mouseDirection);//プレイヤーの向いてる方向をマウスカーソルを追尾する関数
 	bool WeaponHit();//自傷で吹っ飛ぶ時の、ヒット処理
 	void Heal(float amount);

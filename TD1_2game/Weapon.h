@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector2.h"
+#include <vector>
 
 class Weapon
 {
@@ -20,6 +21,12 @@ public:
 	// 今の往路/復路でまだ当たっていなければ true を返し、「当たった」を記録する(多段ヒット防止)
 	// 当たったとき、敵の中心から離れる向きに少し跳ね返る(反動)。enemyCenter: 敵の中心
 	bool TryHit(const Vector2& enemyCenter);
+
+	// 今投げたときの軌道(往路の直線 + 折り返しのカーブの途中まで)を、点の位置で返す(予測線用)
+	// 実際に投げる処理と同じ計算を、コピーした Weapon で動かして求める(Weapon の動きを変えると自動で追従する)
+	// 復路はプレイヤーの位置で変わるので、プレイヤーは動かないものとして、カーブの途中までだけ計算する
+	// spacing: 点の間隔(px) / out: 点の中心の座標(出発点は含まない)
+	void PredictTrajectory(const Vector2& playerCenter, const Vector2& direction, float spacing, std::vector<Vector2>& out) const;
 
 	bool IsFlying() const { return phase_ != Phase::Idle; }
 	bool IsReturning() const { return phase_ == Phase::Return; }
@@ -60,9 +67,12 @@ private:
 	float outLength_ = 0.0f;      // 往路(今の直線)の長さ(px)。地面で跳ね返ると、残りの距離になる
 	bool touchingGround_ = false; // 前フレームで地面に触れていたか
 
+	static constexpr float kPreviewTurnAngle = 4.5f;  // 予測線: 折り返してから、向きがこれだけ(ラジアン)変わるところまで描く(4.5 で約3/4周)
+	static constexpr int kPreviewMaxFrames = 200;     // 予測線: 計算するフレーム数の上限(安全装置)
+
 	static constexpr float kStartSpeed = 24.0f;    // 投げた直後の速さ(px/フレーム)
-	static constexpr float kMinSpeed = 18.0f;      // これ以下には遅くならない速さ(px/フレーム)
-	static constexpr float kDeceleration = 0.5f;   // 1フレームごとに遅くなる量(px/フレーム)
+	static constexpr float kMinSpeed = 14.0f;      // これ以下には遅くならない速さ(px/フレーム)
+	static constexpr float kDeceleration = 0.1f;   // 1フレームごとに遅くなる量(px/フレーム)
 	static constexpr float kRange = 300.0f;      // 飛ぶ距離
 	static constexpr float kTurnRadius = 160.0f; // 折り返しの丸さ(曲がる半径px。大きいほど大きく丸く曲がる)
 	static constexpr float kMinTurnRadius = 12.0f; // プレイヤーのすぐ近くで曲がるときの、半径の下限

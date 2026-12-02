@@ -236,6 +236,49 @@ bool Weapon::UpdateBoomerang(const Vector2& playerCenter)
 	return false;
 }
 
+void Weapon::PredictTrajectory(const Vector2& playerCenter, const Vector2& direction, float spacing, std::vector<Vector2>& out) const
+{
+	out.clear();
+	if (spacing < 1.0f) { spacing = 1.0f; }
+
+	// 自分のコピーを実際に投げて動かす(本物の状態は変えない)
+	Weapon sim(*this);
+	sim.Throw(playerCenter, direction);
+
+	Vector2 prev = playerCenter;
+	float carry = 0.0f;           // 最後に点を置いてから進んだ距離
+	float startHeading = 0.0f;
+	bool isCurving = false;       // 折り返しに入ったか
+
+	for (int i = 0; i < kPreviewMaxFrames; ++i) {
+		if (sim.UpdateBoomerang(playerCenter)) { break; }   // プレイヤーに戻ってきたら終わり
+
+		const Vector2 now = { sim.pos_.x + sim.size_.x * 0.5f, sim.pos_.y - sim.size_.y * 0.5f };
+
+		// 前のフレームの位置から今の位置までの線分の上に、一定の間隔で点を置く
+		const float dx = now.x - prev.x;
+		const float dy = now.y - prev.y;
+		const float len = sqrtf(dx * dx + dy * dy);
+		float used = 0.0f;
+		while (len > 0.0001f && carry + (len - used) >= spacing) {
+			used += spacing - carry;
+			carry = 0.0f;
+			out.push_back({ prev.x + dx * (used / len), prev.y + dy * (used / len) });
+		}
+		carry += len - used;
+		prev = now;
+
+		// 折り返し(復路)に入ったら、向きがどれだけ変わったかを数えて、一定以上で終わり
+		if (sim.phase_ == Phase::Return) {
+			if (!isCurving) {
+				isCurving = true;
+				startHeading = sim.heading_;
+			}
+			if (fabsf(sim.heading_ - startHeading) >= kPreviewTurnAngle) { break; }
+		}
+	}
+}
+
 bool Weapon::TryHit(const Vector2& enemyCenter)
 {
 	if (hitThisPhase_) { return false; }

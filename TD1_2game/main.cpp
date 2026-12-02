@@ -99,6 +99,37 @@ static void DrawWorldCircle(const Camera& camera, const Vector2& center, float r
 		0.0f, color, kFillModeSolid);
 }
 
+// ---- ブーメランの予測線の設定(ここを変えると見た目が変わる) ----
+constexpr unsigned int kPredictionColor = 0xFFFFFF00;   // 色(0xRRGGBB00。下2桁は 00 のまま。白 FFFFFF / 水色 80E0FF / 黄 FFE040 など)
+constexpr int kPredictionStartAlpha = 180;               // 手前の点の濃さ(0〜255。255 で不透明)
+constexpr int kPredictionEndAlpha = 50;                  // 一番先の点の濃さ
+constexpr float kPredictionStartSize = 8.0f;             // 手前の点の大きさ(画面のpx)
+constexpr float kPredictionEndSize = 4.0f;               // 一番先の点の大きさ
+constexpr float kPredictionSpacing = 20.0f;              // 点の間隔(px)
+constexpr int kPredictionImageSize = 8;                  // 画像の大きさ(px。画像を変えたときだけ)
+
+// ブーメランの予測線の点を描画する。画像は 8x8 の白い丸。先へ行くほど小さく、薄くなる
+// dots: 手前(プレイヤー側)から順に並んだ点の中心(ワールド座標)
+static void DrawPredictionDots(const Camera& camera, const std::vector<Vector2>& dots, int graphHandle)
+{
+	const size_t count = dots.size();
+	for (size_t i = 0; i < count; ++i) {
+		const float t = (count <= 1) ? 0.0f : static_cast<float>(i) / static_cast<float>(count - 1);
+		const float half = (kPredictionStartSize + (kPredictionEndSize - kPredictionStartSize) * t) * 0.5f;
+		const int alpha = kPredictionStartAlpha + static_cast<int>((kPredictionEndAlpha - kPredictionStartAlpha) * t);
+		const unsigned int color = kPredictionColor | static_cast<unsigned int>(alpha);   // 色 + 濃さ
+
+		const Vector2 s = camera.WorldToScreen(dots[i]);
+		const int left = static_cast<int>(s.x - half + 0.5f);
+		const int right = static_cast<int>(s.x + half + 0.5f);
+		const int top = static_cast<int>(s.y - half + 0.5f);
+		const int bottom = static_cast<int>(s.y + half + 0.5f);
+
+		Novice::DrawQuad(left, top, right, top, left, bottom, right, bottom,
+			0, 0, kPredictionImageSize, kPredictionImageSize, graphHandle, color);
+	}
+}
+
 // ムカデの1節を描画する。画像は横に 頭・体・しっぽ の順で並んだスプライトシート(1コマ 64x64、真上向き)
 static void DrawCentipedeSegment(const Camera& camera, const CentipedeSegmentDraw& segment, int graphHandle, unsigned int color)
 {
@@ -135,7 +166,7 @@ enum SceneType {
 	SCENE_GAME_OVER,     // ゲームオーバー
 };
 
-// ステージ選択で出すデバッグ表示用の名前(ScreenPrintf は半角のみ)
+// ステージ選択で出すデバッグ表示用の名前
 static const char* const kStageNames[3] = {
 	"Stage1: Humanoid",
 	"Stage2: Cloud",
@@ -209,6 +240,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Random::Init();
 
 	const int whiteTexture = Novice::LoadTexture("./NoviceResources/white1x1.png");
+	const int predictionTexture = Novice::LoadTexture("./Resources/Images/UI/weaponPrediction.png");   // 予測線の点(8x8)
 	const int centipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss3.png");   // 頭・体・しっぽ
 
 	// ---- シーン ----
@@ -222,8 +254,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	EnemySpark* enemyspark = nullptr;
 	EnemyCentipede* enemycentipede = nullptr;
 	// camera と player はグローバル変数(最初から nullptr)。startStage で作る
-		
-	
+
+
 	// どの敵が出ているか(ステージごとに、ステージを始めるときに決まる)
 	bool enableCloud = false;
 	bool enableSpark = false;
@@ -324,7 +356,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		prevReturning = false;
 		};
 
-	
+
 	/*float halfWidth = weapon->Size().x / 2.0f;
 	float halfHeight = weapon->Size().y / 2.0f;
 	Vector2 leftTop = { -halfWidth, -halfHeight };
@@ -652,23 +684,23 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Matrix3x3 rotateMatrix = MakeRotateMatrix(rotateTheta);
 			Matrix3x3 weaponTranslateMatrix = MakeTranslateMatrix(weapon->Pos());
 
-					
-		Matrix3x3 weaponMatrix = Multiply(rotateMatrix,weaponTranslateMatrix);
 
-		Vector2 weaponLeftTopPos = Transform(leftTop,weaponMatrix);
-		Vector2 weaponRightTopPos = Transform(rightTop,weaponMatrix);
-		Vector2 weaponLeftBottomPos = Transform(leftBottom,weaponMatrix);
-		Vector2 weaponRightBottomPos = Transform(rightBottom,weaponMatrix);
-		
+			Matrix3x3 weaponMatrix = Multiply(rotateMatrix, weaponTranslateMatrix);
 
-		///
-		/// ↑更新処理ここまで
-		///
+			Vector2 weaponLeftTopPos = Transform(leftTop, weaponMatrix);
+			Vector2 weaponRightTopPos = Transform(rightTop, weaponMatrix);
+			Vector2 weaponLeftBottomPos = Transform(leftBottom, weaponMatrix);
+			Vector2 weaponRightBottomPos = Transform(rightBottom, weaponMatrix);
 
-		
-		///
-		/// ↓描画処理ここから
-		///
+
+			///
+			/// ↑更新処理ここまで
+			///
+
+
+			///
+			/// ↓描画処理ここから
+			///
 
 #ifdef _DEBUG
 
@@ -836,24 +868,33 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 			}
 
-		if (weapon->IsFlying()) {//攻撃時
-			DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), 0xD06060ff);
-		}
-		else if (player->Defence()) {//ガード時
-			DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), 0x6060D0ff);
-		}
-		else {//攻撃、ガード無し
-			DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), WHITE);
-		}
+			if (weapon->IsFlying()) {//攻撃時
+				DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), 0xD06060ff);
+			}
+			else if (player->Defence()) {//ガード時
+				DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), 0x6060D0ff);
+			}
+			else {//攻撃、ガード無し
+				DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), WHITE);
+			}
 
-		// 武器の描画（weapon->Pos() が左上基準の場合）
-		if (weapon->IsActive()) {
-			const Vector2 weaponCenter = {
-				weapon->Pos().x + weapon->Size().x * 0.5f,
-				weapon->Pos().y - weapon->Size().y * 0.5f
-			};
-			DrawWorldRotatedBox(*camera, weaponCenter, weapon->Size(), rotateTheta, weapon->GraphHandle(), 0xffffffff);
-		}
+			// ブーメランの予測線: 手元にあるときだけ。いま投げたらこの軌道で飛ぶ(往路 + 折り返しのカーブまで)
+			if (!weapon->IsFlying() && player->HP() > 0.0f) {
+				Vector2 aimDirection{};
+				player->CalcAimDirection(aimDirection);
+				std::vector<Vector2> predictionDots;
+				weapon->PredictTrajectory(playerCenterNow, aimDirection, kPredictionSpacing, predictionDots);
+				DrawPredictionDots(*camera, predictionDots, predictionTexture);
+			}
+
+			// 武器の描画（weapon->Pos() が左上基準の場合）
+			if (weapon->IsActive()) {
+				const Vector2 weaponCenter = {
+					weapon->Pos().x + weapon->Size().x * 0.5f,
+					weapon->Pos().y - weapon->Size().y * 0.5f
+				};
+				DrawWorldRotatedBox(*camera, weaponCenter, weapon->Size(), rotateTheta, weapon->GraphHandle(), 0xffffffff);
+			}
 
 			// 地面
 			DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
@@ -885,9 +926,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Novice::ScreenPrintf(0, 140, "Flask:%s  Regen:x%d", flask.IsReady() ? "READY" : "COOLDOWN", regen.Stacks());
 			Novice::ScreenPrintf(0, 160, "Input:%s  (Kで切り替え)", InputDevice::UsePad() ? "PAD" : "KEYBOARD+MOUSE");
 
-		pad->Show();
-		player->Show();
-		UI->Show();
+			pad->Show();
+			player->Show();
+			UI->Show();
 
 #endif
 
