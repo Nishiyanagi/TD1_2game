@@ -188,13 +188,20 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 
 		// ---- ②ビーム ----
 	case State::BeamMove:
-		// ビームを撃つ高さ(ブーメランの軌道で決まる)へ移動。横はその場のまま
-		if (MoveToPoint(Vector2(beamOriginX_, beamHeightY_), kBeamMoveSpeed)) {
+	{
+		// プレイヤーの真上(ブーメランの軌道で決まる高さ)へ移動する
+		float minX, maxX, minY, maxY;
+		GetBounds(minX, maxX, minY, maxY);
+		const float destX = Clamp(beamOriginX_, minX, maxX);
+
+		if (MoveToPoint(Vector2(destX, beamHeightY_), kBeamMoveSpeed)) {
+			beamOriginX_ = BodyCenter().x;   // プレイヤーの真上に着いた位置を基準にして起点を置く
 			BuildBeamNodes();
 			state_ = State::BeamSpawn;
 			timer_ = 0;
 		}
 		break;
+	}
 
 	case State::BeamSpawn:
 	{
@@ -316,7 +323,7 @@ void EnemySpark::StartShot()
 
 void EnemySpark::StartBeam()
 {
-	beamOriginX_ = BodyCenter().x;   // 起点を置く中心は、攻撃を始めたときに決めて動かさない
+	beamOriginX_ = target_.x;   // プレイヤーの真上を目指す
 	state_ = State::BeamMove;
 }
 
@@ -556,6 +563,35 @@ bool EnemySpark::HitsPlayerWithBeam(const Rect& playerRect, float& damage)
 		}
 	}
 	return hit;
+}
+
+bool EnemySpark::HitsWeapon(const Rect& weaponRect) const
+{
+	// 単発弾(消さない)
+	for (const Bullet& bullet : bullets_) {
+		if (BoxHitsRect(bullet.center, Vector2(kBulletLength, kBulletWidth), bullet.angle, weaponRect)) { return true; }
+	}
+
+	// 誘導弾(消さない)
+	for (const Homing& h : homing_) {
+		if (CircleHitsRect(h.center, kHomingRadius, weaponRect)) { return true; }
+	}
+
+	// ビーム(起点)
+	if (state_ == State::BeamSpawn || state_ == State::BeamCharge) {
+		for (const BeamNode& node : beamNodes_) {
+			if (CircleHitsRect(node.pos, kBeamNodeRadius, weaponRect)) { return true; }
+		}
+	}
+	// ビーム(発射中)
+	if (state_ == State::BeamFire) {
+		for (const BeamNode& node : beamNodes_) {
+			AttackBox box;
+			if (MakeBeamBox(node, true, box) && BoxHitsRect(box.center, box.size, box.angle, weaponRect)) { return true; }
+		}
+	}
+
+	return false;
 }
 
 int EnemySpark::BreakBeamNodes(const Rect& weaponRect)

@@ -60,6 +60,9 @@ public:
 	// ※ビームは連続で当たるので、無敵時間とは関係なく毎フレーム入れる
 	bool HitsPlayerWithBeam(const Rect& playerRect, float& damage);
 
+	// ---- 武器(ブーメラン)への当たり判定: 当たっているか調べるだけ(弾も消さず、ダメージも入れない)。電気ゲージ用 ----
+	bool HitsWeapon(const Rect& weaponRect) const;
+
 	// ---- ブーメランからの当たり判定(weaponRect: ブーメランの矩形) ----
 	int BreakBeamNodes(const Rect& weaponRect);   // ビームの起点を壊す。壊した数を返す(1回の飛行で何個でも壊せる)
 	// 誘導弾にダメージ。phaseId はブーメランの「往路・復路」ごとに変わる番号(同じ往路・復路で2回当たらないようにする)

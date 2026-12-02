@@ -36,9 +36,20 @@ void Player::Jump(const char* keys, const char* preKeys, Vector2& speed) {
 		jumpCount_++;
 		speed.y = 10.0f * (1.0f - jumpCount_ / 15);
 
-
+		isJump_ = true;
 	}
 }
+
+bool Player::isJump()
+{
+	if (isJump_) {
+		return true;
+	}
+	else {
+		return false;
+	}
+}
+
 
 void Player::UpdateGravity() {
 	// 縦の移動(ジャンプの初速も、落下も、ここで動かす)

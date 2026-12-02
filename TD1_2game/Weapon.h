@@ -32,6 +32,28 @@ public:
 	bool IsReturning() const { return phase_ == Phase::Return; }
 	const int& GraphHandle() const { return graphHandle_; }
 
+	// ---- 電気ゲージ ----
+	// 敵の攻撃に当たるとゲージが溜まり、最大になると「帯電」状態になって攻撃力が上がる。
+	// 下の数値はゲームの途中でも書き換えられる(例: weapon->electric.gaugeMax = 150.0f;)
+	// 初期値を変えたいときは、ここの = の右側を書き換える
+	struct ElectricSettings {
+		float gaugeMax = 100.0f;         // ゲージの最大値
+		float chargePerHit = 2.0f;       // 当たっている間、1回(間隔ごと)に溜まる量。連続で溜まる前提なので少なめ
+		float damageMultiplier = 2.0f;   // 帯電中の攻撃力の倍率
+		int chargedFrames = 600;         // 帯電が続くフレーム数(600 = 10秒。終わるとゲージは0に戻る)
+		int hitIntervalFrames = 3;       // 当たっている間、何フレームごとに溜まるか(1以下なら毎フレーム溜まる)
+	};
+	ElectricSettings electric;
+
+	// 敵の攻撃が武器に当たっている間、毎フレーム呼ぶ。ゲージが溜まったら true(飛んでいない・帯電中・間隔の途中は溜まらず false)
+	bool AddElectric();
+	bool IsCharged() const { return isCharged_; }                  // 帯電中か
+	float ElectricGauge() const { return electricGauge_; }         // 今のゲージの量
+	float ElectricRatio() const;                                   // ゲージの割合(0.0〜1.0。UIのバー用)
+	int ChargedFramesLeft() const { return chargedFramesLeft_; }   // 帯電の残りフレーム
+	// 与えるダメージにかける倍率(帯電中は electric.damageMultiplier、ふだんは 1.0)
+	float DamageMultiplier() const { return isCharged_ ? electric.damageMultiplier : 1.0f; }
+
 	Vector2 Pos();//場所確認
 	Vector2 Size();//大きさ確認
 	Vector2 Velocity();//速度確認	
@@ -40,6 +62,7 @@ private:
 	Vector2 CenterToPos(const Vector2& center) const;
 	float DecideTurnDir(const Vector2& playerCenter) const;   // 折り返しで曲がる向きを決める(+1: 左回り / -1: 右回り)
 	void StepReturn(float stepLen, const Vector2& target);     // 復路を stepLen だけ進める(向きを少しずつ target へ回す)
+	void UpdateElectric();                                     // 電気ゲージの時間経過(帯電の残り時間・溜まる間隔)。毎フレーム呼ぶ
 
 	Vector2 pos_{};   // 左上(Y上向き)
 	Vector2 leftPos_{};   // 左上(Y上向き)
@@ -66,6 +89,12 @@ private:
 	float outTravelled_ = 0.0f;   // 往路(今の直線)で進んだ距離(px)
 	float outLength_ = 0.0f;      // 往路(今の直線)の長さ(px)。地面で跳ね返ると、残りの距離になる
 	bool touchingGround_ = false; // 前フレームで地面に触れていたか
+
+	// 電気ゲージ用
+	float electricGauge_ = 0.0f;      // 今のゲージの量
+	bool isCharged_ = false;          // 帯電中か
+	int chargedFramesLeft_ = 0;       // 帯電の残りフレーム
+	int electricHitCooldown_ = 0;     // 次にゲージが溜まるまでの残りフレーム
 
 	static constexpr float kPreviewTurnAngle = 4.5f;  // 予測線: 折り返してから、向きがこれだけ(ラジアン)変わるところまで描く(4.5 で約3/4周)
 	static constexpr int kPreviewMaxFrames = 200;     // 予測線: 計算するフレーム数の上限(安全装置)

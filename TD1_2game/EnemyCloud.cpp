@@ -536,6 +536,34 @@ bool EnemyCloud::HitsPlayer(const Rect& playerRect)
 	return hit;
 }
 
+bool EnemyCloud::HitsWeapon(const Rect& weaponRect) const
+{
+	// ①弾(消さない)
+	for (const Bullet& bullet : bullets_) {
+		if (BoxHitsRect(bullet.center, Vector2(kBulletLength, kBulletWidth), bullet.angle, weaponRect)) { return true; }
+	}
+
+	// ②電気玉
+	if (state_ == State::OrbitAttack) {
+		std::vector<AttackCircle> circles;
+		ComputeOrbitCircles(circles);
+		for (const AttackCircle& c : circles) {
+			if (CircleHitsRect(c.center, c.radius, weaponRect)) { return true; }
+		}
+	}
+
+	// ④雷(落雷中だけ)
+	if (state_ == State::ThunderStrike) {
+		std::vector<ThunderBolt> bolts;
+		GetThunders(bolts);
+		for (const ThunderBolt& bolt : bolts) {
+			if (bolt.isStriking && IsHit(weaponRect, bolt.rect)) { return true; }
+		}
+	}
+
+	return false;
+}
+
 void EnemyCloud::GetBullets(std::vector<AttackBox>& out) const
 {
 	for (const Bullet& bullet : bullets_) {

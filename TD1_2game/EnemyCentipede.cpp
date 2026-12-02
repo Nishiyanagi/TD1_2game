@@ -556,6 +556,26 @@ bool EnemyCentipede::HitsPlayerWithBigBeam(const Rect& playerRect, float& damage
 	return true;
 }
 
+bool EnemyCentipede::HitsWeapon(const Rect& weaponRect) const
+{
+	// 速いビーム(消さない)
+	for (const FastBeam& beam : fastBeams_) {
+		if (BoxHitsRect(beam.center, Vector2(kFastBeamLength, kFastBeamWidth), beam.angle, weaponRect)) { return true; }
+	}
+
+	// 広範囲ビーム
+	if (state_ == State::BigBeam && IsHit(weaponRect, BigBeamRect())) { return true; }
+
+	// 体当たり(突進中の体)
+	if (state_ == State::Dash) {
+		for (int i = 0; i < SegmentCount(); ++i) {
+			if (IsHit(weaponRect, SegmentRect(i))) { return true; }
+		}
+	}
+
+	return false;
+}
+
 bool EnemyCentipede::FindBodyHit(const Rect& weaponRect, Vector2& hitCenter, float& damageRate) const
 {
 	bool found = false;

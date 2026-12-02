@@ -61,6 +61,9 @@ public:
 	// 広範囲ビームが当たっている間 true。damage に今フレームのダメージを足す(無敵時間とは関係なく毎フレーム入れる)
 	bool HitsPlayerWithBigBeam(const Rect& playerRect, float& damage) const;
 
+	// ---- 武器(ブーメラン)への当たり判定: 当たっているか調べるだけ(弾も消さず、ダメージも入れない)。電気ゲージ用 ----
+	bool HitsWeapon(const Rect& weaponRect) const;
+
 	// ---- ブーメランからの当たり判定(weaponRect: ブーメランの矩形) ----
 	// つながっている節に重なっていれば true。当たった節の中心と、ダメージ倍率を返す(ダメージは呼ぶ側で入れる)
 	bool FindBodyHit(const Rect& weaponRect, Vector2& hitCenter, float& damageRate) const;

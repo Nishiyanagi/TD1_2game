@@ -140,6 +140,8 @@ void Weapon::Throw(const Vector2& originCenter, const Vector2& direction)
 
 bool Weapon::UpdateBoomerang(const Vector2& playerCenter)
 {
+	UpdateElectric();   // 電気ゲージの時間経過(手元にあるときも進める)
+
 	if (phase_ == Phase::Idle) { return false; }
 
 	const float half = size_.y * 0.5f;
@@ -296,4 +298,47 @@ bool Weapon::TryHit(const Vector2& enemyCenter)
 	}
 	recoilVel_ = { dx / len * kRecoilSpeed, dy / len * kRecoilSpeed };
 	return true;
+}
+
+// ------------------------------------------------------------
+// 電気ゲージ
+// ------------------------------------------------------------
+
+bool Weapon::AddElectric()
+{
+	// 飛んでいないときは敵に当たらない。帯電中は溜めない。溜まる間隔の途中も溜めない
+	if (phase_ == Phase::Idle || isCharged_ || electricHitCooldown_ > 0) { return false; }
+
+	electricHitCooldown_ = electric.hitIntervalFrames;
+	electricGauge_ += electric.chargePerHit;
+
+	// 最大になったら帯電する
+	if (electricGauge_ >= electric.gaugeMax) {
+		electricGauge_ = electric.gaugeMax;
+		isCharged_ = true;
+		chargedFramesLeft_ = electric.chargedFrames;
+	}
+	return true;
+}
+
+void Weapon::UpdateElectric()
+{
+	if (electricHitCooldown_ > 0) { --electricHitCooldown_; }
+
+	// 帯電が終わったら、ゲージを0に戻して、また溜められるようにする
+	if (isCharged_) {
+		--chargedFramesLeft_;
+		if (chargedFramesLeft_ <= 0) {
+			chargedFramesLeft_ = 0;
+			isCharged_ = false;
+			electricGauge_ = 0.0f;
+		}
+	}
+}
+
+float Weapon::ElectricRatio() const
+{
+	if (electric.gaugeMax <= 0.0f) { return 0.0f; }
+	const float ratio = electricGauge_ / electric.gaugeMax;
+	return (ratio > 1.0f) ? 1.0f : ratio;
 }

@@ -42,6 +42,9 @@ public:
 	// プレイヤーに弾・電気玉・雷が当たったら true(当たった弾は消える)。接触ダメージは含まない
 	bool HitsPlayer(const Rect& playerRect);
 
+	// ---- 武器(ブーメラン)への当たり判定: 当たっているか調べるだけ(弾も消さず、ダメージも入れない)。電気ゲージ用 ----
+	bool HitsWeapon(const Rect& weaponRect) const;
+
 	// ---- 描画用 ----
 	void GetBullets(std::vector<AttackBox>& out) const;            // 単発弾(プレイヤーの方向を向いた長方形)
 	void GetDamageCircles(std::vector<AttackCircle>& out) const;   // 回転する電気玉
