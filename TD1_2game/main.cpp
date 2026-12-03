@@ -273,6 +273,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int playerAttackTexture = Novice::LoadTexture("./Resources/Images/Player/Player_throw.png");	// プレイヤーの攻撃
 	const int weaponNomalTexture = Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png");	// ブーメランの通常
 	const int weaponElectricTexture = Novice::LoadTexture("./Resources/Images/Player/E_BoltBoomerang.png"); // ブーメランの帯電
+	const int enemySparkTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss1.png");   // 敵１（人型）
 	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2.png");   // 敵２（雷雲）
 	const int enemyCloudThunderTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Thunder.png");   // 敵２（落雷）
 	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
@@ -927,8 +928,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 
 				// 本体。攻撃の予兆中は黄色くなる
-				DrawWorldBox(*camera, enemyspark->Pos(), enemyspark->Size(), enemyspark->GraphHandle(), 1, frameCount, false,
-					enemyspark->IsTelegraphing() ? 0xFFE040ff : 0x60A0FFff);
+				DrawWorldBox(*camera, enemyspark->Pos(), enemyspark->Size(), enemySparkTexture, 4, frameCount, false, WHITE);
 
 				// 単発弾
 				{
