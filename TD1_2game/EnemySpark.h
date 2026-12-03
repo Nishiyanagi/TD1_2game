@@ -4,6 +4,8 @@
 #include "AttackShapes.h"   // AttackCircle / AttackBox と当たり判定(雲の敵と共通)
 #include <vector>
 
+class Sound;
+
 // ---- 描画用の情報 ----
 
 // ビームの段階。Aim: 狙っている(細い線。プレイヤーを追う) / Locked: 向きを固定した(細い線・点滅) / Fire: 発射中(太い。当たり判定あり)
@@ -77,6 +79,9 @@ public:
 	bool IsTelegraphing() const;            // 攻撃の予兆中(色を変えるなどに使う)
 	const char* StateName() const;          // デバッグ表示用
 	int HomingCount() const { return static_cast<int>(homing_.size()); }
+
+	// Soundのポインタを受け取る
+	void SetSound(Sound* sound) { sound_ = sound; }
 
 private:
 	enum class State {
@@ -225,4 +230,7 @@ private:
 	static constexpr float kArriveDistance = 3.0f;               // これ以内なら「着いた」とみなす
 	static constexpr float kApproachGain = 0.08f;                // 目標に近づくほど遅くする割合
 	static constexpr float kMinApproachStep = 1.5f;              // 近づいたときの最低速度
+
+	Sound* sound_ = nullptr; // ポインタを保持
+
 };

@@ -12,6 +12,11 @@ void Sound::Load()
 	seHandles_[static_cast<size_t>(SE::Boomerang)]			= Novice::LoadAudio("./Resources/Sounds/SE/Player/boomerang.mp3");
 	seHandles_[static_cast<size_t>(SE::Jump)]				= Novice::LoadAudio("./Resources/Sounds/SE/Player/jump.mp3");
 	seHandles_[static_cast<size_t>(SE::LandingJump)]		= Novice::LoadAudio("./Resources/Sounds/SE/Player/landingJump.mp3");
+	// Enemy
+	seHandles_[static_cast<size_t>(SE::enemyDamage)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/enemyDamage.mp3");
+	seHandles_[static_cast<size_t>(SE::boss2Thunder)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss2Thunder.mp3");
+	seHandles_[static_cast<size_t>(SE::boss3Charge)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Charge.mp3");
+	seHandles_[static_cast<size_t>(SE::boss3Beam)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Beam.mp3");
 
 
 	// ====BGMHandle====

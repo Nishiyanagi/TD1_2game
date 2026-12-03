@@ -12,6 +12,11 @@ enum class SE {
 	Boomerang,
 	Jump,
 	LandingJump,
+	// Enemy
+	enemyDamage,
+	boss2Thunder,
+	boss3Charge,
+	boss3Beam,
 
 	Count // 要素数を数えるため
 };

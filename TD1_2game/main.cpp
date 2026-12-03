@@ -291,7 +291,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #pragma region Sounds
 
 	Sound sound;
-	sound.Load();	
+	sound.Load();
 
 #pragma endregion
 
@@ -394,13 +394,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),	weaponNomalTexture);
 
+		// 雲の敵
 		enemycloud = new EnemyCloud(Vector2(1200.0f, 640.0f), Vector2(512.0f, 256.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
+		enemycloud->SetSound(&sound);
 
 		// 人型の敵(雲より弱い)。左上の座標・大きさ 128x128・HP 100
 		enemyspark = new EnemySpark(Vector2(900.0f, 420.0f), Vector2(128.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
+		enemyspark->SetSound(&sound);
 
 		// ムカデの敵。頭の左上の座標・HP 100・体の節の数
 		enemycentipede = new EnemyCentipede(Vector2(1500.0f, 520.0f), 100.0f, enemyCentipedeTexture, kCentipedeBodyCount);
+		enemycentipede->SetSound(&sound);
 
 		// ステージごとに出る敵: 1ステージ目 = 人型 / 2ステージ目 = 雲 / 3ステージ目 = ムカデ
 		enableSpark = (stage == 0);
@@ -420,7 +424,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	};
 
-	
+
 
 	/*float halfWidth = weapon->Size().x / 2.0f;
 	float halfHeight = weapon->Size().y / 2.0f;
@@ -683,6 +687,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// ムカデの広範囲ビーム: 当たっている間、毎フレームダメージが入る(動くことはできる)
 			if (enableCentipede) {
 				float bigBeamDamage = 0.0f;
+				playerHeld = enemycentipede && enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage);
 				if (enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage)) { player->Damage(bigBeamDamage); }
 			}
 
@@ -706,12 +711,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						bodyPos.x + enemycloud->Size().x * 0.5f,
 						bodyPos.y - enemycloud->Size().y * 0.5f };
 
-					if (IsHit(weaponRect, enemycloud->BodyRect(i)) && weapon->TryHit(enemyCenter)) {
+					if (IsHit(weaponRect, enemycloud->BodyRect(i)) && weapon->TryHit()) {
 						const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
 							? kWeaponDamage * kReturnDamageMultiplier
 							: static_cast<float>(kWeaponDamage));
 						enemycloud->Damage(damage);
-
+						sound.PlaySE(SE::enemyDamage, 0.05f);
 						// 一定確率でリジェネのアイテムが敵の位置に出る
 						if (Random::Chance(kDropChance)) {
 							drops.push_back(HealDrop(enemyCenter, 0));
@@ -736,8 +741,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 				// 本体: 往路と復路で1回ずつ(雲と同じ)
 				const Vector2 enemyCenter = enemyspark->BodyCenter();
-				if (IsHit(weaponRect, enemyspark->GetRect()) && weapon->TryHit(enemyCenter)) {
+				if (IsHit(weaponRect, enemyspark->GetRect()) && weapon->TryHit()) {
 					enemyspark->Damage(damage);
+					sound.PlaySE(SE::enemyDamage, 0.05f);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
 					}
@@ -757,8 +763,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// 本体: 往路と復路で1回ずつ
 				Vector2 hitCenter{};
 				float damageRate = 0.0f;
-				if (enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate) && weapon->TryHit(hitCenter)) {
+				if (enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate) && weapon->TryHit()) {
 					enemycentipede->Damage(damage * damageRate);
+					sound.PlaySE(SE::enemyDamage, 0.05f);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(hitCenter, 0));
 					}

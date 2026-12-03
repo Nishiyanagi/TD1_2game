@@ -4,6 +4,8 @@
 #include "AttackShapes.h"   // AttackCircle / AttackBox と当たり判定(人型の敵と共通)
 #include <vector>
 
+class Sound;
+
 // 雷。isStriking が false の間は予兆(当たり判定なし。落雷と同じ太さで、赤く点滅する)
 // isVisible が false のフレームは描画しない(予兆の点滅用)
 struct ThunderBolt {
@@ -51,6 +53,9 @@ public:
 	void GetThunders(std::vector<ThunderBolt>& out) const;         // 雷(予兆を含む)
 	bool IsTelegraphing() const;                                   // 攻撃の予兆中(色を変えるなどに使う)
 	const char* StateName() const;                                 // デバッグ表示用
+
+	// Soundのポインタを受け取る
+	void SetSound(Sound* sound) { sound_ = sound; }
 
 private:
 	enum class State {
@@ -199,4 +204,7 @@ private:
 	static constexpr float kApproachGain = 0.1f;                 // 目標に近づくほど遅くする割合
 	static constexpr float kMinApproachStep = 2.0f;              // 近づいたときの最低速度(止まりきらないのを防ぐ)
 	static constexpr float kArriveDistance = 2.0f;               // これ以内なら「着いた」とみなす
+
+	Sound* sound_ = nullptr; // ポインタを保持
+
 };
