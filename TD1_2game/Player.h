@@ -16,7 +16,6 @@ public:
 
 	Player(Vector2 position, Vector2 speed, Vector2 range, float hp, Camera* camera, int graphHandle);
 	void Jump(const char* keys, const char* preKeys, Vector2& speed);
-	bool isJump();
 	void UpdateGravity();
 	void Move(const char* keys, Vector2 speed, Pads* pad);
 	void ClampX(float minX, float maxX); // プレイヤーの行動範囲のX座標
@@ -29,12 +28,12 @@ public:
 	void GetCursorDirection(Vector2& mouseDirection);//プレイヤーの向いてる方向をマウスカーソルを追尾する関数
 	bool WeaponHit();//自傷で吹っ飛ぶ時の、ヒット処理
 	void Heal(float amount);
-	bool isRight(bool isRight_);
 
 	Vector2 Pos();//場所確認
 	Vector2 Size();//大きさ確認
 	Vector2* Velocity();//速度確認
 	float JumpCount();//ジャンプ回数確認
+	bool isJump();//ジャンプ確認
 	float HP();//HP確認
 	bool isRight();//向き確認
 	bool isSingleAttack();//単発攻撃確認

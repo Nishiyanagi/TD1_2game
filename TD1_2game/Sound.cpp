@@ -5,9 +5,14 @@ void Sound::Load()
 
 	// ====SoundsEffects====
 	// UI
-	seHandles_[static_cast<size_t>(SE::CursorMovement)]		= Novice::LoadAudio("./Resources/Sounds/SE/UI/CursorMovement.mp3");
+	seHandles_[static_cast<size_t>(SE::CursorMovement)]		= Novice::LoadAudio("./Resources/Sounds/SE/UI/cursorMovement.mp3");
 	seHandles_[static_cast<size_t>(SE::Decision)]			= Novice::LoadAudio("./Resources/Sounds/SE/UI/decision.mp3");
 	seHandles_[static_cast<size_t>(SE::Cancel)]				= Novice::LoadAudio("./Resources/Sounds/SE/UI/cancel.mp3");
+	// Player
+	seHandles_[static_cast<size_t>(SE::Boomerang)]			= Novice::LoadAudio("./Resources/Sounds/SE/Player/boomerang.mp3");
+	seHandles_[static_cast<size_t>(SE::Jump)]				= Novice::LoadAudio("./Resources/Sounds/SE/Player/jump.mp3");
+	seHandles_[static_cast<size_t>(SE::LandingJump)]		= Novice::LoadAudio("./Resources/Sounds/SE/Player/landingJump.mp3");
+
 
 	// ====BGMHandle====
 	// Boss
@@ -18,12 +23,15 @@ void Sound::Load()
 	
 }
 
-void Sound::PlaySE(SE se, float volume)
-{
+void Sound::PlaySE(SE se, float volume, bool isLoop) {
 	size_t index = static_cast<size_t>(se);
 	if (index < seHandles_.size()) {
-		// 第2引数は false（ループしない）
-		Novice::PlayAudio(seHandles_[index], false, volume);
+		// ループSEの場合、すでに鳴っていたら二重再生を防ぐ
+		if (isLoop && seVoiceHandles_[index] != -1 && Novice::IsPlayingAudio(seVoiceHandles_[index])) {
+			return;
+		}
+		// 再生して返ってきた「再生ハンドル」を保存しておく
+		seVoiceHandles_[index] = Novice::PlayAudio(seHandles_[index], isLoop, volume);
 	}
 }
 
@@ -35,6 +43,34 @@ void Sound::PlaySE(SE se, float volume)
 //		break;
 //	}
 //}
+
+void Sound::StopSE(SE se) {
+	size_t index = static_cast<size_t>(se);
+	if (index < seVoiceHandles_.size()) {
+		if (seVoiceHandles_[index] != -1) {
+			Novice::StopAudio(seVoiceHandles_[index]);
+			seVoiceHandles_[index] = -1;
+		}
+	}
+}
+
+//void Sound::StopSE(ComplexSE se) {
+//	switch (se) {
+//	case ComplexSE::PortalAppearing:
+//		StopSE(SE::PortalAppearing1);
+//		StopSE(SE::PortalAppearing2);
+//		break;
+//	}
+//}
+
+void Sound::StopAllSE() {
+	for (size_t i = 0; i < seVoiceHandles_.size(); ++i) {
+		if (seVoiceHandles_[i] != -1) {
+			Novice::StopAudio(seVoiceHandles_[i]);
+			seVoiceHandles_[i] = -1;
+		}
+	}
+}
 
 void Sound::PlayBGM(BGM bgm, float volume) {
 	// すでに同じBGMが再生中なら何もしない（毎フレーム呼んでも最初から再生し直されない）

@@ -575,6 +575,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma endregion
 
+			float preJumpCount = player->JumpCount();
+
 			// ビームを受けている間は、ジャンプも移動もできない(ブーメランは投げられるので、起点を壊して抜け出せる)
 			if (!playerHeld) {
 				player->Jump(inputKeys, inputPreKeys, *player->Velocity());
@@ -584,8 +586,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 			pad->Input();
 
+			// ジャンプカウントが増えたら鳴らす
+			if (player->JumpCount() > preJumpCount) {
+				sound.PlaySE(SE::Jump, 0.02f);
+			}		
+
 			// 重力は常にかかる(攻撃中も、空中にいれば落ちる)
 			player->UpdateGravity();
+
+			// ジャンプカウントが0（地面にいる）なら鳴らす
+			if (player->JumpCount() == 0 && preJumpCount > 0) {
+				sound.PlaySE(SE::LandingJump, 0.05f);
+			}
 
 			//if (player->isSingleAttack())
 			//{
@@ -613,12 +625,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (weapon->UpdateBoomerang(playerCenterNow)) {
 				player->SetSingleAttack(false);   // キャッチ → 次の攻撃が可能に
 				// ここにキャッチ成功の演出やクールタイム短縮を入れられる
+				sound.StopSE(SE::Boomerang);
 			}
 
 			// 往路・復路が切り替わるたび(投げた瞬間も)に番号を進める
 			if ((weapon->IsFlying() && !prevFlying) || (weapon->IsReturning() && !prevReturning)) {
 				++boomerangPhaseId;
-			}
+				if (weapon->IsFlying()) {
+					sound.PlaySE(SE::Boomerang, 0.04f,true);
+				}
+			}			
 			prevFlying = weapon->IsFlying();
 			prevReturning = weapon->IsReturning();
 
