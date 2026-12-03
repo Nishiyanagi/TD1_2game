@@ -65,6 +65,15 @@
     <ClCompile Include="EnemySpark.cpp">
       <Filter>KamataEngine</Filter>
     </ClCompile>
+    <ClCompile Include="EnemyCentipede.cpp">
+      <Filter>KamataEngine</Filter>
+    </ClCompile>
+    <ClCompile Include="UI.cpp">
+      <Filter>KamataEngine</Filter>
+    </ClCompile>
+    <ClCompile Include="Sound.cpp">
+      <Filter>KamataEngine</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\KamataEngine\DirectXGame\audio\Audio.h">
@@ -168,5 +177,12 @@
     <ClInclude Include="InputDevice.h" />
     <ClInclude Include="EnemySpark.h" />
     <ClInclude Include="AttackShapes.h" />
+    <ClInclude Include="EnemyCentipede.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="UI.h" />
+    <ClInclude Include="Sound.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="TD1_2game.rc" />
   </ItemGroup>
 </Project>

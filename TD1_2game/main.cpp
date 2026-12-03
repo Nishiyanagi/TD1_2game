@@ -17,6 +17,7 @@
 #include "HealFlask.h"    // 追加(回復)
 #include "HealDrop.h"     // 追加(回復)
 #include "RegenEffect.h"  // 追加(回復)
+#include "Sound.h"
 #include <vector>        // 追加(回復)
 #include <algorithm>     // 追加(回復)
 #include <math.h>         // 追加(弾の回転の描画: cosf / sinf)
@@ -287,15 +288,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");   // 敵３の背景
 #pragma endregion
 
-#pragma region BGM
+#pragma region Sounds
 
-	const int bgmHandleBoss1 = Novice::LoadAudio("./Resources/Sounds/Boss/boss1BGM.mp3");
-	const int bgmHandleBoss2 = Novice::LoadAudio("./Resources/Sounds/Boss/boss2BGM.mp3");
-	const int bgmHandleBoss3 = Novice::LoadAudio("./Resources/Sounds/Boss/boss3BGM.mp3");
-
-	int playHandleBoss1 = 0;
-	int playHandleBoss2 = 0;
-	int playHandleBoss3 = 0;
+	Sound sound;
+	sound.Load();	
 
 #pragma endregion
 
@@ -485,16 +481,26 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #endif
 			break;
 
-		case SCENE_STAGE_SELECT:
+		case SCENE_STAGE_SELECT: {
 			///
 			/// 更新処理
 			///
+
+			// 移動する前の選択番号を記憶
+			int preStage = selectedStage;
+
 			// 左右で選択(端で止まる)。左から 人型 → 雲 → ムカデ
 			selectedStage += menu.moveX;
 			if (selectedStage < 0) { selectedStage = 0; }
 			if (selectedStage > 2) { selectedStage = 2; }
 
+			// 実際に選択位置が変わったときだけSEを鳴らす
+			if (selectedStage != preStage) {
+				sound.PlaySE(SE::CursorMovement, 0.03f);
+			}
+
 			if (menu.confirm) {
+				sound.PlaySE(SE::Decision, 0.03f);
 				nextScene = static_cast<SceneType>(SCENE_STAGE1 + selectedStage);
 			}
 			///
@@ -507,6 +513,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Novice::ScreenPrintf(0, 40, "Input: %s", InputDevice::UsePad() ? "PAD" : "KEYBOARD");
 #endif
 			break;
+
+		}
 
 		case SCENE_STAGE1:
 		case SCENE_STAGE2:
@@ -537,19 +545,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #pragma region 戦闘BGM
 
 			if (enableSpark) {
-				if (!Novice::IsPlayingAudio(playHandleBoss1)) {
-					playHandleBoss1 = Novice::PlayAudio(bgmHandleBoss1, 0, 1.0f);
-				}
+				sound.PlayBGM(BGM::Boss1, 0.01f);
 			}
 			else if (enableCloud) {
-				if (!Novice::IsPlayingAudio(playHandleBoss2)) {
-					playHandleBoss2 = Novice::PlayAudio(bgmHandleBoss2, 0, 1.0f);
-				}
+				sound.PlayBGM(BGM::Boss2, 0.01f);
 			}
 			else if (enableCentipede){
-				if (!Novice::IsPlayingAudio(playHandleBoss3)) {
-					playHandleBoss3 = Novice::PlayAudio(bgmHandleBoss3, 0, 1.0f);
-				}
+				sound.PlayBGM(BGM::Boss3, 0.01f);
 			}
 
 #pragma endregion
@@ -1107,16 +1109,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 勝敗の判定。結果によって、ゲームクリアかゲームオーバーへ
 			if (player->HP() <= 0.0f) {
 				nextScene = SCENE_GAME_OVER;
-				Novice::StopAudio(playHandleBoss1);
-				Novice::StopAudio(playHandleBoss2);
-				Novice::StopAudio(playHandleBoss3);
 			}
 			else if ((enableSpark && enemyspark->Hp() <= 0.0f) || (enableCloud && enemycloud->Hp() <= 0.0f) ||
 				(enableCentipede && enemycentipede->Hp() <= 0.0f)) {
 				nextScene = SCENE_GAME_CLEAR;
-				Novice::StopAudio(playHandleBoss1);
-				Novice::StopAudio(playHandleBoss2);
-				Novice::StopAudio(playHandleBoss3);
 			}
 			break;
 		}
