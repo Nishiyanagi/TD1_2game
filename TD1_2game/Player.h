@@ -16,6 +16,7 @@ public:
 
 	Player(Vector2 position, Vector2 speed, Vector2 range, float hp, Camera* camera, int graphHandle);
 	void Jump(const char* keys, const char* preKeys, Vector2& speed);
+	bool isJump();
 	void UpdateGravity();
 	void Move(const char* keys, Vector2 speed, Pads* pad);
 	void ClampX(float minX, float maxX); // プレイヤーの行動範囲のX座標
@@ -24,9 +25,11 @@ public:
 	bool Defence();
 	void Damage(float amount);
 	bool SetSingleAttack(bool isSingleAttack);//単発攻撃の状態を設定(キャッチされたら false に戻す)
+	void CalcAimDirection(Vector2& direction) const;//狙う方向を求めるだけ(デバッグ表示なし。予測線用)
 	void GetCursorDirection(Vector2& mouseDirection);//プレイヤーの向いてる方向をマウスカーソルを追尾する関数
 	bool WeaponHit();//自傷で吹っ飛ぶ時の、ヒット処理
 	void Heal(float amount);
+	bool isRight(bool isRight_);
 
 	Vector2 Pos();//場所確認
 	Vector2 Size();//大きさ確認

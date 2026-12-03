@@ -36,9 +36,20 @@ void Player::Jump(const char* keys, const char* preKeys, Vector2& speed) {
 		jumpCount_++;
 		speed.y = 10.0f * (1.0f - jumpCount_ / 15);
 
-
+		isJump_ = true;
 	}
 }
+
+bool Player::isJump()
+{
+	if (isJump_) {
+		return true;
+	}
+	else {
+		return false;
+	}
+}
+
 
 void Player::UpdateGravity() {
 	// 縦の移動(ジャンプの初速も、落下も、ここで動かす)
@@ -104,7 +115,7 @@ void Player::Heal(float amount)
 	if (hp_ > maxHp_) { hp_ = maxHp_; }
 }
 
-void Player::GetCursorDirection(Vector2& mouseDirection) {
+void Player::CalcAimDirection(Vector2& mouseDirection) const {
 
 	int lx = 0;
 	int ly = 0;
@@ -114,7 +125,7 @@ void Player::GetCursorDirection(Vector2& mouseDirection) {
 
 
 	// パッド操作中はマウスを使わず、左スティックの向きで狙う(倒していなければ向いている方向)
-	if (InputDevice::UsePad() /*&&(Novice::IsTriggerButton(0, kPadButton9) || Novice::IsTriggerButton(0, kPadButton15))*/) {
+	if (InputDevice::UsePad()) {
 
 		InputDevice::GetAnalogInputLeft(&lx, &ly);
 
@@ -133,10 +144,6 @@ void Player::GetCursorDirection(Vector2& mouseDirection) {
 		}
 
 		mouseDirection = { x * kAimLength, y * kAimLength };
-
-		Novice::ScreenPrintf(200, 0, "mouseDirection.x:%.1f", mouseDirection.x);
-		Novice::ScreenPrintf(200, 20, "mouseDirection.y:%.1f", mouseDirection.y);
-
 		return;
 	}
 
@@ -152,16 +159,14 @@ void Player::GetCursorDirection(Vector2& mouseDirection) {
 
 	mouseDirection.x = mouseWorld.x - playerCenter.x;
 	mouseDirection.y = mouseWorld.y - playerCenter.y;
+}
 
+void Player::GetCursorDirection(Vector2& mouseDirection) {
+
+	CalcAimDirection(mouseDirection);
 
 	Novice::ScreenPrintf(200, 0, "mouseDirection.x:%.1f", mouseDirection.x);
 	Novice::ScreenPrintf(200, 20, "mouseDirection.y:%.1f", mouseDirection.y);
-
-
-
-
-
-
 }
 
 void Player::UpdateAttack(Vector2& mouseDirection) {

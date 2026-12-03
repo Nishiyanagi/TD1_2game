@@ -175,12 +175,14 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="Cooldown.cpp" />
+    <ClCompile Include="EnemyCentipede.cpp" />
+    <ClCompile Include="EnemySpark.cpp" />
     <ClCompile Include="HealDrop.cpp" />
     <ClCompile Include="HealFlask.cpp" />
     <ClCompile Include="InputDevice.cpp" />
     <ClCompile Include="Line.cpp" />
     <ClCompile Include="Enemy.cpp" />
-    <ClCompile Include="Enemy1.cpp" />
+    <ClCompile Include="EnemyCloud.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Matrix3x3.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
@@ -196,6 +198,7 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\DirectXGame\3d\Camera.h" />
+    <ClInclude Include="AttackShapes.h" />
     <ClInclude Include="C:\KamataEngine\DirectXGame\base\StringUtility.h" />
     <ClInclude Include="C:\KamataEngine\DirectXGame\math\Matrix4x4.h" />
     <ClInclude Include="C:\KamataEngine\DirectXGame\math\Vector2.h" />
@@ -225,12 +228,14 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
     <ClInclude Include="Camera.h" />
     <ClInclude Include="Collision.h" />
     <ClInclude Include="Cooldown.h" />
+    <ClInclude Include="EnemyCentipede.h" />
+    <ClInclude Include="EnemySpark.h" />
     <ClInclude Include="HealDrop.h" />
     <ClInclude Include="HealFlask.h" />
     <ClInclude Include="InputDevice.h" />
     <ClInclude Include="Line.h" />
     <ClInclude Include="Enemy.h" />
-    <ClInclude Include="Enemy1.h" />
+    <ClInclude Include="EnemyCloud.h" />
     <ClInclude Include="Matrix3x3.h" />
     <ClInclude Include="Pad.h" />
     <ClInclude Include="Player.h" />
