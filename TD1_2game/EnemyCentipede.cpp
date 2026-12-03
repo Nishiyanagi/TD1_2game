@@ -563,8 +563,15 @@ bool EnemyCentipede::HitsWeapon(const Rect& weaponRect) const
 		if (BoxHitsRect(beam.center, Vector2(kFastBeamLength, kFastBeamWidth), beam.angle, weaponRect)) { return true; }
 	}
 
+	// 広範囲ビームチャージ中
+	if (state_ == State::CircleCharge) {
+		for (int i = 0; i < SegmentCount(); ++i) {
+			if (IsHit(weaponRect, SegmentRect(i))) { return true; }
+		}
+	}
+
 	// 広範囲ビーム
-	if (state_ == State::BigBeam && IsHit(weaponRect, BigBeamRect())) { return true; }
+	if (state_ == State::BigBeam && IsHit(weaponRect, BigBeamRect())) { return true; }	
 
 	// 体当たり(突進中の体)
 	if (state_ == State::Dash) {

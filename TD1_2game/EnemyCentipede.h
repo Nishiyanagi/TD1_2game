@@ -208,7 +208,7 @@ private:
 	static constexpr int kDashRecoverFrames = 45;
 
 	// ---- ②回転チャージ → 広範囲ビーム ----
-	static constexpr float kCircleMinRadius = 120.0f;
+	static constexpr float kCircleMinRadius = 160.0f;
 	static constexpr float kCircleMaxRadius = 200.0f;
 	static constexpr float kCircleCenterY = 460.0f;
 	static constexpr float kCircleMoveSpeed = 12.0f;
