@@ -158,7 +158,7 @@ private:
 	static constexpr int kShotRecoverFrames = 35;                // 撃った後の硬直
 	static constexpr float kBulletSpeed = 15.0f;                 // 弾の速さ
 	static constexpr float kBulletLength = 128.0f;                // 弾の長さ(進む向き)
-	static constexpr float kBulletWidth = 64.0f;                 // 弾の幅
+	static constexpr float kBulletWidth = 32.0f;                 // 弾の幅
 	static constexpr int kBulletLife = 360;                      // 弾が消えるまでのフレーム
 
 	// ---- ②回転する電気玉(ガーディアン) ----

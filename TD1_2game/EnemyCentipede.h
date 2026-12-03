@@ -240,7 +240,7 @@ private:
 	static constexpr int kBeamLockFrames = 15;
 	static constexpr float kFastBeamSpeed = 32.0f;
 	static constexpr float kFastBeamLength = 128.0f;
-	static constexpr float kFastBeamWidth = 64.0f;
+	static constexpr float kFastBeamWidth = 32.0f;
 	static constexpr int kFastBeamLife = 120;
 	static constexpr int kBeamRecoverFrames = 30;
 

@@ -593,7 +593,7 @@ void EnemyCloud::GetThunders(std::vector<ThunderBolt>& out) const
 
 	for (int i = 0; i < BodyCount(); ++i) {
 		const Vector2 center = BodyCenter(i);
-		const float bodyBottom = center.y - size_.y * 0.5f;
+		const float bodyBottom = center.y;
 		// 雲の下から地面まで
 		const Rect rect = { center.x - kThunderWidth * 0.5f, center.x + kThunderWidth * 0.5f, bodyBottom, kGroundY };
 		out.push_back({ rect, striking, visible });   // 予兆も落雷と同じ太さ

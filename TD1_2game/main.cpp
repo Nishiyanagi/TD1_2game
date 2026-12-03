@@ -273,11 +273,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int playerAttackTexture = Novice::LoadTexture("./Resources/Images/Player/Player_throw.png");	// プレイヤーの攻撃
 	const int weaponNomalTexture = Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png");	// ブーメランの通常
 	const int weaponElectricTexture = Novice::LoadTexture("./Resources/Images/Player/E_BoltBoomerang.png"); // ブーメランの帯電
-	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss3.png");   // 頭・体・しっぽ
-	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss2.png");   // 敵２（雷雲）
+	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2.png");   // 敵２（雷雲）
+	const int enemyCloudThunderTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Thunder.png");   // 敵２（落雷）
 	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
+	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3.png");   // 敵３の頭・体・しっぽ
 	const int enemyGrassTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Mob.png");   // 敵３の雑魚敵
-	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Bullet.png");   // 敵３の単発弾
+	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Beam.png");   // 敵３の単発弾
+	const int BigBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_BigBeam.png");// 敵３の広範囲ビーム
 #pragma endregion
 
 	// ---- シーン ----
@@ -328,7 +330,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Vector2 mouseDirection = {};
 
 	int frameCount = 0;
-	int playerAttackFrameCount = 0;
 	int FPS = 60;
 
 	// 人型の敵のビームに当たっていて動けない間は true(前のフレームの結果を、今フレームの入力に使う)
@@ -502,13 +503,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				frameCount++;
 				if (frameCount == FPS) {
 					frameCount = 0;
-				}
-			}
-
-			if (playerAttackFrameCount >= 0 && playerAttackFrameCount <= FPS) {
-				playerAttackFrameCount += 2;
-				if (playerAttackFrameCount == FPS) {
-					playerAttackFrameCount = 0;
 				}
 			}
 #pragma endregion
@@ -759,7 +753,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Vector2 weaponLeftBottomPos = Transform(leftBottom, weaponMatrix);
 			Vector2 weaponRightBottomPos = Transform(rightBottom, weaponMatrix);
 
-
+			if (enableCloud)
+			{
+				std::vector<ThunderBolt> bolts;
+				enemycloud->GetThunders(bolts);
+				for (const ThunderBolt& bolt : bolts) {
+					if (bolt.isStriking)
+					{
+						frameCount++;
+					}
+				}
+			}
 			///
 			/// ↑更新処理ここまで
 			///
@@ -790,9 +794,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemycloud->GetThunders(bolts);
 					for (const ThunderBolt& bolt : bolts) {
 						if (!bolt.isVisible) { continue; }   // 点滅で消えているフレーム
-						DrawWorldBox(*camera, { bolt.rect.left, bolt.rect.top },
-							{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom },
-							enemycloud->GraphHandle(), 1, frameCount, false, bolt.isStriking ? 0xFFFF40ff : 0xFF2020B0);
+						if (bolt.isStriking)
+						{
+							
+							DrawWorldBox(*camera, { bolt.rect.left, bolt.rect.top },
+								{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom },
+								enemyCloudThunderTexture, 4, frameCount, false, WHITE);
+						}
+						else
+						{
+							DrawWorldBox(*camera, { bolt.rect.left, bolt.rect.top },
+								{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom },
+								whiteTexture, 1, frameCount, false, 0xFF2020B0);
+						}
 					}
 				}
 
@@ -877,9 +891,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// 下向きの広範囲ビーム(予兆は赤く点滅)
 				CentipedeBigBeamDraw bigBeam{};
 				if (enemycentipede->GetBigBeam(bigBeam) && bigBeam.isVisible) {
-					DrawWorldBox(*camera, { bigBeam.rect.left, bigBeam.rect.top },
-						{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom },
-						whiteTexture, 1, frameCount, false, bigBeam.isFiring ? 0xA0F0FFff : 0xFF202060);
+					if (bigBeam.isFiring)
+					{
+						DrawWorldBox(*camera, { bigBeam.rect.left, bigBeam.rect.top },
+							{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom },
+							BigBeamTexture, 1, frameCount, false, WHITE);
+					}
+					else
+					{
+						DrawWorldBox(*camera, { bigBeam.rect.left, bigBeam.rect.top },
+							{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom },
+							whiteTexture, 1, frameCount, false, 0xFF202060);
+					}
 				}
 
 				// 体当たり・速いビームの予兆の線
@@ -914,7 +937,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemycentipede->GetMinions(minions);
 					for (const Rect& rect : minions) {
 						DrawWorldBox(*camera, { rect.left, rect.top }, { rect.right - rect.left, rect.top - rect.bottom },
-							enemyGrassTexture, 1, frameCount, false, WHITE);
+							enemyGrassTexture, 2, frameCount, false, WHITE);
 					}
 				}
 
