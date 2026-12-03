@@ -278,6 +278,21 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
 	const int enemyGrassTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Mob.png");   // 敵３の雑魚敵
 	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Bullet.png");   // 敵３の単発弾
+	const int boss1Background = Novice::LoadTexture("./Resources/Images/Scene/Boss1Background.png");   // 敵１の背景
+	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");   // 敵２の背景
+	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");   // 敵３の背景
+#pragma endregion
+
+#pragma region BGM
+
+	const int bgmHandleBoss1 = Novice::LoadAudio("./Resources/Sounds/Boss/boss1BGM.mp3");
+	const int bgmHandleBoss2 = Novice::LoadAudio("./Resources/Sounds/Boss/boss2BGM.mp3");
+	const int bgmHandleBoss3 = Novice::LoadAudio("./Resources/Sounds/Boss/boss3BGM.mp3");
+
+	int playHandleBoss1 = 0;
+	int playHandleBoss2 = 0;
+	int playHandleBoss3 = 0;
+
 #pragma endregion
 
 	// ---- シーン ----
@@ -305,7 +320,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const float kReturnDamageMultiplier = 1.2f;	// ブーメランの復路のダメージ倍率
 	const float kContactDamage = 2.0f;
 	const float kEnemyAttackDamage = 3.0f;	// 敵の弾・電気玉・雷が当たったときのダメージ
-	float kWorldOriginY = 800.0f; // 従来の「ワールドのY=0が画面のどこか」(画面の見た目を変えないために使う)
+	float kWorldOriginY = 896.0f; // 従来の「ワールドのY=0が画面のどこか」(画面の見た目を変えないために使う)
 
 	//bool isPadAttackTrigger = false; //パッドで攻撃したか
 
@@ -324,6 +339,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	HealFlask flask(kFlaskCooldown, kFlaskAmount);
 	RegenEffect regen(kRegenFrames, kRegenTickInterval, kRegenTickAmount);
 	std::vector<HealDrop> drops;
+
+	// ----背景----
+	Vector2 backgroundPos{};
+	Vector2 backgroundDrawPos{};
+	// 背景画像のサイズと基準位置
+	const float kBgWidth = 1920.0f;
+	const float kBgHeight = 1400.0f;
+	
 
 	Vector2 mouseDirection = {};
 
@@ -360,12 +383,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		//player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
 
+		// startStage 内の camera 生成時
 		camera = new Camera(
 			Vector2(kWindowWidth * 0.5f, kCameraY),
 			Vector2(static_cast<float>(kWindowWidth), static_cast<float>(kWindowHeight)),
 			kWorldWidth,
-			kCameraY,            // minY: 今の見た目(地面が画面の800px)より下には行かない
-			kCameraY + 1000.0f); // maxY: 上方向にどこまでスクロールするか
+			kCameraY,
+			kCameraY + (kBgHeight - kWindowHeight)); // 1400 - 1080 = 320.0f まで上スクロール可能
 
 		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
 
@@ -397,6 +421,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	};
 
+	
 
 	/*float halfWidth = weapon->Size().x / 2.0f;
 	float halfHeight = weapon->Size().y / 2.0f;
@@ -511,6 +536,26 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					playerAttackFrameCount = 0;
 				}
 			}
+#pragma endregion
+
+#pragma region 戦闘BGM
+
+			if (enableSpark) {
+				if (!Novice::IsPlayingAudio(playHandleBoss1)) {
+					playHandleBoss1 = Novice::PlayAudio(bgmHandleBoss1, 0, 1.0f);
+				}
+			}
+			else if (enableCloud) {
+				if (!Novice::IsPlayingAudio(playHandleBoss2)) {
+					playHandleBoss2 = Novice::PlayAudio(bgmHandleBoss2, 0, 1.0f);
+				}
+			}
+			else if (enableCentipede){
+				if (!Novice::IsPlayingAudio(playHandleBoss3)) {
+					playHandleBoss3 = Novice::PlayAudio(bgmHandleBoss3, 0, 1.0f);
+				}
+			}
+
 #pragma endregion
 
 #pragma region Enemy1
@@ -759,6 +804,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Vector2 weaponLeftBottomPos = Transform(leftBottom, weaponMatrix);
 			Vector2 weaponRightBottomPos = Transform(rightBottom, weaponMatrix);
 
+			// ----背景----
+			// カメラ初期位置（最も下を映している状態）の画面下端のワールドY座標（-280.0f）
+			const float kBackgroundBottomY = kCameraY - kWindowHeight * 0.5f;
+
+			// 1枚目の背景の「左上」のワールド座標（下端を kBackgroundBottomY に合わせる）
+			const Vector2 bgWorldLeftTop = { 0.0f, kBackgroundBottomY + kBgHeight };
+
+			// カメラ越し（スクリーン座標）での1枚目の左上座標
+			backgroundDrawPos = camera->WorldToScreen(bgWorldLeftTop);
 
 			///
 			/// ↑更新処理ここまで
@@ -780,6 +834,25 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 
 #endif // DEBUG	
+
+			// ----背景----
+			// 使用する背景テクスチャを選択
+			int currentBgTexture = boss1Background;
+			if (enableCloud) {
+				currentBgTexture = boss2Background;
+			}
+			else if (enableCentipede) {
+				currentBgTexture = boss3Background;
+			}
+
+			// ステージ全体の幅(kWorldWidth)を埋める枚数分だけ横につなげて描画
+			const int bgCount = static_cast<int>(kWorldWidth / kBgWidth) + 1;
+			const int drawY = static_cast<int>(backgroundDrawPos.y);
+
+			for (int i = 0; i < bgCount; ++i) {
+				const int drawX = static_cast<int>(backgroundDrawPos.x + kBgWidth * i);
+				Novice::DrawSprite(drawX, drawY, currentBgTexture, 1.0f, 1.0f, 0.0f, WHITE);
+			}
 
 #pragma region Enemy1
 
@@ -1017,10 +1090,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 勝敗の判定。結果によって、ゲームクリアかゲームオーバーへ
 			if (player->HP() <= 0.0f) {
 				nextScene = SCENE_GAME_OVER;
+				Novice::StopAudio(playHandleBoss1);
+				Novice::StopAudio(playHandleBoss2);
+				Novice::StopAudio(playHandleBoss3);
 			}
 			else if ((enableSpark && enemyspark->Hp() <= 0.0f) || (enableCloud && enemycloud->Hp() <= 0.0f) ||
 				(enableCentipede && enemycentipede->Hp() <= 0.0f)) {
 				nextScene = SCENE_GAME_CLEAR;
+				Novice::StopAudio(playHandleBoss1);
+				Novice::StopAudio(playHandleBoss2);
+				Novice::StopAudio(playHandleBoss3);
 			}
 			break;
 		}
