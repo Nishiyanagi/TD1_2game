@@ -265,10 +265,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma region リソース読み込み
 	const int whiteTexture = Novice::LoadTexture("./NoviceResources/white1x1.png");
+	const int dropHealTexture = Novice::LoadTexture("./Resources/Images/Player/cake.png");// 回復アイテム
 	const int predictionTexture = Novice::LoadTexture("./Resources/Images/UI/weaponPrediction.png");   // 予測線の点(8x8)
 	const int playerIdleTexture = Novice::LoadTexture("./Resources/Images/Player/Player_idle.png");	// プレイヤーの通常
 	const int playerRunTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Run.png");	// プレイヤーの移動
 	const int playerJumpTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Jump.png");	// プレイヤーのジャンプ
+	const int playerAttackTexture = Novice::LoadTexture("./Resources/Images/Player/Player_throw.png");	// プレイヤーの攻撃
 	const int weaponNomalTexture = Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png");	// ブーメランの通常
 	const int weaponElectricTexture = Novice::LoadTexture("./Resources/Images/Player/E_BoltBoomerang.png"); // ブーメランの帯電
 	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss3.png");   // 頭・体・しっぽ
@@ -326,6 +328,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Vector2 mouseDirection = {};
 
 	int frameCount = 0;
+	int playerAttackFrameCount = 0;
 	int FPS = 60;
 
 	// 人型の敵のビームに当たっていて動けない間は true(前のフレームの結果を、今フレームの入力に使う)
@@ -499,6 +502,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				frameCount++;
 				if (frameCount == FPS) {
 					frameCount = 0;
+				}
+			}
+
+			if (playerAttackFrameCount >= 0 && playerAttackFrameCount <= FPS) {
+				playerAttackFrameCount += 2;
+				if (playerAttackFrameCount == FPS) {
+					playerAttackFrameCount = 0;
 				}
 			}
 #pragma endregion
@@ -921,18 +931,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 回復アイテム(ドロップ)
 			for (const HealDrop& drop : drops) {
 				if (drop.ShouldDraw()) {
-					DrawWorldBox(*camera, drop.Pos(), drop.Size(), drop.GraphHandle(), 1, frameCount, false, 0x60FF90ff);
+					DrawWorldBox(*camera, drop.Pos(), drop.Size(), dropHealTexture, 1, frameCount, false, WHITE);
 				}
 			}
 
-
 			// ----プレイヤーの描画----
 			if (weapon->IsFlying()) {//攻撃時
-				DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), 1, frameCount, player->isRight(), 0xD06060ff);
+				DrawWorldBox(*camera, player->Pos(), player->Size(), playerAttackTexture, 3, frameCount, player->isRight(), WHITE);
 			}
-			//else if (player->Defence()) {//ガード時
-			//	DrawWorldBox(*camera, player->Pos(), player->Size(), player->GraphHandle(), 1, frameCount, 0x6060D0ff);
-			//}
 			else if (player->isJump()) {//ジャンプ時
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerJumpTexture, 4, frameCount, player->isRight(), WHITE);
 			}
@@ -940,7 +946,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerRunTexture, 4, frameCount, player->isRight(), WHITE);
 			}
 			else {//攻撃、ガード無し（通常）
-				DrawWorldBox(*camera, player->Pos(), player->Size(), playerIdleTexture, 2, frameCount, player->isRight(), WHITE);
+				DrawWorldBox(*camera, player->Pos(), player->Size(), playerIdleTexture, 4, frameCount, player->isRight(), WHITE);
 			}
 
 			// ブーメランの予測線: 手元にあるときだけ。いま投げたらこの軌道で飛ぶ(往路 + 折り返しのカーブまで)
