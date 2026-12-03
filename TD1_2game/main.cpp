@@ -273,6 +273,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int weaponElectricTexture = Novice::LoadTexture("./Resources/Images/Player/E_BoltBoomerang.png"); // ブーメランの帯電
 	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss3.png");   // 頭・体・しっぽ
 	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss2.png");   // 敵２（雷雲）
+	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
+	const int enemyGrassTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Mob.png");   // 敵３の雑魚敵
+	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Bullet.png");   // 敵３の単発弾
 #pragma endregion
 
 	// ---- シーン ----
@@ -794,7 +797,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<AttackBox> bullets;
 					enemycloud->GetBullets(bullets);
 					for (const AttackBox& bullet : bullets) {
-						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemycloud->GraphHandle(), 1, frameCount, 0xFFF060ff);
+						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemyCloudBulletTexture, 1, frameCount, WHITE);
 					}
 				}
 
@@ -901,7 +904,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemycentipede->GetMinions(minions);
 					for (const Rect& rect : minions) {
 						DrawWorldBox(*camera, { rect.left, rect.top }, { rect.right - rect.left, rect.top - rect.bottom },
-							whiteTexture, 1, frameCount, false, 0xA060C0ff);
+							enemyGrassTexture, 1, frameCount, false, WHITE);
 					}
 				}
 
@@ -910,7 +913,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<AttackBox> beams;
 					enemycentipede->GetFastBeams(beams);
 					for (const AttackBox& beam : beams) {
-						DrawWorldRotatedBox(*camera, beam.center, beam.size, beam.angle, whiteTexture, 1, frameCount, 0xFFF060ff);
+						DrawWorldRotatedBox(*camera, beam.center, beam.size, beam.angle, enemyBulletTexture, 1, frameCount, WHITE);
 					}
 				}
 			}

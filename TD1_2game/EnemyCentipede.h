@@ -226,7 +226,7 @@ private:
 	static constexpr int kSummonChargeFrames = 40;
 	static constexpr int kSummonCount = 2;               // 1回に出す数
 	static constexpr int kMinionMax = 4;                 // 同時に存在できる数
-	static constexpr float kMinionSize = 40.0f;
+	static constexpr float kMinionSize = 48.0f;
 	static constexpr float kMinionSpeed = 2.5f;
 	static constexpr float kMinionGravity = 0.6f;
 	static constexpr float kMinionMaxFallSpeed = 18.0f;
@@ -239,8 +239,8 @@ private:
 	static constexpr int kBeamChargeFrames = 45;
 	static constexpr int kBeamLockFrames = 15;
 	static constexpr float kFastBeamSpeed = 32.0f;
-	static constexpr float kFastBeamLength = 220.0f;
-	static constexpr float kFastBeamWidth = 18.0f;
+	static constexpr float kFastBeamLength = 128.0f;
+	static constexpr float kFastBeamWidth = 64.0f;
 	static constexpr int kFastBeamLife = 120;
 	static constexpr int kBeamRecoverFrames = 30;
 
