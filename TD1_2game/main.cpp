@@ -277,10 +277,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int enemyCloudThunderTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Thunder.png");   // 敵２（落雷）
 	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
 	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3.png");   // 敵３の頭・体・しっぽ
+	const int enemyCloudBallBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_ballBullet.png");   // 敵２ のボール
 	const int enemyGrassTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Mob.png");   // 敵３の雑魚敵
 	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Beam.png");   // 敵３の単発弾
 	const int BigBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_BigBeam.png");// 敵３の広範囲ビーム
-	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Bullet.png");   // 敵３の単発弾
 	const int boss1Background = Novice::LoadTexture("./Resources/Images/Scene/Boss1Background.png");   // 敵１の背景
 	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");   // 敵２の背景
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");   // 敵３の背景
@@ -800,6 +800,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Vector2 weaponRightBottomPos = Transform(rightBottom, weaponMatrix);
 
 
+			// カメラ初期位置（最も下を映している状態）の画面下端のワールドY座標（-280.0f）
+			const float kBackgroundBottomY = kCameraY - kWindowHeight * 0.5f;
+
 			// 1枚目の背景の「左上」のワールド座標（下端を kBackgroundBottomY に合わせる）
 			const Vector2 bgWorldLeftTop = { 0.0f, kBackgroundBottomY + kBgHeight };
 
@@ -889,9 +892,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// 回転する電気玉
 				{
 					std::vector<AttackCircle> circles;
-					enemycloud->GetDamageCircles(circles);
+					enemycloud->GetDamageCircles(circles);					
 					for (const AttackCircle& circle : circles) {
-						DrawWorldCircle(*camera, circle.center, circle.radius, 0xFFF060ff);
+						Vector2 circleSize = { circle.radius * 2, circle.radius * 2 };
+						//DrawWorldCircle(*camera, circle.center, circle.radius, 0xFFF060ff);
+						DrawWorldBox(*camera, circle.center, circleSize, enemyCloudBallBulletTexture,
+							1, frameCount, false, WHITE);
 					}
 				}
 			}
