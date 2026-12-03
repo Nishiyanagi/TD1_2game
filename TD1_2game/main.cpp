@@ -274,7 +274,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int weaponNomalTexture = Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png");	// ブーメランの通常
 	const int weaponElectricTexture = Novice::LoadTexture("./Resources/Images/Player/E_BoltBoomerang.png"); // ブーメランの帯電
 	const int enemySparkTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss1.png");   // 敵１（人型）
-	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2.png");   // 敵２（雷雲）
+	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss2.png");   // 敵２（雷雲）
 	const int enemyCloudThunderTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Thunder.png");   // 敵２（落雷）
 	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
 	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3.png");   // 敵３の頭・体・しっぽ
@@ -398,7 +398,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),	weaponNomalTexture);
 
-		enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
+		enemycloud = new EnemyCloud(Vector2(1200.0f, 640.0f), Vector2(512.0f, 256.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
 
 		// 人型の敵(雲より弱い)。左上の座標・大きさ 128x128・HP 100
 		enemyspark = new EnemySpark(Vector2(900.0f, 420.0f), Vector2(128.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);

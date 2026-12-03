@@ -137,7 +137,7 @@ private:
 	static constexpr float kScreenMargin = 40.0f;                // 画面の端からあける余白(雷の左端・右端もここ)
 	static constexpr float kFollowSpeed = 4.0f;                  // 画面から置いていかれたとき、戻ってくる速さ(プレイヤーが走る速さ5より遅いと、走って逃げ切れる)
 	static constexpr float kGroundY = 0.0f;                      // 地面の高さ(Y上向き)
-	static constexpr float kHoverY = 420.0f;                     // Idle で浮かぶ高さ(posのY = 雲の上端)
+	static constexpr float kHoverY = 640.0f;                     // Idle で浮かぶ高さ(posのY = 雲の上端)
 	static constexpr float kHoverGain = 0.1f;                    // 浮かぶ高さへ戻る速さ
 
 	// ---- Idle ----
