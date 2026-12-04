@@ -175,12 +175,14 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="Cooldown.cpp" />
+    <ClCompile Include="EnemyCentipede.cpp" />
+    <ClCompile Include="EnemySpark.cpp" />
     <ClCompile Include="HealDrop.cpp" />
     <ClCompile Include="HealFlask.cpp" />
     <ClCompile Include="InputDevice.cpp" />
     <ClCompile Include="Line.cpp" />
     <ClCompile Include="Enemy.cpp" />
-    <ClCompile Include="Enemy1.cpp" />
+    <ClCompile Include="EnemyCloud.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Matrix3x3.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
@@ -191,10 +193,13 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="Random.cpp" />
     <ClCompile Include="RegenEffect.cpp" />
+    <ClCompile Include="Sound.cpp" />
+    <ClCompile Include="UI.cpp" />
     <ClCompile Include="Weapon.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\DirectXGame\3d\Camera.h" />
+    <ClInclude Include="AttackShapes.h" />
     <ClInclude Include="C:\KamataEngine\DirectXGame\base\StringUtility.h" />
     <ClInclude Include="C:\KamataEngine\DirectXGame\math\Matrix4x4.h" />
     <ClInclude Include="C:\KamataEngine\DirectXGame\math\Vector2.h" />
@@ -224,21 +229,29 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
     <ClInclude Include="Camera.h" />
     <ClInclude Include="Collision.h" />
     <ClInclude Include="Cooldown.h" />
+    <ClInclude Include="EnemyCentipede.h" />
+    <ClInclude Include="EnemySpark.h" />
     <ClInclude Include="HealDrop.h" />
     <ClInclude Include="HealFlask.h" />
     <ClInclude Include="InputDevice.h" />
     <ClInclude Include="Line.h" />
     <ClInclude Include="Enemy.h" />
-    <ClInclude Include="Enemy1.h" />
+    <ClInclude Include="EnemyCloud.h" />
     <ClInclude Include="Matrix3x3.h" />
     <ClInclude Include="Pad.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="Random.h" />
     <ClInclude Include="RegenEffect.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="Sound.h" />
     <ClInclude Include="Theta.h" />
+    <ClInclude Include="UI.h" />
     <ClInclude Include="Vector2.h" />
     <ClInclude Include="Weapon.h" />
     <ClInclude Include="World.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="TD1_2game.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
