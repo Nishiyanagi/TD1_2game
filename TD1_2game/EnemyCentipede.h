@@ -2,8 +2,11 @@
 #include "Enemy.h"
 #include "World.h"
 #include "AttackShapes.h"   // AttackBox と当たり判定(他の敵と共通)
+#include "Sound.h"
 #include <deque>
 #include <vector>
+
+class Sound;
 
 // ---- 描画用の情報 ----
 
@@ -81,6 +84,9 @@ public:
 	const char* StateName() const;   // デバッグ表示用
 	int BodyCount() const { return bodyCount_; }
 	int MinionCount() const { return static_cast<int>(minions_.size()); }
+
+	// Soundのポインタを受け取る
+	void SetSound(Sound* sound) { sound_ = sound; }
 
 private:
 	enum class State {
@@ -246,4 +252,7 @@ private:
 
 	static constexpr float kAimLineWidth = 4.0f;
 	static constexpr float kAimLineLength = 1200.0f;
+
+	Sound* sound_ = nullptr; // ポインタを保持
+
 };

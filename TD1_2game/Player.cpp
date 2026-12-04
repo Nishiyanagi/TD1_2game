@@ -42,12 +42,7 @@ void Player::Jump(const char* keys, const char* preKeys, Vector2& speed) {
 
 bool Player::isJump()
 {
-	if (isJump_) {
-		return true;
-	}
-	else {
-		return false;
-	}
+	return isJump_;
 }
 
 

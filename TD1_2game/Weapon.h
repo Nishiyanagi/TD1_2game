@@ -20,7 +20,7 @@ public:
 	bool UpdateBoomerang(const Vector2& playerCenter);
 	// 今の往路/復路でまだ当たっていなければ true を返し、「当たった」を記録する(多段ヒット防止)
 	// 当たったとき、敵の中心から離れる向きに少し跳ね返る(反動)。enemyCenter: 敵の中心
-	bool TryHit(const Vector2& enemyCenter);
+	bool TryHit();
 
 	// 今投げたときの軌道(往路の直線 + 折り返しのカーブの途中まで)を、点の位置で返す(予測線用)
 	// 実際に投げる処理と同じ計算を、コピーした Weapon で動かして求める(Weapon の動きを変えると自動で追従する)

@@ -93,6 +93,11 @@ void EnemyCentipede::Move(const Vector2& targetPos, float screenCenterX, float s
 
 	case State::CircleCharge:
 	{
+		// 攻撃のSE
+		if (sound_) {
+			sound_->PlaySE(SE::boss3Charge, 0.05f, true);
+		}
+
 		++timer_;
 		const float t = static_cast<float>(timer_) / static_cast<float>(kCircleChargeFrames);
 		circleAngle_ += kCircleStartSpeed + (kCircleEndSpeed - kCircleStartSpeed) * t * t;   // だんだん速く
@@ -161,6 +166,7 @@ void EnemyCentipede::EnterIdle()
 
 void EnemyCentipede::EnterRecover(int frames)
 {
+	sound_->StopSE(SE::boss3Charge);
 	state_ = State::Recover;
 	timer_ = frames;
 }
@@ -444,6 +450,10 @@ void EnemyCentipede::UpdateMinions()
 
 void EnemyCentipede::FireFastBeam()
 {
+	// 攻撃のSE
+	if (sound_) {
+		sound_->PlaySE(SE::boss3Beam, 0.08f);
+	}
 	const Vector2 head = HeadCenter();
 	// ビームの後ろの端が、頭の中心から出る
 	const Vector2 center = { head.x + aimDir_.x * kFastBeamLength * 0.5f, head.y + aimDir_.y * kFastBeamLength * 0.5f };
