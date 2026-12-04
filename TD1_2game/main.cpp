@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Pad.h"
 #include "UI.h"
+#include "effect.h"
 #include "Weapon.h"
 #include "Vector2.h"
 #include "Theta.h"
@@ -253,6 +254,7 @@ static MenuInput ReadMenuInput(const char* keys, const char* preKeys, int& prevS
 Camera* camera;
 Player* player;
 Weapon* weapon;
+Effect* effect;
 UIs* UI;
 
 // Windowsアプリでのエントリーポイント(main関数)
@@ -284,6 +286,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int boss1Background = Novice::LoadTexture("./Resources/Images/Scene/Boss1Background.png");   // 敵１の背景
 	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");   // 敵２の背景
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");   // 敵３の背景
+
+	const int effectTexture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect.png");// エフェクト
+	//const int effect2Texture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect2.png");// エフェクト
 #pragma endregion
 
 #pragma region BGM
@@ -375,6 +380,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		delete weapon;
 		delete player;
 		delete camera;
+		delete effect;
 
 		//camera = new Camera(
 		//	Vector2(kWindowWidth * 0.5f, kCameraY),
@@ -396,6 +402,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
 
 		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),	weaponNomalTexture);
+
+		effect = new Effect(Vector2(640.0f, 25.0f), Vector2(22.0f, 64.0f), effectTexture);
 
 		enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
 
@@ -743,6 +751,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(hitCenter, 0));
 					}
+					effect->ChangeActive(true);
 				}
 			}
 
@@ -1037,6 +1046,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 			else {//攻撃、ガード無し（通常）
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerIdleTexture, 4, frameCount, player->isRight(), WHITE);
+			}
+
+			// プレイヤーの攻撃時エフェクト
+			if (effect->IsActive())
+			{
+				DrawWorldBox(*camera, effect->Pos(), effect->Size(), effectTexture, 3, frameCount, false, WHITE);
 			}
 
 			// ブーメランの予測線: 手元にあるときだけ。いま投げたらこの軌道で飛ぶ(往路 + 折り返しのカーブまで)

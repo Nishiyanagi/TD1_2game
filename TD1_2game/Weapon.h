@@ -62,7 +62,7 @@ private:
 	Vector2 CenterToPos(const Vector2& center) const;
 	float DecideTurnDir(const Vector2& playerCenter) const;   // 折り返しで曲がる向きを決める(+1: 左回り / -1: 右回り)
 	void StepReturn(float stepLen, const Vector2& target);     // 復路を stepLen だけ進める(向きを少しずつ target へ回す)
-	void UpdateElectric();                                     // 電気ゲージの時間経過(帯電の残り時間・溜まる間隔)。毎フレーム呼ぶ
+	void UpdateElectric();                                    // 電気ゲージの時間経過(帯電の残り時間・溜まる間隔)。毎フレーム呼ぶ
 
 	Vector2 pos_{};   // 左上(Y上向き)
 	Vector2 leftPos_{};   // 左上(Y上向き)
@@ -70,7 +70,7 @@ private:
 	Vector2 velocity_{};
 	bool isActive_ = false;
 
-	int graphHandle_;
+	int graphHandle_{};
 
 
 	// ブーメラン用

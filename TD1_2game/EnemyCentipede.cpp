@@ -383,7 +383,7 @@ void EnemyCentipede::SpawnMinions()
 	// しっぽから出す
 	const Vector2 tail = segments_.back();
 	for (int i = 0; i < kSummonCount && MinionCount() < kMinionMax; ++i) {
-		Minion m;
+		Minion m{};
 		m.pos = { Clamp(tail.x - kMinionSize * 0.5f, 0.0f, kWorldWidth - kMinionSize), tail.y + kMinionSize * 0.5f };
 		// 左右に分かれて飛び出す
 		m.velocity = { (i % 2 == 0) ? -kMinionSpeed : kMinionSpeed, Random::RangeF(3.0f, 6.0f) };

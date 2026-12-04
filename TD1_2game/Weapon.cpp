@@ -291,11 +291,11 @@ bool Weapon::TryHit(const Vector2& enemyCenter)
 	float dx = center.x - enemyCenter.x;
 	float dy = center.y - enemyCenter.y;
 	float len = sqrtf(dx * dx + dy * dy);
-	if (len < 0.0001f) {
-		dx = -dir_.x;   // 中心が重なっているときは、来た方向へ戻す
-		dy = -dir_.y;
-		len = 1.0f;
-	}
+	//if (len < 0.0001f) {
+	//	dx = -dir_.x;   // 中心が重なっているときは、来た方向へ戻す
+	//	dy = -dir_.y;
+	//	len = 1.0f;
+	//}
 	recoilVel_ = { dx / len * kRecoilSpeed, dy / len * kRecoilSpeed };
 	return true;
 }
