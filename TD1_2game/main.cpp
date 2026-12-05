@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Pad.h"
 #include "UI.h"
+#include "effect.h"
 #include "Weapon.h"
 #include "Vector2.h"
 #include "Theta.h"
@@ -17,6 +18,7 @@
 #include "HealFlask.h"    // 追加(回復)
 #include "HealDrop.h"     // 追加(回復)
 #include "RegenEffect.h"  // 追加(回復)
+#include "Sound.h"
 #include <vector>        // 追加(回復)
 #include <algorithm>     // 追加(回復)
 #include <math.h>         // 追加(弾の回転の描画: cosf / sinf)
@@ -32,7 +34,6 @@ const int kWindowHeight = 1080;  // 追加
 Line* line = new Line(Vector2(0.0f, 0.0f), Vector2(kWorldWidth, 0.0f));
 
 Pads* pad = new Pads;
-
 
 
 static int IsTriggerButton(int stickNo, PadButton button);
@@ -253,6 +254,7 @@ static MenuInput ReadMenuInput(const char* keys, const char* preKeys, int& prevS
 Camera* camera;
 Player* player;
 Weapon* weapon;
+Effect* effect;
 UIs* UI;
 
 // Windowsアプリでのエントリーポイント(main関数)
@@ -274,7 +276,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int weaponNomalTexture = Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png");	// ブーメランの通常
 	const int weaponElectricTexture = Novice::LoadTexture("./Resources/Images/Player/E_BoltBoomerang.png"); // ブーメランの帯電
 	const int enemySparkTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss1.png");   // 敵１（人型）
-	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2.png");   // 敵２（雷雲）
+	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss2.png");   // 敵２（雷雲）
 	const int enemyCloudThunderTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Thunder.png");   // 敵２（落雷）
 	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
 	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3.png");   // 敵３の頭・体・しっぽ
@@ -285,17 +287,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int boss1Background = Novice::LoadTexture("./Resources/Images/Scene/Boss1Background.png");   // 敵１の背景
 	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");   // 敵２の背景
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");   // 敵３の背景
+
+	const int effectTexture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect.png");// エフェクト
+	//const int effect2Texture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect2.png");// エフェクト
 #pragma endregion
 
-#pragma region BGM
+#pragma region Sounds
 
-	const int bgmHandleBoss1 = Novice::LoadAudio("./Resources/Sounds/Boss/boss1BGM.mp3");
-	const int bgmHandleBoss2 = Novice::LoadAudio("./Resources/Sounds/Boss/boss2BGM.mp3");
-	const int bgmHandleBoss3 = Novice::LoadAudio("./Resources/Sounds/Boss/boss3BGM.mp3");
-
-	int playHandleBoss1 = 0;
-	int playHandleBoss2 = 0;
-	int playHandleBoss3 = 0;
+	Sound sound;
+	sound.Load();
 
 #pragma endregion
 
@@ -376,6 +376,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		delete weapon;
 		delete player;
 		delete camera;
+		delete effect;
 
 		//camera = new Camera(
 		//	Vector2(kWindowWidth * 0.5f, kCameraY),
@@ -398,13 +399,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),	weaponNomalTexture);
 
+		effect = new Effect(Vector2(640.0f, 25.0f), Vector2(22.0f, 64.0f), effectTexture);
+
 		enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
+		// 雲の敵
+		enemycloud = new EnemyCloud(Vector2(1200.0f, 640.0f), Vector2(512.0f, 256.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
+		enemycloud->SetSound(&sound);
 
 		// 人型の敵(雲より弱い)。左上の座標・大きさ 128x128・HP 100
 		enemyspark = new EnemySpark(Vector2(900.0f, 420.0f), Vector2(128.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
+		enemyspark->SetSound(&sound);
 
 		// ムカデの敵。頭の左上の座標・HP 100・体の節の数
 		enemycentipede = new EnemyCentipede(Vector2(1500.0f, 520.0f), 100.0f, enemyCentipedeTexture, kCentipedeBodyCount);
+		enemycentipede->SetSound(&sound);
 
 		// ステージごとに出る敵: 1ステージ目 = 人型 / 2ステージ目 = 雲 / 3ステージ目 = ムカデ
 		enableSpark = (stage == 0);
@@ -424,7 +432,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	};
 
-	
+
 
 	/*float halfWidth = weapon->Size().x / 2.0f;
 	float halfHeight = weapon->Size().y / 2.0f;
@@ -485,16 +493,26 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #endif
 			break;
 
-		case SCENE_STAGE_SELECT:
+		case SCENE_STAGE_SELECT: {
 			///
 			/// 更新処理
 			///
+
+			// 移動する前の選択番号を記憶
+			int preStage = selectedStage;
+
 			// 左右で選択(端で止まる)。左から 人型 → 雲 → ムカデ
 			selectedStage += menu.moveX;
 			if (selectedStage < 0) { selectedStage = 0; }
 			if (selectedStage > 2) { selectedStage = 2; }
 
+			// 実際に選択位置が変わったときだけSEを鳴らす
+			if (selectedStage != preStage) {
+				sound.PlaySE(SE::CursorMovement, 0.03f);
+			}
+
 			if (menu.confirm) {
+				sound.PlaySE(SE::Decision, 0.03f);
 				nextScene = static_cast<SceneType>(SCENE_STAGE1 + selectedStage);
 			}
 			///
@@ -507,6 +525,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Novice::ScreenPrintf(0, 40, "Input: %s", InputDevice::UsePad() ? "PAD" : "KEYBOARD");
 #endif
 			break;
+
+		}
 
 		case SCENE_STAGE1:
 		case SCENE_STAGE2:
@@ -537,19 +557,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #pragma region 戦闘BGM
 
 			if (enableSpark) {
-				if (!Novice::IsPlayingAudio(playHandleBoss1)) {
-					playHandleBoss1 = Novice::PlayAudio(bgmHandleBoss1, 0, 1.0f);
-				}
+				sound.PlayBGM(BGM::Boss1, 0.01f);
 			}
 			else if (enableCloud) {
-				if (!Novice::IsPlayingAudio(playHandleBoss2)) {
-					playHandleBoss2 = Novice::PlayAudio(bgmHandleBoss2, 0, 1.0f);
-				}
+				sound.PlayBGM(BGM::Boss2, 0.01f);
 			}
 			else if (enableCentipede){
-				if (!Novice::IsPlayingAudio(playHandleBoss3)) {
-					playHandleBoss3 = Novice::PlayAudio(bgmHandleBoss3, 0, 1.0f);
-				}
+				sound.PlayBGM(BGM::Boss3, 0.01f);
 			}
 
 #pragma endregion
@@ -573,6 +587,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma endregion
 
+			float preJumpCount = player->JumpCount();
+
 			// ビームを受けている間は、ジャンプも移動もできない(ブーメランは投げられるので、起点を壊して抜け出せる)
 			if (!playerHeld) {
 				player->Jump(inputKeys, inputPreKeys, *player->Velocity());
@@ -582,8 +598,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 			pad->Input();
 
+			// ジャンプカウントが増えたら鳴らす
+			if (player->JumpCount() > preJumpCount) {
+				sound.PlaySE(SE::Jump, 0.02f);
+			}		
+
 			// 重力は常にかかる(攻撃中も、空中にいれば落ちる)
 			player->UpdateGravity();
+
+			// ジャンプカウントが0（地面にいる）なら鳴らす
+			if (player->JumpCount() == 0 && preJumpCount > 0) {
+				sound.PlaySE(SE::LandingJump, 0.05f);
+			}
 
 			//if (player->isSingleAttack())
 			//{
@@ -611,12 +637,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (weapon->UpdateBoomerang(playerCenterNow)) {
 				player->SetSingleAttack(false);   // キャッチ → 次の攻撃が可能に
 				// ここにキャッチ成功の演出やクールタイム短縮を入れられる
+				sound.StopSE(SE::Boomerang);
 			}
 
 			// 往路・復路が切り替わるたび(投げた瞬間も)に番号を進める
 			if ((weapon->IsFlying() && !prevFlying) || (weapon->IsReturning() && !prevReturning)) {
 				++boomerangPhaseId;
-			}
+				if (weapon->IsFlying()) {
+					sound.PlaySE(SE::Boomerang, 0.04f,true);
+				}
+			}			
 			prevFlying = weapon->IsFlying();
 			prevReturning = weapon->IsReturning();
 
@@ -665,6 +695,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// ムカデの広範囲ビーム: 当たっている間、毎フレームダメージが入る(動くことはできる)
 			if (enableCentipede) {
 				float bigBeamDamage = 0.0f;
+				playerHeld = enemycentipede && enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage);
 				if (enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage)) { player->Damage(bigBeamDamage); }
 			}
 
@@ -688,12 +719,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						bodyPos.x + enemycloud->Size().x * 0.5f,
 						bodyPos.y - enemycloud->Size().y * 0.5f };
 
-					if (IsHit(weaponRect, enemycloud->BodyRect(i)) && weapon->TryHit(enemyCenter)) {
+					if (IsHit(weaponRect, enemycloud->BodyRect(i)) && weapon->TryHit()) {
 						const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
 							? kWeaponDamage * kReturnDamageMultiplier
 							: static_cast<float>(kWeaponDamage));
 						enemycloud->Damage(damage);
-
+						sound.PlaySE(SE::enemyDamage, 0.05f);
 						// 一定確率でリジェネのアイテムが敵の位置に出る
 						if (Random::Chance(kDropChance)) {
 							drops.push_back(HealDrop(enemyCenter, 0));
@@ -718,8 +749,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 				// 本体: 往路と復路で1回ずつ(雲と同じ)
 				const Vector2 enemyCenter = enemyspark->BodyCenter();
-				if (IsHit(weaponRect, enemyspark->GetRect()) && weapon->TryHit(enemyCenter)) {
+				if (IsHit(weaponRect, enemyspark->GetRect()) && weapon->TryHit()) {
 					enemyspark->Damage(damage);
+					sound.PlaySE(SE::enemyDamage, 0.05f);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
 					}
@@ -739,11 +771,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// 本体: 往路と復路で1回ずつ
 				Vector2 hitCenter{};
 				float damageRate = 0.0f;
-				if (enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate) && weapon->TryHit(hitCenter)) {
+				if (enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate) && weapon->TryHit()) {
 					enemycentipede->Damage(damage * damageRate);
+					sound.PlaySE(SE::enemyDamage, 0.05f);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(hitCenter, 0));
 					}
+					effect->ChangeActive(true);
 				}
 			}
 
@@ -858,7 +892,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<ThunderBolt> bolts;
 					enemycloud->GetThunders(bolts);
 					for (const ThunderBolt& bolt : bolts) {
-						if (!bolt.isVisible) { continue; }   // 点滅で消えているフレーム
+						if (!bolt.isVisible) { continue; }   // 点滅で消えているフレームMakeRect
 						if (bolt.isStriking)
 						{
 							
@@ -1039,6 +1073,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerIdleTexture, 4, frameCount, player->isRight(), WHITE);
 			}
 
+			// プレイヤーの攻撃時エフェクト
+			if (effect->IsActive())
+			{
+				DrawWorldBox(*camera, effect->Pos(), effect->Size(), effectTexture, 3, frameCount, false, WHITE);
+			}
+
 			// ブーメランの予測線: 手元にあるときだけ。いま投げたらこの軌道で飛ぶ(往路 + 折り返しのカーブまで)
 			if (!weapon->IsFlying() && player->HP() > 0.0f) {
 				Vector2 aimDirection{};
@@ -1107,16 +1147,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 勝敗の判定。結果によって、ゲームクリアかゲームオーバーへ
 			if (player->HP() <= 0.0f) {
 				nextScene = SCENE_GAME_OVER;
-				Novice::StopAudio(playHandleBoss1);
-				Novice::StopAudio(playHandleBoss2);
-				Novice::StopAudio(playHandleBoss3);
 			}
 			else if ((enableSpark && enemyspark->Hp() <= 0.0f) || (enableCloud && enemycloud->Hp() <= 0.0f) ||
 				(enableCentipede && enemycentipede->Hp() <= 0.0f)) {
 				nextScene = SCENE_GAME_CLEAR;
-				Novice::StopAudio(playHandleBoss1);
-				Novice::StopAudio(playHandleBoss2);
-				Novice::StopAudio(playHandleBoss3);
 			}
 			break;
 		}

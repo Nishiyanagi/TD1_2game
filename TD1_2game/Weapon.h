@@ -20,7 +20,7 @@ public:
 	bool UpdateBoomerang(const Vector2& playerCenter);
 	// 今の往路/復路でまだ当たっていなければ true を返し、「当たった」を記録する(多段ヒット防止)
 	// 当たったとき、敵の中心から離れる向きに少し跳ね返る(反動)。enemyCenter: 敵の中心
-	bool TryHit(const Vector2& enemyCenter);
+	bool TryHit();
 
 	// 今投げたときの軌道(往路の直線 + 折り返しのカーブの途中まで)を、点の位置で返す(予測線用)
 	// 実際に投げる処理と同じ計算を、コピーした Weapon で動かして求める(Weapon の動きを変えると自動で追従する)
@@ -62,7 +62,7 @@ private:
 	Vector2 CenterToPos(const Vector2& center) const;
 	float DecideTurnDir(const Vector2& playerCenter) const;   // 折り返しで曲がる向きを決める(+1: 左回り / -1: 右回り)
 	void StepReturn(float stepLen, const Vector2& target);     // 復路を stepLen だけ進める(向きを少しずつ target へ回す)
-	void UpdateElectric();                                     // 電気ゲージの時間経過(帯電の残り時間・溜まる間隔)。毎フレーム呼ぶ
+	void UpdateElectric();                                    // 電気ゲージの時間経過(帯電の残り時間・溜まる間隔)。毎フレーム呼ぶ
 
 	Vector2 pos_{};   // 左上(Y上向き)
 	Vector2 leftPos_{};   // 左上(Y上向き)
@@ -70,7 +70,7 @@ private:
 	Vector2 velocity_{};
 	bool isActive_ = false;
 
-	int graphHandle_;
+	int graphHandle_{};
 
 
 	// ブーメラン用
