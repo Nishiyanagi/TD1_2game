@@ -2,6 +2,7 @@
 #include "Enemy.h"
 #include "World.h"
 #include "AttackShapes.h"   // AttackCircle / AttackBox と当たり判定(雲の敵と共通)
+#include "Sound.h"
 #include <vector>
 
 class Sound;

@@ -9,14 +9,22 @@ void Sound::Load()
 	seHandles_[static_cast<size_t>(SE::Decision)]			= Novice::LoadAudio("./Resources/Sounds/SE/UI/decision.mp3");
 	seHandles_[static_cast<size_t>(SE::Cancel)]				= Novice::LoadAudio("./Resources/Sounds/SE/UI/cancel.mp3");
 	// Player
+	seHandles_[static_cast<size_t>(SE::PlayerDamage)]		= Novice::LoadAudio("./Resources/Sounds/SE/Player/playerDamage.mp3");
 	seHandles_[static_cast<size_t>(SE::Boomerang)]			= Novice::LoadAudio("./Resources/Sounds/SE/Player/boomerang.mp3");
 	seHandles_[static_cast<size_t>(SE::Jump)]				= Novice::LoadAudio("./Resources/Sounds/SE/Player/jump.mp3");
 	seHandles_[static_cast<size_t>(SE::LandingJump)]		= Novice::LoadAudio("./Resources/Sounds/SE/Player/landingJump.mp3");
 	// Enemy
-	seHandles_[static_cast<size_t>(SE::enemyDamage)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/enemyDamage.mp3");
-	seHandles_[static_cast<size_t>(SE::boss2Thunder)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss2Thunder.mp3");
-	seHandles_[static_cast<size_t>(SE::boss3Charge)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Charge.mp3");
-	seHandles_[static_cast<size_t>(SE::boss3Beam)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Beam.mp3");
+	seHandles_[static_cast<size_t>(SE::EnemyDamage)]		= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/enemyDamage.mp3");
+	seHandles_[static_cast<size_t>(SE::BossBeam)]			= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/bossBeam.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss1Beam)]			= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss1Beam.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss1Homing)]		= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss1Homing.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss2OrbitAttack)]	= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss2OrbitAttack.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss2Split)]			= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss2Split.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss2Thunder)]		= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss2Thunder.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss3Dash)]			= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Dash.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss3Charge)]		= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Charge.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss3BigBeam)]		= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3BigBeam.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss3Summon)]	= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Summon.mp3");
 
 
 	// ====BGMHandle====

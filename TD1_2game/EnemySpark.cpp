@@ -176,6 +176,10 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 		--timer_;
 		if (timer_ <= 0) {
 			FireBullet();
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::BossBeam);
+			}
 			state_ = State::ShotRecover;
 			timer_ = kShotRecoverFrames;
 		}
@@ -197,7 +201,7 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 		if (MoveToPoint(Vector2(destX, beamHeightY_), kBeamMoveSpeed)) {
 			beamOriginX_ = BodyCenter().x;   // プレイヤーの真上に着いた位置を基準にして起点を置く
 			BuildBeamNodes();
-			state_ = State::BeamSpawn;
+			state_ = State::BeamSpawn;			
 			timer_ = 0;
 		}
 		break;
@@ -244,6 +248,10 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 		else if (timer_ <= 0) {
 			state_ = State::BeamFire;
 			timer_ = kBeamFireFrames;
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::Boss1Beam);
+			}
 		}
 		break;
 	}
@@ -316,7 +324,7 @@ void EnemySpark::ChooseAttack()
 }
 
 void EnemySpark::StartShot()
-{
+{	
 	state_ = State::ShotCharge;
 	timer_ = kShotChargeFrames;
 }
@@ -334,7 +342,7 @@ void EnemySpark::StartHoming()
 }
 
 void EnemySpark::FireBullet()
-{
+{	
 	const Vector2 from = BodyCenter();
 	const Vector2 dir = Normalized(Vector2(target_.x - from.x, target_.y - from.y), Vector2(0.0f, -1.0f));
 	// 長方形はプレイヤーの方向(進む向き)を向く
@@ -343,6 +351,10 @@ void EnemySpark::FireBullet()
 
 void EnemySpark::SpawnHoming()
 {
+	// 攻撃のSE
+	if (sound_) {
+		sound_->PlaySE(SE::Boss1Homing);
+	}
 	homing_.push_back({ BodyCenter(), kHomingHp, -1 });
 }
 

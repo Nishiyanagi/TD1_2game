@@ -350,7 +350,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 背景画像のサイズと基準位置
 	const float kBgWidth = 1920.0f;
 	const float kBgHeight = 1400.0f;
-	
+
 
 	Vector2 mouseDirection = {};
 
@@ -396,7 +396,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
 
-		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),	weaponNomalTexture);
+		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f), weaponNomalTexture);
 
 		enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
 		// 雲の敵
@@ -427,7 +427,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		prevFlying = false;
 		prevReturning = false;
 
-	};
+		};
 
 
 
@@ -505,11 +505,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			// 実際に選択位置が変わったときだけSEを鳴らす
 			if (selectedStage != preStage) {
-				sound.PlaySE(SE::CursorMovement, 0.03f);
+				sound.PlaySE(SE::CursorMovement);
 			}
 
 			if (menu.confirm) {
-				sound.PlaySE(SE::Decision, 0.03f);
+				sound.PlaySE(SE::Decision);
 				nextScene = static_cast<SceneType>(SCENE_STAGE1 + selectedStage);
 			}
 			///
@@ -554,13 +554,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #pragma region 戦闘BGM
 
 			if (enableSpark) {
-				sound.PlayBGM(BGM::Boss1, 0.01f);
+				sound.PlayBGM(BGM::Boss1);
 			}
 			else if (enableCloud) {
-				sound.PlayBGM(BGM::Boss2, 0.01f);
+				sound.PlayBGM(BGM::Boss2);
 			}
-			else if (enableCentipede){
-				sound.PlayBGM(BGM::Boss3, 0.01f);
+			else if (enableCentipede) {
+				sound.PlayBGM(BGM::Boss3);
 			}
 
 #pragma endregion
@@ -597,15 +597,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			// ジャンプカウントが増えたら鳴らす
 			if (player->JumpCount() > preJumpCount) {
-				sound.PlaySE(SE::Jump, 0.02f);
-			}		
+				sound.PlaySE(SE::Jump, 0.08f);
+			}
 
 			// 重力は常にかかる(攻撃中も、空中にいれば落ちる)
 			player->UpdateGravity();
 
 			// ジャンプカウントが0（地面にいる）なら鳴らす
 			if (player->JumpCount() == 0 && preJumpCount > 0) {
-				sound.PlaySE(SE::LandingJump, 0.05f);
+				sound.PlaySE(SE::LandingJump);
 			}
 
 			//if (player->isSingleAttack())
@@ -641,9 +641,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if ((weapon->IsFlying() && !prevFlying) || (weapon->IsReturning() && !prevReturning)) {
 				++boomerangPhaseId;
 				if (weapon->IsFlying()) {
-					sound.PlaySE(SE::Boomerang, 0.04f,true);
+					sound.PlaySE(SE::Boomerang, 0.2f, true);
 				}
-			}			
+			}
 			prevFlying = weapon->IsFlying();
 			prevReturning = weapon->IsReturning();
 
@@ -664,6 +664,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (attacked) {
 					player->Damage(kEnemyAttackDamage);
 					playerInvincible.Start();
+					sound.PlaySE(SE::PlayerDamage, 0.2f);
 				}
 				else {
 					// 接触ダメージ。敵の状態にかかわらず、重なっていれば入る(雲は分裂中なら2体とも)
@@ -678,6 +679,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					if (touched) {
 						player->Damage(kContactDamage);
 						playerInvincible.Start();
+						sound.PlaySE(SE::PlayerDamage, 0.2f);
 					}
 				}
 			}
@@ -706,71 +708,88 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (electricHit) { weapon->AddElectric(); }
 			}
 
-			// 武器(ブーメラン) → 雲の敵: 往路と復路で1回ずつ当たる(復路はダメージ増)
-			// 分裂中は2体のどちらに当たってもHPは共通。1回の当たりで入るのは1体分だけ
-			if (enableCloud && weapon->IsFlying()) {
+			// 武器(ブーメラン) → 敵: ブーメランが敵に重なった瞬間だけダメージが入る(往路・復路は関係なし)
+			// 重なっている間は連続で入らない。いったん離れて、また重なると、もう一度入る
+			// (敵ごとに UpdateWeaponOverlap へ「いま重なっているか」を毎フレーム渡す。飛んでいないときは false を渡す)
+
+			// ---- 雲の敵(分裂中は2体のどちらに重なってもHPは共通) ----
+			if (enableCloud) {
+				const bool flying = weapon->IsFlying();
 				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
-				for (int i = 0; i < enemycloud->BodyCount(); ++i) {
-					const Vector2 bodyPos = enemycloud->BodyPos(i);
+
+				int overlappedBody = -1;   // 重なっている体(分裂中は2体)
+				if (flying) {
+					for (int i = 0; i < enemycloud->BodyCount(); ++i) {
+						if (IsHit(weaponRect, enemycloud->BodyRect(i))) { overlappedBody = i; break; }
+					}
+				}
+
+				if (enemycloud->UpdateWeaponOverlap(overlappedBody >= 0)) {
+					const Vector2 bodyPos = enemycloud->BodyPos(overlappedBody);
 					const Vector2 enemyCenter{
 						bodyPos.x + enemycloud->Size().x * 0.5f,
 						bodyPos.y - enemycloud->Size().y * 0.5f };
 
-					if (IsHit(weaponRect, enemycloud->BodyRect(i)) && weapon->TryHit()) {
-						const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
-							? kWeaponDamage * kReturnDamageMultiplier
-							: static_cast<float>(kWeaponDamage));
-						enemycloud->Damage(damage);
-						sound.PlaySE(SE::enemyDamage, 0.05f);
-						// 一定確率でリジェネのアイテムが敵の位置に出る
-						if (Random::Chance(kDropChance)) {
-							drops.push_back(HealDrop(enemyCenter, 0));
-						}
-						break;
-					}
-				}
-			}
-
-			// 武器(ブーメラン) → 人型の敵
-			if (enableSpark && weapon->IsFlying()) {
-				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
-				const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
-					? kWeaponDamage * kReturnDamageMultiplier
-					: static_cast<float>(kWeaponDamage));
-
-				// ビームの起点: 当たると壊れる(1回の飛行で、軌道上の起点を何個でも壊せる)
-				enemyspark->BreakBeamNodes(weaponRect);
-
-				// 誘導弾: 耐久値が減る。同じ往路・復路では1回だけ
-				enemyspark->DamageHoming(weaponRect, boomerangPhaseId, damage);
-
-				// 本体: 往路と復路で1回ずつ(雲と同じ)
-				const Vector2 enemyCenter = enemyspark->BodyCenter();
-				if (IsHit(weaponRect, enemyspark->GetRect()) && weapon->TryHit()) {
-					enemyspark->Damage(damage);
-					sound.PlaySE(SE::enemyDamage, 0.05f);
+					const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
+						? kWeaponDamage * kReturnDamageMultiplier
+						: static_cast<float>(kWeaponDamage));
+					enemycloud->Damage(damage);
+					sound.PlaySE(SE::EnemyDamage, 0.2f);
+					// 一定確率でリジェネのアイテムが敵の位置に出る
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
 					}
 				}
 			}
 
-			// 武器(ブーメラン) → ムカデの敵
-			if (enableCentipede && weapon->IsFlying()) {
+			// ---- 人型の敵 ----
+			if (enableSpark) {
+				const bool flying = weapon->IsFlying();
+				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
+				const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
+					? kWeaponDamage * kReturnDamageMultiplier
+					: static_cast<float>(kWeaponDamage));
+
+				if (flying) {
+					// ビームの起点: 当たると壊れる(1回の飛行で、軌道上の起点を何個でも壊せる)
+					enemyspark->BreakBeamNodes(weaponRect);
+
+					// 誘導弾: 耐久値が減る。同じ往路・復路では1回だけ
+					enemyspark->DamageHoming(weaponRect, boomerangPhaseId, damage);
+				}
+
+				// 本体: 重なった瞬間だけ
+				const bool overlapped = flying && IsHit(weaponRect, enemyspark->GetRect());
+				if (enemyspark->UpdateWeaponOverlap(overlapped)) {
+					const Vector2 enemyCenter = enemyspark->BodyCenter();
+					enemyspark->Damage(damage);
+					sound.PlaySE(SE::EnemyDamage, 0.2f);
+					if (Random::Chance(kDropChance)) {
+						drops.push_back(HealDrop(enemyCenter, 0));
+					}
+				}
+			}
+
+			// ---- ムカデの敵 ----
+			if (enableCentipede) {
+				const bool flying = weapon->IsFlying();
 				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
 				const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
 					? kWeaponDamage * kReturnDamageMultiplier
 					: static_cast<float>(kWeaponDamage));
 
 				// ザコ敵: 当たると倒せる
-				enemycentipede->DefeatMinions(weaponRect);
+				if (flying) {
+					enemycentipede->DefeatMinions(weaponRect);
+				}
 
-				// 本体: 往路と復路で1回ずつ
+				// 本体(どこかの節に重なっていれば「重なっている」): 重なった瞬間だけ
 				Vector2 hitCenter{};
 				float damageRate = 0.0f;
-				if (enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate) && weapon->TryHit()) {
+				const bool overlapped = flying && enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate);
+				if (enemycentipede->UpdateWeaponOverlap(overlapped)) {
 					enemycentipede->Damage(damage * damageRate);
-					sound.PlaySE(SE::enemyDamage, 0.05f);
+					sound.PlaySE(SE::EnemyDamage, 0.2f);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(hitCenter, 0));
 					}
@@ -891,7 +910,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						if (!bolt.isVisible) { continue; }   // 点滅で消えているフレームMakeRect
 						if (bolt.isStriking)
 						{
-							
+
 							DrawWorldBox(*camera, { bolt.rect.left, bolt.rect.top },
 								{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom },
 								enemyCloudThunderTexture, 4, frameCount, false, WHITE);
@@ -923,7 +942,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// 回転する電気玉
 				{
 					std::vector<AttackCircle> circles;
-					enemycloud->GetDamageCircles(circles);					
+					enemycloud->GetDamageCircles(circles);
 					for (const AttackCircle& circle : circles) {
 						Vector2 circleSize = { circle.radius * 2, circle.radius * 2 };
 						//DrawWorldCircle(*camera, circle.center, circle.radius, 0xFFF060ff);
@@ -1093,7 +1112,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (weapon->IsCharged()) {
 					DrawWorldRotatedBox(*camera, weaponCenter, weapon->Size(), rotateTheta, weaponElectricTexture, 2, frameCount, 0xffffffff);
 				}
-				else{
+				else {
 					DrawWorldRotatedBox(*camera, weaponCenter, weapon->Size(), rotateTheta, weaponNomalTexture, 1, frameCount, 0xffffffff);
 				}
 			}

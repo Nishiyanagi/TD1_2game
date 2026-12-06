@@ -64,6 +64,7 @@ void EnemyCentipede::Move(const Vector2& targetPos, float screenCenterX, float s
 	switch (state_) {
 	case State::Idle:
 		UpdateIdle();
+		sound_->StopSE(SE::Boss3Dash);
 		break;
 
 		// ---- ①体当たり ----
@@ -74,7 +75,13 @@ void EnemyCentipede::Move(const Vector2& targetPos, float screenCenterX, float s
 			aimDir_ = Direction(HeadCenter(), target_, aimDir_);
 			dashRemaining_ = Distance(HeadCenter(), target_) + kDashOvershoot;
 		}
-		if (timer_ <= 0) { state_ = State::Dash; }
+		if (timer_ <= 0) { 
+			state_ = State::Dash;
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::Boss3Dash);
+			}
+		}
 		break;
 
 	case State::Dash:
@@ -95,7 +102,7 @@ void EnemyCentipede::Move(const Vector2& targetPos, float screenCenterX, float s
 	{
 		// 攻撃のSE
 		if (sound_) {
-			sound_->PlaySE(SE::boss3Charge, 0.05f, true);
+			sound_->PlaySE(SE::Boss3Charge, 0.2f, true);
 		}
 
 		++timer_;
@@ -106,6 +113,10 @@ void EnemyCentipede::Move(const Vector2& targetPos, float screenCenterX, float s
 		if (timer_ >= kCircleChargeFrames) {
 			state_ = State::BigBeam;
 			timer_ = kBigBeamFrames;
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::Boss3BigBeam, 0.4f);
+			}
 		}
 		break;
 	}
@@ -124,6 +135,10 @@ void EnemyCentipede::Move(const Vector2& targetPos, float screenCenterX, float s
 		if (timer_ <= 0) {
 			SpawnMinions();
 			EnterRecover(kSummonRecoverFrames);
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::Boss3Summon);
+			}
 		}
 		break;
 
@@ -166,7 +181,7 @@ void EnemyCentipede::EnterIdle()
 
 void EnemyCentipede::EnterRecover(int frames)
 {
-	sound_->StopSE(SE::boss3Charge);
+	sound_->StopSE(SE::Boss3Charge);
 	state_ = State::Recover;
 	timer_ = frames;
 }
@@ -452,7 +467,7 @@ void EnemyCentipede::FireFastBeam()
 {
 	// 攻撃のSE
 	if (sound_) {
-		sound_->PlaySE(SE::boss3Beam, 0.08f);
+		sound_->PlaySE(SE::BossBeam);
 	}
 	const Vector2 head = HeadCenter();
 	// ビームの後ろの端が、頭の中心から出る
