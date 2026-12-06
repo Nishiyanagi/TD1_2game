@@ -36,7 +36,6 @@ Line* line = new Line(Vector2(0.0f, 0.0f), Vector2(kWorldWidth, 0.0f));
 Pads* pad = new Pads;
 
 
-
 static int IsTriggerButton(int stickNo, PadButton button);
 
 const char kWindowTitle[] = "1206_ゲームタイトル";
@@ -889,7 +888,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<ThunderBolt> bolts;
 					enemycloud->GetThunders(bolts);
 					for (const ThunderBolt& bolt : bolts) {
-						if (!bolt.isVisible) { continue; }   // 点滅で消えているフレーム
+						if (!bolt.isVisible) { continue; }   // 点滅で消えているフレームMakeRect
 						if (bolt.isStriking)
 						{
 							

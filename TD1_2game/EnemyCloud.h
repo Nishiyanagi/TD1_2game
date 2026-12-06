@@ -198,7 +198,7 @@ private:
 	static constexpr int kThunderBlinkInterval = 6;              // 予兆の点滅の間隔(フレーム。この間隔ごとに 表示 ⇔ 非表示)
 	static constexpr int kThunderStrikeFrames = 18;              // 落雷の長さ(当たり判定あり)
 	static constexpr int kThunderRecoverFrames = 15;             // 落とした後の硬直
-	static constexpr float kThunderWidth = 220.0f;                // 雷の太さ
+	static constexpr float kThunderWidth =  256.0f;                // 雷の太さ
 
 	// ---- 移動の共通 ----
 	static constexpr float kApproachGain = 0.1f;                 // 目標に近づくほど遅くする割合
