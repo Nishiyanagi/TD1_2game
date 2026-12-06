@@ -105,6 +105,12 @@ static void DrawWorldRotatedBox(const Camera& camera, const Vector2& center, con
 }
 
 // ワールド座標の線分をカメラ越しに描画する
+#ifdef _DEBUG
+
+			// 仮背景
+			//Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0x90ee90FF, kFillModeSolid);
+
+			// 【仮】スクロールが分かりやすいよう、ステージに縦線を引く(不要になったら消してください)
 static void DrawWorldLine(const Camera& camera, const Vector2& start, const Vector2& end, unsigned int color)
 {
 	const Vector2 s = camera.WorldToScreen(start);
@@ -114,6 +120,9 @@ static void DrawWorldLine(const Camera& camera, const Vector2& start, const Vect
 		static_cast<int>(s.x), static_cast<int>(s.y),
 		static_cast<int>(e.x), static_cast<int>(e.y), color);
 }
+
+#endif // DEBUG
+
 // ワールド座標の円(中心・半径)をカメラ越しに描画する(カメラの拡大率は1なので、半径はそのまま)
 //static void DrawWorldCircle(const Camera& camera, const Vector2& center, float radius, unsigned int color)
 //{
