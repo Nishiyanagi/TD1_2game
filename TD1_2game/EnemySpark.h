@@ -204,7 +204,7 @@ private:
 	static constexpr float kPlayerCenterY = 32.0f;               // プレイヤーが地面に立っているときの中心の高さ(ブーメランの軌道の出発点)
 	static constexpr float kBeamPathStart = 0.10f;               // 起点を置く範囲: 折り返し地点から戻るまでの軌道のうち、
 	static constexpr float kBeamPathEnd = 0.60f;                 //   この割合(0〜1)の範囲に等間隔で置く
-	static constexpr float kBeamNodeRadius = 30.0f;              // 起点の大きさ(ブーメランが当たる範囲)
+	static constexpr float kBeamNodeRadius = 32.0f;              // 起点の大きさ(ブーメランが当たる範囲)
 	static constexpr float kBeamMoveSpeed = 8.0f;                // ビームの高さへ移動する速さ
 	static constexpr int kBeamSpawnFrames = 30;                  // 起点が飛び出す時間
 	static constexpr int kBeamChargeFrames = 180;                // 貯める時間(3秒)。この間にブーメランで起点を壊せる

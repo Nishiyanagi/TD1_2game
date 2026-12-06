@@ -670,7 +670,7 @@ void EnemySpark::GetBeamNodes(std::vector<BeamNodeDraw>& out) const
 	const bool charging = (state_ == State::BeamCharge || state_ == State::BeamFire);
 	const bool spawning = (state_ == State::BeamSpawn);
 	for (const BeamNode& node : beamNodes_) {
-		if (node.alive) { out.push_back({ node.pos, kBeamNodeRadius, charging, spawning }); }
+		if (node.alive) { out.push_back({ {node.pos.x - kBeamNodeRadius, node.pos.y + kBeamNodeRadius}, kBeamNodeRadius, charging, spawning }); }
 	}
 }
 

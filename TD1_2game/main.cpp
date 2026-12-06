@@ -255,7 +255,6 @@ static MenuInput ReadMenuInput(const char* keys, const char* preKeys, int& prevS
 Camera* camera;
 Player* player;
 Weapon* weapon;
-Effect* effect;
 UIs* UI;
 
 // Windowsアプリでのエントリーポイント(main関数)
@@ -277,6 +276,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int weaponNomalTexture = Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png");	// ブーメランの通常
 	const int weaponElectricTexture = Novice::LoadTexture("./Resources/Images/Player/E_BoltBoomerang.png"); // ブーメランの帯電
 	const int enemySparkTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss1.png");   // 敵１（人型）
+	const int enemyBeamNodeTexture2 = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_BeamNode.png");   // 敵１のビームの起点2
 	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss2.png");   // 敵２（雷雲）
 	const int enemyCloudThunderTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Thunder.png");   // 敵２（落雷）
 	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
@@ -289,7 +289,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");   // 敵２の背景
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");   // 敵３の背景
 
-	const int effectTexture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect.png");// エフェクト
+	//const int effectTexture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect.png");// エフェクト
 	//const int effect2Texture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect2.png");// エフェクト
 #pragma endregion
 
@@ -377,7 +377,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		delete weapon;
 		delete player;
 		delete camera;
-		delete effect;
 
 		//camera = new Camera(
 		//	Vector2(kWindowWidth * 0.5f, kCameraY),
@@ -399,8 +398,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
 
 		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),	weaponNomalTexture);
-
-		effect = new Effect(Vector2(640.0f, 25.0f), Vector2(22.0f, 64.0f), effectTexture);
 
 		enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
 		// 雲の敵
@@ -778,7 +775,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(hitCenter, 0));
 					}
-					effect->ChangeActive(true);
 				}
 			}
 
@@ -958,7 +954,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<BeamNodeDraw> nodes;
 					enemyspark->GetBeamNodes(nodes);
 					for (const BeamNodeDraw& node : nodes) {
-						DrawWorldCircle(*camera, node.center, node.radius, node.isCharging ? 0xFFFF60ff : 0xC0C0FFff);
+						DrawWorldBox(*camera, node.center, {node.radius * 2, node.radius * 2}, enemyBeamNodeTexture2, 1, frameCount, false, WHITE);
 					}
 				}
 
@@ -1075,10 +1071,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 
 			// プレイヤーの攻撃時エフェクト
-			if (effect->IsActive())
-			{
-				DrawWorldBox(*camera, effect->Pos(), effect->Size(), effectTexture, 3, frameCount, false, WHITE);
-			}
+			//if (effect->IsActive())
+			//{
+			//	DrawWorldBox(*camera, effect->Pos(), effect->Size(), effectTexture, 3, frameCount, false, WHITE);
+			//}
 
 			// ブーメランの予測線: 手元にあるときだけ。いま投げたらこの軌道で飛ぶ(往路 + 折り返しのカーブまで)
 			if (!weapon->IsFlying() && player->HP() > 0.0f) {
