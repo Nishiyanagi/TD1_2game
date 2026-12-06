@@ -518,8 +518,9 @@ void EnemyCloud::ComputeOrbitCircles(std::vector<AttackCircle>& out) const
 // 当たり判定・描画用の情報
 // ------------------------------------------------------------
 
-bool EnemyCloud::HitsPlayer(const Rect& playerRect)
+bool EnemyCloud::HitsPlayer(const Rect& playerRect, CloudHit& hitInfo)
 {
+	hitInfo = CloudHit{};
 	bool hit = false;
 
 	// ①弾(当たった弾は消える)
@@ -528,6 +529,7 @@ bool EnemyCloud::HitsPlayer(const Rect& playerRect)
 			bullets_[i] = bullets_.back();
 			bullets_.pop_back();
 			hit = true;
+			hitInfo.shot = true;
 		}
 		else {
 			++i;
@@ -539,7 +541,7 @@ bool EnemyCloud::HitsPlayer(const Rect& playerRect)
 		std::vector<AttackCircle> circles;
 		ComputeOrbitCircles(circles);
 		for (const AttackCircle& c : circles) {
-			if (CircleHitsRect(c.center, c.radius, playerRect)) { hit = true; }
+			if (CircleHitsRect(c.center, c.radius, playerRect)) { hit = true; hitInfo.orbit = true; }
 		}
 	}
 
@@ -548,7 +550,7 @@ bool EnemyCloud::HitsPlayer(const Rect& playerRect)
 		std::vector<ThunderBolt> bolts;
 		GetThunders(bolts);
 		for (const ThunderBolt& bolt : bolts) {
-			if (bolt.isStriking && IsHit(playerRect, bolt.rect)) { hit = true; }
+			if (bolt.isStriking && IsHit(playerRect, bolt.rect)) { hit = true; hitInfo.thunder = true; }
 		}
 	}
 

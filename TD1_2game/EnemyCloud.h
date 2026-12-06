@@ -15,6 +15,13 @@ struct ThunderBolt {
 	bool isVisible;
 };
 
+// プレイヤーに当たった攻撃の種類(同じフレームに複数当たったら、当たった種類がすべて true)
+struct CloudHit {
+	bool shot = false;     // 単発弾
+	bool orbit = false;    // 電気玉
+	bool thunder = false;  // 雷
+};
+
 // 雷雲の敵
 //   Idle: 一定の高さで左右に移動
 //   攻撃: ①単発弾 ②回転する電気玉(ガーディアン) ③分裂 ④雷を落として移動
@@ -43,7 +50,8 @@ public:
 
 	// ---- 攻撃の当たり判定 ----
 	// プレイヤーに弾・電気玉・雷が当たったら true(当たった弾は消える)。接触ダメージは含まない
-	bool HitsPlayer(const Rect& playerRect);
+	// hit: どの攻撃が当たったか(ダメージは呼ぶ側で攻撃ごとに決める)
+	bool HitsPlayer(const Rect& playerRect, CloudHit& hit);
 
 	// ---- 武器(ブーメラン)への当たり判定: 当たっているか調べるだけ(弾も消さず、ダメージも入れない)。電気ゲージ用 ----
 	bool HitsWeapon(const Rect& weaponRect) const;
