@@ -350,7 +350,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 背景画像のサイズと基準位置
 	const float kBgWidth = 1920.0f;
 	const float kBgHeight = 1400.0f;
-	
+
 
 	Vector2 mouseDirection = {};
 
@@ -397,7 +397,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
 
-		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f),	weaponNomalTexture);
+		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f), weaponNomalTexture);
 
 		effect = new Effect(Vector2(640.0f, 25.0f), Vector2(22.0f, 64.0f), effectTexture);
 
@@ -430,7 +430,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		prevFlying = false;
 		prevReturning = false;
 
-	};
+		};
 
 
 
@@ -562,7 +562,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			else if (enableCloud) {
 				sound.PlayBGM(BGM::Boss2, 0.01f);
 			}
-			else if (enableCentipede){
+			else if (enableCentipede) {
 				sound.PlayBGM(BGM::Boss3, 0.01f);
 			}
 
@@ -592,16 +592,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// ビームを受けている間は、ジャンプも移動もできない(ブーメランは投げられるので、起点を壊して抜け出せる)
 			if (!playerHeld) {
 				player->Jump(inputKeys, inputPreKeys, *player->Velocity());
-				if (!player->Defence()) {
-					player->Move(inputKeys, *player->Velocity(), pad);
-				}
+				/*if (!player->Defence()) {
+
+				}*/
+				player->Move(inputKeys, *player->Velocity(), pad);
 			}
 			pad->Input();
 
 			// ジャンプカウントが増えたら鳴らす
 			if (player->JumpCount() > preJumpCount) {
 				sound.PlaySE(SE::Jump, 0.02f);
-			}		
+			}
 
 			// 重力は常にかかる(攻撃中も、空中にいれば落ちる)
 			player->UpdateGravity();
@@ -618,7 +619,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			//	weapon->SingleAttack(weapon->Velocity(), mouseDirection, scrollForAim, isPadAttackTrigger/*, pad*/);
 			//}
 
-			player->Defence();
+			//player->Defence();
 
 			// 追加: プレイヤーがステージの外に出ないようにする(Player に ClampX を追加する必要あり)
 			player->ClampX(0.0f, kWorldWidth);
@@ -644,9 +645,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if ((weapon->IsFlying() && !prevFlying) || (weapon->IsReturning() && !prevReturning)) {
 				++boomerangPhaseId;
 				if (weapon->IsFlying()) {
-					sound.PlaySE(SE::Boomerang, 0.04f,true);
+					sound.PlaySE(SE::Boomerang, 0.04f, true);
 				}
-			}			
+			}
 			prevFlying = weapon->IsFlying();
 			prevReturning = weapon->IsReturning();
 
@@ -895,7 +896,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						if (!bolt.isVisible) { continue; }   // 点滅で消えているフレームMakeRect
 						if (bolt.isStriking)
 						{
-							
+
 							DrawWorldBox(*camera, { bolt.rect.left, bolt.rect.top },
 								{ bolt.rect.right - bolt.rect.left, bolt.rect.top - bolt.rect.bottom },
 								enemyCloudThunderTexture, 4, frameCount, false, WHITE);
@@ -927,7 +928,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// 回転する電気玉
 				{
 					std::vector<AttackCircle> circles;
-					enemycloud->GetDamageCircles(circles);					
+					enemycloud->GetDamageCircles(circles);
 					for (const AttackCircle& circle : circles) {
 						Vector2 circleSize = { circle.radius * 2, circle.radius * 2 };
 						//DrawWorldCircle(*camera, circle.center, circle.radius, 0xFFF060ff);
@@ -1066,7 +1067,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			else if (player->isJump()) {//ジャンプ時
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerJumpTexture, 4, frameCount, player->isRight(), WHITE);
 			}
-			else if (player->Defence()) {//移動
+			else if (player->PressMove()) {//移動
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerRunTexture, 4, frameCount, player->isRight(), WHITE);
 			}
 			else {//攻撃、ガード無し（通常）
@@ -1097,7 +1098,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (weapon->IsCharged()) {
 					DrawWorldRotatedBox(*camera, weaponCenter, weapon->Size(), rotateTheta, weaponElectricTexture, 2, frameCount, 0xffffffff);
 				}
-				else{
+				else {
 					DrawWorldRotatedBox(*camera, weaponCenter, weapon->Size(), rotateTheta, weaponNomalTexture, 1, frameCount, 0xffffffff);
 				}
 			}
@@ -1105,22 +1106,24 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 地面
 			DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
 
+
+			UI->Show();
+			UI->HPbarsPos(player, enemyspark, enemycloud, enemycentipede, scene);
+
 #ifdef _DEBUG
 			Novice::ScreenPrintf(0, 0, "JumpCount:%.1f", player->JumpCount());
 			if (weapon->IsFlying()) {//攻撃時
 				Novice::ScreenPrintf(0, 20, "Acction:Attack");
 
 			}
-			else if (player->Defence()) {//ガード時
-				Novice::ScreenPrintf(0, 20, "Acction:Defence");
+			//else if (player->Defence()) {//ガード時
+			//	Novice::ScreenPrintf(0, 20, "Acction:Defence");
 
-			}
+			//}
 			else {//攻撃、ガード無し
 				Novice::ScreenPrintf(0, 20, "Acction:None");
 
 			}
-
-
 			Novice::ScreenPrintf(0, 60, "PlayerHP:%.1f", player->HP());
 			Novice::ScreenPrintf(200, 60, "PlayerSpeed:%.1f %.1f", player->Velocity()->x, player->Velocity()->y);
 			Novice::ScreenPrintf(0, 80, "EnemyCloudHP:%.1f", enemycloud->Hp());
@@ -1135,7 +1138,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			pad->Show();
 			player->Show();
-			UI->Show();
 
 #endif
 

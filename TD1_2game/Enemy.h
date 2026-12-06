@@ -9,6 +9,7 @@ public:
 	virtual ~Enemy() = default;
 
 	float Hp() const { return hp_; }
+	float MaxHp() const { return maxHp_; }
 	const Vector2& Pos() const { return pos_; }
 	const Vector2& Size() const { return size_; }
 	const int& GraphHandle() const { return graphHandle_; }
@@ -27,6 +28,7 @@ protected:
 	int graphHandle_{};
 
 	float hp_;
+	float maxHp_ = 100.0f;
 	float knockVelX_ = 0.0f;   // 吹っ飛びの横速度
 
 	static constexpr float kKnockbackDamping = 0.85f;   // 吹っ飛びの減速(小さいほどすぐ止まる)

@@ -19,20 +19,30 @@ Player::Player(Vector2 position, Vector2 speed, Vector2 range, float hp, Camera*
 	graphHandle_{ graphHandle } {
 }
 
-bool Player::Defence() {
-	if (InputDevice::IsPressMouse(1) || InputDevice::IsPressButton(kPadButton11)) {
-		return isDefence_ = true;
+//bool Player::Defence() {
+//	if (InputDevice::IsPressMouse(1) || InputDevice::IsPressButton(kPadButton11)) {
+//		return isDefence_ = true;
+//
+//
+//	}
+//	else {
+//		return isDefence_ = false;
+//	}
+//}
 
-
+bool Player::PressMove() {
+	if (Novice::CheckHitKey(DIK_A)|| Novice::CheckHitKey(DIK_A)) {
+		return true;
 	}
 	else {
-		return isDefence_ = false;
+		return false;
 	}
 }
+
 void Player::Jump(const char* keys, const char* preKeys, Vector2& speed) {
 
 	// ジャンプの入力: 上向きの初速を与えるだけ。動かすのは UpdateGravity
-	if ((keys[DIK_SPACE] && !preKeys[DIK_SPACE] || InputDevice::IsTriggerButton(kPadButton10)) && !Player::Defence()) {
+	if ((keys[DIK_SPACE] && !preKeys[DIK_SPACE] || InputDevice::IsTriggerButton(kPadButton10)) /*&& !Player::Defence()*/) {
 		jumpCount_++;
 		speed.y = 10.0f * (1.0f - jumpCount_ / 15);
 
@@ -197,6 +207,9 @@ float  Player::JumpCount() {//ジャンプ回数確認
 }
 float  Player::HP() {//HP確認
 	return hp_;
+}
+float  Player::HPMax() {//HP確認
+	return maxHp_;
 }
 
 bool Player::isRight() {
