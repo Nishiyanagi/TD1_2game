@@ -9,14 +9,22 @@ enum class SE {
 	Decision,
 	Cancel,
 	// Player
+	PlayerDamage,
 	Boomerang,
 	Jump,
 	LandingJump,
 	// Enemy
-	enemyDamage,
-	boss2Thunder,
-	boss3Charge,
-	boss3Beam,
+	EnemyDamage,
+	BossBeam,
+	Boss1Beam,
+	Boss1Homing,
+	Boss2OrbitAttack,
+	Boss2Split,
+	Boss2Thunder,
+	Boss3Dash,
+	Boss3Charge,
+	Boss3BigBeam,
+	Boss3Summon,
 
 	Count // 要素数を数えるため
 };
@@ -48,9 +56,9 @@ public:
 
 	// ---- SE関連 ----
 	// 指定したSEを再生する
-	void PlaySE(SE se, float volume = 0.05f, bool isLoop = false);
+	void PlaySE(SE se, float volume = 0.2f, bool isLoop = false);
 	// 複合SEを再生する
-	void PlaySE(ComplexSE se, float volume = 0.05f);
+	void PlaySE(ComplexSE se, float volume = 0.2f);
 	// 指定したSEを止める
 	void StopSE(SE se);
 	// 複合SEを止める
@@ -60,7 +68,7 @@ public:
 
 	// ---- BGM関連 ----
 	// BGMをループ再生する（すでに同じBGMが流れていたら何もしない）
-	void PlayBGM(BGM bgm, float volume = 0.01f);
+	void PlayBGM(BGM bgm, float volume = 0.08f);
 	// 現在流れているBGMを止める
 	void StopBGM();
 	// BGMの一時停止・再開

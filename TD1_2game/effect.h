@@ -9,8 +9,9 @@ public:
 	Vector2 Pos() const { return pos_; }
 	Vector2 Size() const { return size_; }
 	bool IsActive() const { return isActive_; }
-	bool ChangeActive(bool changeActive);
+	int GraphHandle() const { return graphHandle_; }
 
+	bool ChangeActive(bool changeActive);
 private:
 	Vector2 pos_{};
 	Vector2 size_{};

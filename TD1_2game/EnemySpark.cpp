@@ -176,6 +176,10 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 		--timer_;
 		if (timer_ <= 0) {
 			FireBullet();
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::BossBeam);
+			}
 			state_ = State::ShotRecover;
 			timer_ = kShotRecoverFrames;
 		}
@@ -244,6 +248,10 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 		else if (timer_ <= 0) {
 			state_ = State::BeamFire;
 			timer_ = kBeamFireFrames;
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::Boss1Beam);
+			}
 		}
 		break;
 	}
@@ -343,6 +351,10 @@ void EnemySpark::FireBullet()
 
 void EnemySpark::SpawnHoming()
 {
+	// 攻撃のSE
+	if (sound_) {
+		sound_->PlaySE(SE::Boss1Homing);
+	}
 	homing_.push_back({ BodyCenter(), kHomingHp, -1 });
 }
 
@@ -519,8 +531,9 @@ void EnemySpark::UpdateHoming()
 // 当たり判定
 // ------------------------------------------------------------
 
-bool EnemySpark::HitsPlayer(const Rect& playerRect)
+bool EnemySpark::HitsPlayer(const Rect& playerRect, SparkHit& hitInfo)
 {
+	hitInfo = SparkHit{};
 	bool hit = false;
 
 	// 単発弾(当たった弾は消える)
@@ -529,6 +542,7 @@ bool EnemySpark::HitsPlayer(const Rect& playerRect)
 			bullets_[i] = bullets_.back();
 			bullets_.pop_back();
 			hit = true;
+			hitInfo.shot = true;
 		}
 		else {
 			++i;
@@ -541,6 +555,7 @@ bool EnemySpark::HitsPlayer(const Rect& playerRect)
 			homing_[i] = homing_.back();
 			homing_.pop_back();
 			hit = true;
+			hitInfo.homing = true;
 		}
 		else {
 			++i;
@@ -670,14 +685,14 @@ void EnemySpark::GetBeamNodes(std::vector<BeamNodeDraw>& out) const
 	const bool charging = (state_ == State::BeamCharge || state_ == State::BeamFire);
 	const bool spawning = (state_ == State::BeamSpawn);
 	for (const BeamNode& node : beamNodes_) {
-		if (node.alive) { out.push_back({ node.pos, kBeamNodeRadius, charging, spawning }); }
+		if (node.alive) { out.push_back({ { node.pos.x - kBeamNodeRadius, node.pos.y + kBeamNodeRadius }, kBeamNodeRadius, charging, spawning }); }
 	}
 }
 
 void EnemySpark::GetHoming(std::vector<HomingDraw>& out) const
 {
 	for (const Homing& h : homing_) {
-		out.push_back({ h.center, kHomingRadius, h.hp / kHomingHp });
+		out.push_back({ {h.center.x - kHomingRadius, h.center.y + kHomingRadius}, kHomingRadius, h.hp / kHomingHp });
 	}
 }
 

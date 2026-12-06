@@ -105,6 +105,12 @@ static void DrawWorldRotatedBox(const Camera& camera, const Vector2& center, con
 }
 
 // ワールド座標の線分をカメラ越しに描画する
+#ifdef _DEBUG
+
+			// 仮背景
+			//Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0x90ee90FF, kFillModeSolid);
+
+			// 【仮】スクロールが分かりやすいよう、ステージに縦線を引く(不要になったら消してください)
 static void DrawWorldLine(const Camera& camera, const Vector2& start, const Vector2& end, unsigned int color)
 {
 	const Vector2 s = camera.WorldToScreen(start);
@@ -114,15 +120,18 @@ static void DrawWorldLine(const Camera& camera, const Vector2& start, const Vect
 		static_cast<int>(s.x), static_cast<int>(s.y),
 		static_cast<int>(e.x), static_cast<int>(e.y), color);
 }
+
+#endif // DEBUG
+
 // ワールド座標の円(中心・半径)をカメラ越しに描画する(カメラの拡大率は1なので、半径はそのまま)
-static void DrawWorldCircle(const Camera& camera, const Vector2& center, float radius, unsigned int color)
-{
-	const Vector2 s = camera.WorldToScreen(center);
-	Novice::DrawEllipse(
-		static_cast<int>(s.x), static_cast<int>(s.y),
-		static_cast<int>(radius), static_cast<int>(radius),
-		0.0f, color, kFillModeSolid);
-}
+//static void DrawWorldCircle(const Camera& camera, const Vector2& center, float radius, unsigned int color)
+//{
+//	const Vector2 s = camera.WorldToScreen(center);
+//	Novice::DrawEllipse(
+//		static_cast<int>(s.x), static_cast<int>(s.y),
+//		static_cast<int>(radius), static_cast<int>(radius),
+//		0.0f, color, kFillModeSolid);
+//}
 
 // ---- ブーメランの予測線の設定(ここを変えると見た目が変わる) ----
 constexpr unsigned int kPredictionColor = 0xFFFFFF00;   // 色(0xRRGGBB00。下2桁は 00 のまま。白 FFFFFF / 水色 80E0FF / 黄 FFE040 など)
@@ -254,7 +263,6 @@ static MenuInput ReadMenuInput(const char* keys, const char* preKeys, int& prevS
 Camera* camera;
 Player* player;
 Weapon* weapon;
-Effect* effect;
 UIs* UI;
 
 // Windowsアプリでのエントリーポイント(main関数)
@@ -266,30 +274,45 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Random::Init();
 
 #pragma region リソース読み込み
-	const int whiteTexture = Novice::LoadTexture("./NoviceResources/white1x1.png");
+	const int whiteTexture = Novice::LoadTexture("./NoviceResources/white1x1.png");//白Box
+
+	// 回復アイテム
 	const int dropHealTexture = Novice::LoadTexture("./Resources/Images/Player/cake.png");// 回復アイテム
-	const int predictionTexture = Novice::LoadTexture("./Resources/Images/UI/weaponPrediction.png");   // 予測線の点(8x8)
+
+	//プレイヤー
 	const int playerIdleTexture = Novice::LoadTexture("./Resources/Images/Player/Player_idle.png");	// プレイヤーの通常
 	const int playerRunTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Run.png");	// プレイヤーの移動
 	const int playerJumpTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Jump.png");	// プレイヤーのジャンプ
 	const int playerAttackTexture = Novice::LoadTexture("./Resources/Images/Player/Player_throw.png");	// プレイヤーの攻撃
+
+	//ブーメラン
+	const int predictionTexture = Novice::LoadTexture("./Resources/Images/UI/weaponPrediction.png");   // 予測線の点(8x8)
 	const int weaponNomalTexture = Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png");	// ブーメランの通常
 	const int weaponElectricTexture = Novice::LoadTexture("./Resources/Images/Player/E_BoltBoomerang.png"); // ブーメランの帯電
+
+	//敵１
 	const int enemySparkTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss1.png");   // 敵１（人型）
+	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_Bullet.png");   // 敵１の単発弾
+	const int enemyBeamNodeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_BeamNode.png");   // 敵１のビームの起点
+	const int enemyBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_Beam.png");   // 敵１のビーム
+	const int enemyHomingBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_HomingBullet.png");   // 敵１の誘導弾
+
+	//敵２
 	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss2.png");   // 敵２（雷雲）
 	const int enemyCloudThunderTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Thunder.png");   // 敵２（落雷）
 	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
-	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3.png");   // 敵３の頭・体・しっぽ
 	const int enemyCloudBallBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_ballBullet.png");   // 敵２ のボール
-	const int enemyGrassTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Mob.png");   // 敵３の雑魚敵
-	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Beam.png");   // 敵３の単発弾
-	const int BigBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_BigBeam.png");// 敵３の広範囲ビーム
+
+	//敵３
+	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3.png");   // 敵３の頭・体・しっぽ
+	const int enemyCentipedeMinionTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Mob.png");   // 敵３の雑魚敵
+	const int enemyCentipedeBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Beam.png");   // 敵３の単発弾
+	const int enemyCentipedeBigBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_BigBeam.png");// 敵３の広範囲ビーム
+
+	//背景
 	const int boss1Background = Novice::LoadTexture("./Resources/Images/Scene/Boss1Background.png");   // 敵１の背景
 	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");   // 敵２の背景
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");   // 敵３の背景
-
-	const int effectTexture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect.png");// エフェクト
-	//const int effect2Texture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect2.png");// エフェクト
 #pragma endregion
 
 #pragma region Sounds
@@ -323,24 +346,53 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int kWeaponDamage = 2;
 	const float kReturnDamageMultiplier = 1.2f;	// ブーメランの復路のダメージ倍率
 	const float kContactDamage = 2.0f;
-	const float kEnemyAttackDamage = 3.0f;	// 敵の弾・電気玉・雷が当たったときのダメージ
 	float kWorldOriginY = 896.0f; // 従来の「ワールドのY=0が画面のどこか」(画面の見た目を変えないために使う)
+
+#pragma region 敵の攻撃力
+
+	// ----EnemySpark----
+	const float kBoss1ShotDamage = 5.0f;
+	//const float kBoss1BeamDamage = 5.0f; これはEnemySpark.hで書いてある
+	const float kBoss1HomingDamage = 8.0f;
+
+	// ----EnemyCloud----
+	const float kBoss2ShotDamage = 5.0f;
+	const float kBoss2OrbitDamage = 6.0f;
+	const float kBoss2ThunderDamage = 5.0f;
+
+	// ----EnemyCentipede----
+	const float kBoss3DashDamage = 10.0f;
+	//const float kBoss3BigBeamDamage = 8.0f; これはEnemyCentipede.hで書いてある
+	const float kBoss3SummonDamage = 5.0f;
+	const float kBoss3BeamDamage = 8.0f;
+
+#pragma endregion
 
 	//bool isPadAttackTrigger = false; //パッドで攻撃したか
 
 	// カメラ: 今までと同じ見た目(Y=0が画面の800px)になるよう、カメラ中心のYを決める
 	const float kCameraY = kWorldOriginY - kWindowHeight * 0.5f;
 
+	camera = new Camera(
+		Vector2(kWindowWidth * 0.5f, kCameraY),
+		Vector2(static_cast<float>(kWindowWidth), static_cast<float>(kWindowHeight)),
+		kWorldWidth,
+		kCameraY,            // minY: 今の見た目(地面が画面の800px)より下には行かない
+		kCameraY + 1000.0f); // maxY: 上方向にどこまでスクロールするか
+
+	player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera,
+		Novice::LoadTexture("./NoviceResources/white1x1.png"));
+
 	UI = new UIs(Vector2(1600.0f, 960.0f), Vector2(32.0f, 32.0f));
 	// 回復(数値はここで調整)
-	const int kFlaskCooldown = 600;       // 常備の回復のクールタイム(フレーム。600 = 10秒)
-	const float kFlaskAmount = 20.0f;     // 常備の回復の回復量
+	//const int kFlaskCooldown = 600;       // 常備の回復のクールタイム(フレーム。600 = 10秒)
+	//const float kFlaskAmount = 20.0f;     // 常備の回復の回復量
 	const int kRegenFrames = 300;         // リジェネ1個分の持続時間(フレーム。300 = 5秒)
 	const int kRegenTickInterval = 60;    // 何フレームに一回回復するか(60 = 1秒に一回)
-	const float kRegenTickAmount = 2.0f;  // 一回の回復量(1個分の合計 = 回復する回数 × この値)
-	const int kDropChance = 20;           // 攻撃を当てたときにドロップする確率(%)
+	const float kRegenTickAmount = 1.0f;  // 一回の回復量(1個分の合計 = 回復する回数 × この値)
+	const int kDropChance = 10;           // 攻撃を当てたときにドロップする確率(%)
 
-	HealFlask flask(kFlaskCooldown, kFlaskAmount);
+	//HealFlask flask(kFlaskCooldown, kFlaskAmount);
 	RegenEffect regen(kRegenFrames, kRegenTickInterval, kRegenTickAmount);
 	std::vector<HealDrop> drops;
 
@@ -376,7 +428,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		delete weapon;
 		delete player;
 		delete camera;
-		delete effect;
 
 		//camera = new Camera(
 		//	Vector2(kWindowWidth * 0.5f, kCameraY),
@@ -399,8 +450,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f), weaponNomalTexture);
 
-		effect = new Effect(Vector2(640.0f, 25.0f), Vector2(22.0f, 64.0f), effectTexture);
-
 		enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
 		// 雲の敵
 		enemycloud = new EnemyCloud(Vector2(1200.0f, 640.0f), Vector2(512.0f, 256.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
@@ -420,7 +469,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		enableCentipede = (stage == 2);
 
 		playerInvincible = Cooldown{ 60 };
-		flask = HealFlask(kFlaskCooldown, kFlaskAmount);
+		//flask = HealFlask(kFlaskCooldown, kFlaskAmount);
 		regen = RegenEffect(kRegenFrames, kRegenTickInterval, kRegenTickAmount);
 		drops.clear();
 
@@ -508,11 +557,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			// 実際に選択位置が変わったときだけSEを鳴らす
 			if (selectedStage != preStage) {
-				sound.PlaySE(SE::CursorMovement, 0.03f);
+				sound.PlaySE(SE::CursorMovement);
 			}
 
 			if (menu.confirm) {
-				sound.PlaySE(SE::Decision, 0.03f);
+				sound.PlaySE(SE::Decision);
 				nextScene = static_cast<SceneType>(SCENE_STAGE1 + selectedStage);
 			}
 			///
@@ -552,15 +601,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					frameCount = 0;
 				}
 			}
+			
 #pragma endregion
 
 #pragma region 戦闘BGM
 
 			if (enableSpark) {
-				sound.PlayBGM(BGM::Boss1, 0.01f);
+				sound.PlayBGM(BGM::Boss1);
 			}
 			else if (enableCloud) {
-				sound.PlayBGM(BGM::Boss2, 0.01f);
+				sound.PlayBGM(BGM::Boss2);
 			}
 			else if (enableCentipede) {
 				sound.PlayBGM(BGM::Boss3, 0.01f);
@@ -601,7 +651,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			// ジャンプカウントが増えたら鳴らす
 			if (player->JumpCount() > preJumpCount) {
-				sound.PlaySE(SE::Jump, 0.02f);
+				sound.PlaySE(SE::Jump, 0.08f);
 			}
 
 			// 重力は常にかかる(攻撃中も、空中にいれば落ちる)
@@ -609,7 +659,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			// ジャンプカウントが0（地面にいる）なら鳴らす
 			if (player->JumpCount() == 0 && preJumpCount > 0) {
-				sound.PlaySE(SE::LandingJump, 0.05f);
+				sound.PlaySE(SE::LandingJump);
 			}
 
 			//if (player->isSingleAttack())
@@ -660,28 +710,56 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 敵 → プレイヤー
 			if (playerInvincible.IsReady()) {
 				// 弾・電気玉・雷・誘導弾(無敵時間中は当たらずに通り抜ける)。両方の敵を必ず判定する
+				// 当たった攻撃ごとにダメージが違う。同じフレームに複数当たったら、いちばん大きいダメージを1回だけ入れる
 				bool attacked = false;
-				if (enableCloud && enemycloud->HitsPlayer(playerRect)) { attacked = true; }
-				if (enableSpark && enemyspark->HitsPlayer(playerRect)) { attacked = true; }
-				if (enableCentipede && enemycentipede->HitsPlayer(playerRect)) { attacked = true; }
+				float attackDamage = 0.0f;
+				if (enableCloud) {
+					CloudHit hit;
+					if (enemycloud->HitsPlayer(playerRect, hit)) {
+						attacked = true;
+						if (hit.shot) { attackDamage = fmaxf(attackDamage, kBoss2ShotDamage); }
+						if (hit.orbit) { attackDamage = fmaxf(attackDamage, kBoss2OrbitDamage); }
+						if (hit.thunder) { attackDamage = fmaxf(attackDamage, kBoss2ThunderDamage); }
+					}
+				}
+				if (enableSpark) {
+					SparkHit hit;
+					if (enemyspark->HitsPlayer(playerRect, hit)) {
+						attacked = true;
+						if (hit.shot) { attackDamage = fmaxf(attackDamage, kBoss1ShotDamage); }
+						if (hit.homing) { attackDamage = fmaxf(attackDamage, kBoss1HomingDamage); }
+					}
+				}
+				if (enableCentipede && enemycentipede->HitsPlayer(playerRect)) {
+					attacked = true;
+					attackDamage = fmaxf(attackDamage, kBoss3BeamDamage);   // 速いビーム
+				}
 
 				if (attacked) {
-					player->Damage(kEnemyAttackDamage);
+					player->Damage(attackDamage);
 					playerInvincible.Start();
+					sound.PlaySE(SE::PlayerDamage, 0.2f);
 				}
 				else {
 					// 接触ダメージ。敵の状態にかかわらず、重なっていれば入る(雲は分裂中なら2体とも)
 					bool touched = false;
+					float touchDamage = kContactDamage;
 					if (enableCloud) {
 						for (int i = 0; i < enemycloud->BodyCount(); ++i) {
 							if (IsHit(playerRect, enemycloud->BodyRect(i))) { touched = true; }
 						}
 					}
 					if (enableSpark && IsHit(playerRect, enemyspark->GetRect())) { touched = true; }
-					if (enableCentipede && enemycentipede->TouchesPlayer(playerRect)) { touched = true; }
+					if (enableCentipede) {
+						const CentipedeTouch touch = enemycentipede->TouchesPlayer(playerRect);
+						if (touch != CentipedeTouch::None) { touched = true; }
+						if (touch == CentipedeTouch::Dash) { touchDamage = kBoss3DashDamage; }        // 体当たり
+						if (touch == CentipedeTouch::Minion) { touchDamage = kBoss3SummonDamage; }    // ザコ敵
+					}
 					if (touched) {
-						player->Damage(kContactDamage);
+						player->Damage(touchDamage);
 						playerInvincible.Start();
+						sound.PlaySE(SE::PlayerDamage, 0.2f);
 					}
 				}
 			}
@@ -693,11 +771,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (beamDamage > 0.0f) { player->Damage(beamDamage); }
 			}
 
-			// ムカデの広範囲ビーム: 当たっている間、毎フレームダメージが入る(動くことはできる)
+			// ムカデの広範囲ビーム: 当たっている間、毎フレームダメージが入る
 			if (enableCentipede) {
 				float bigBeamDamage = 0.0f;
-				playerHeld = enemycentipede && enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage);
-				if (enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage)) { player->Damage(bigBeamDamage); }
+				enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage);
+				if (bigBeamDamage > 0.0f) { player->Damage(bigBeamDamage); }
 			}
 
 			// 敵の攻撃 → 武器(ブーメラン): 当たっている間、電気ゲージが連続で溜まっていく(帯電中のダメージ計算より先に行う)
@@ -710,75 +788,91 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (electricHit) { weapon->AddElectric(); }
 			}
 
-			// 武器(ブーメラン) → 雲の敵: 往路と復路で1回ずつ当たる(復路はダメージ増)
-			// 分裂中は2体のどちらに当たってもHPは共通。1回の当たりで入るのは1体分だけ
-			if (enableCloud && weapon->IsFlying()) {
+			// 武器(ブーメラン) → 敵: ブーメランが敵に重なった瞬間だけダメージが入る(往路・復路は関係なし)
+			// 重なっている間は連続で入らない。いったん離れて、また重なると、もう一度入る
+			// (敵ごとに UpdateWeaponOverlap へ「いま重なっているか」を毎フレーム渡す。飛んでいないときは false を渡す)
+
+			// ---- 雲の敵(分裂中は2体のどちらに重なってもHPは共通) ----
+			if (enableCloud) {
+				const bool flying = weapon->IsFlying();
 				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
-				for (int i = 0; i < enemycloud->BodyCount(); ++i) {
-					const Vector2 bodyPos = enemycloud->BodyPos(i);
+
+				int overlappedBody = -1;   // 重なっている体(分裂中は2体)
+				if (flying) {
+					for (int i = 0; i < enemycloud->BodyCount(); ++i) {
+						if (IsHit(weaponRect, enemycloud->BodyRect(i))) { overlappedBody = i; break; }
+					}
+				}
+
+				if (enemycloud->UpdateWeaponOverlap(overlappedBody >= 0)) {
+					const Vector2 bodyPos = enemycloud->BodyPos(overlappedBody);
 					const Vector2 enemyCenter{
 						bodyPos.x + enemycloud->Size().x * 0.5f,
 						bodyPos.y - enemycloud->Size().y * 0.5f };
 
-					if (IsHit(weaponRect, enemycloud->BodyRect(i)) && weapon->TryHit()) {
-						const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
-							? kWeaponDamage * kReturnDamageMultiplier
-							: static_cast<float>(kWeaponDamage));
-						enemycloud->Damage(damage);
-						sound.PlaySE(SE::enemyDamage, 0.05f);
-						// 一定確率でリジェネのアイテムが敵の位置に出る
-						if (Random::Chance(kDropChance)) {
-							drops.push_back(HealDrop(enemyCenter, 0));
-						}
-						break;
-					}
-				}
-			}
-
-			// 武器(ブーメラン) → 人型の敵
-			if (enableSpark && weapon->IsFlying()) {
-				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
-				const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
-					? kWeaponDamage * kReturnDamageMultiplier
-					: static_cast<float>(kWeaponDamage));
-
-				// ビームの起点: 当たると壊れる(1回の飛行で、軌道上の起点を何個でも壊せる)
-				enemyspark->BreakBeamNodes(weaponRect);
-
-				// 誘導弾: 耐久値が減る。同じ往路・復路では1回だけ
-				enemyspark->DamageHoming(weaponRect, boomerangPhaseId, damage);
-
-				// 本体: 往路と復路で1回ずつ(雲と同じ)
-				const Vector2 enemyCenter = enemyspark->BodyCenter();
-				if (IsHit(weaponRect, enemyspark->GetRect()) && weapon->TryHit()) {
-					enemyspark->Damage(damage);
-					sound.PlaySE(SE::enemyDamage, 0.05f);
+					const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
+						? kWeaponDamage * kReturnDamageMultiplier
+						: static_cast<float>(kWeaponDamage));
+					enemycloud->Damage(damage);
+					sound.PlaySE(SE::EnemyDamage, 0.2f);
+					// 一定確率でリジェネのアイテムが敵の位置に出る
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
 					}
 				}
 			}
 
-			// 武器(ブーメラン) → ムカデの敵
-			if (enableCentipede && weapon->IsFlying()) {
+			// ---- 人型の敵 ----
+			if (enableSpark) {
+				const bool flying = weapon->IsFlying();
+				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
+				const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
+					? kWeaponDamage * kReturnDamageMultiplier
+					: static_cast<float>(kWeaponDamage));
+
+				if (flying) {
+					// ビームの起点: 当たると壊れる(1回の飛行で、軌道上の起点を何個でも壊せる)
+					enemyspark->BreakBeamNodes(weaponRect);
+
+					// 誘導弾: 耐久値が減る。同じ往路・復路では1回だけ
+					enemyspark->DamageHoming(weaponRect, boomerangPhaseId, damage);
+				}
+
+				// 本体: 重なった瞬間だけ
+				const bool overlapped = flying && IsHit(weaponRect, enemyspark->GetRect());
+				if (enemyspark->UpdateWeaponOverlap(overlapped)) {
+					const Vector2 enemyCenter = enemyspark->BodyCenter();
+					enemyspark->Damage(damage);
+					sound.PlaySE(SE::EnemyDamage, 0.2f);
+					if (Random::Chance(kDropChance)) {
+						drops.push_back(HealDrop(enemyCenter, 0));
+					}
+				}
+			}
+
+			// ---- ムカデの敵 ----
+			if (enableCentipede) {
+				const bool flying = weapon->IsFlying();
 				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
 				const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
 					? kWeaponDamage * kReturnDamageMultiplier
 					: static_cast<float>(kWeaponDamage));
 
 				// ザコ敵: 当たると倒せる
-				enemycentipede->DefeatMinions(weaponRect);
+				if (flying) {
+					enemycentipede->DefeatMinions(weaponRect);
+				}
 
-				// 本体: 往路と復路で1回ずつ
+				// 本体(どこかの節に重なっていれば「重なっている」): 重なった瞬間だけ
 				Vector2 hitCenter{};
 				float damageRate = 0.0f;
-				if (enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate) && weapon->TryHit()) {
+				const bool overlapped = flying && enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate);
+				if (enemycentipede->UpdateWeaponOverlap(overlapped)) {
 					enemycentipede->Damage(damage * damageRate);
-					sound.PlaySE(SE::enemyDamage, 0.05f);
+					sound.PlaySE(SE::EnemyDamage, 0.2f);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(hitCenter, 0));
 					}
-					effect->ChangeActive(true);
 				}
 			}
 
@@ -786,12 +880,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma region Heal
 
-			// 常備の回復: E キー or パッドの Y(押した瞬間)
-			flask.Update();
-			const bool healPressed = HealFlask::HealTrigger(inputKeys, inputPreKeys);
-			if (healPressed && flask.TryUse()) {
-				player->Heal(flask.Amount());
-			}
+			//// 常備の回復: E キー or パッドの Y(押した瞬間)
+			//flask.Update();
+			//const bool healPressed = HealFlask::HealTrigger(inputKeys, inputPreKeys);
+			//if (healPressed && flask.TryUse()) {
+			//	player->Heal(flask.Amount());
+			//}
 
 			// リジェネ: 重ね掛けの数だけ、毎フレームの回復量が増える
 			player->Heal(regen.Update());
@@ -921,7 +1015,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<AttackBox> bullets;
 					enemycloud->GetBullets(bullets);
 					for (const AttackBox& bullet : bullets) {
-						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemyCloudBulletTexture, 1, frameCount, WHITE);
+						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemyCloudBulletTexture, 4, frameCount, WHITE);
 					}
 				}
 
@@ -931,9 +1025,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemycloud->GetDamageCircles(circles);
 					for (const AttackCircle& circle : circles) {
 						Vector2 circleSize = { circle.radius * 2, circle.radius * 2 };
-						//DrawWorldCircle(*camera, circle.center, circle.radius, 0xFFF060ff);
 						DrawWorldBox(*camera, circle.center, circleSize, enemyCloudBallBulletTexture,
-							1, frameCount, false, WHITE);
+							2, frameCount, false, WHITE);
 					}
 				}
 			}
@@ -946,10 +1039,22 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemyspark->GetBeams(beams);
 					for (const BeamDraw& beam : beams) {
 						if (!beam.isVisible) { continue; }
-						unsigned int color = 0xFF606090;          // 狙いの線(プレイヤーを追う)
-						if (beam.stage == BeamStage::Locked) { color = 0xFF2020D0; }   // 向きを固定(点滅)
-						if (beam.stage == BeamStage::Fire) { color = 0xA0F0FFff; }     // 発射中
-						DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, enemyspark->GraphHandle(), 1, frameCount, color);
+						unsigned int color = 0xFF606090;// 狙いの線(プレイヤーを追う)
+						if (beam.stage == BeamStage::Locked) // 向きを固定(点滅)
+						{ 
+							color = 0xFF2020D0;
+							DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, whiteTexture, 1, frameCount, color);
+						}   
+						if (beam.stage == BeamStage::Fire)// 発射中
+						{ 
+							color = WHITE;
+							DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, enemyBeamTexture, 4, frameCount, color);
+						}
+						else
+						{
+							color = 0xFF606090;
+							DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, whiteTexture, 1, frameCount, color);
+						}
 					}
 				}
 
@@ -958,7 +1063,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<BeamNodeDraw> nodes;
 					enemyspark->GetBeamNodes(nodes);
 					for (const BeamNodeDraw& node : nodes) {
-						DrawWorldCircle(*camera, node.center, node.radius, node.isCharging ? 0xFFFF60ff : 0xC0C0FFff);
+						DrawWorldBox(*camera, node.center, { node.radius * 2, node.radius * 2 }, enemyBeamNodeTexture, 1, frameCount, false, WHITE);
 					}
 				}
 
@@ -970,16 +1075,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<AttackBox> bullets;
 					enemyspark->GetBullets(bullets);
 					for (const AttackBox& bullet : bullets) {
-						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemyspark->GraphHandle(), 1, frameCount, 0xFFF060ff);
+						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemyBulletTexture, 4, frameCount, WHITE);
 					}
 				}
 
-				// 誘導弾(耐久値が減ると色が変わる)
+				// 誘導弾(耐久値が減ると透明度が変わる)
 				{
 					std::vector<HomingDraw> homings;
 					enemyspark->GetHoming(homings);
 					for (const HomingDraw& homing : homings) {
-						DrawWorldCircle(*camera, homing.center, homing.radius, homing.hpRatio > 0.5f ? 0xC060FFff : 0xFF60C0ff);
+						DrawWorldBox(*camera, homing.center, { homing.radius * 2, homing.radius * 2 }, enemyHomingBulletTexture, 2, frameCount, false, homing.hpRatio > 0.5f ? WHITE : 0xFFFFFF80);
 					}
 				}
 			}
@@ -997,9 +1102,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					{
 						DrawWorldBox(*camera, { bigBeam.rect.left, bigBeam.rect.top },
 							{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom },
-							BigBeamTexture, 1, frameCount, false, WHITE);
+							enemyCentipedeBigBeamTexture, 1, frameCount, false, WHITE);
 					}
-					else
+					else//予兆
 					{
 						DrawWorldBox(*camera, { bigBeam.rect.left, bigBeam.rect.top },
 							{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom },
@@ -1039,7 +1144,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemycentipede->GetMinions(minions);
 					for (const Rect& rect : minions) {
 						DrawWorldBox(*camera, { rect.left, rect.top }, { rect.right - rect.left, rect.top - rect.bottom },
-							enemyGrassTexture, 2, frameCount, false, WHITE);
+							enemyCentipedeMinionTexture, 2, frameCount, false, WHITE);
 					}
 				}
 
@@ -1048,7 +1153,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<AttackBox> beams;
 					enemycentipede->GetFastBeams(beams);
 					for (const AttackBox& beam : beams) {
-						DrawWorldRotatedBox(*camera, beam.center, beam.size, beam.angle, enemyBulletTexture, 1, frameCount, WHITE);
+						DrawWorldRotatedBox(*camera, beam.center, beam.size, beam.angle, enemyCentipedeBulletTexture, 1, frameCount, WHITE);
 					}
 				}
 			}
@@ -1075,10 +1180,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 
 			// プレイヤーの攻撃時エフェクト
-			if (effect->IsActive())
-			{
-				DrawWorldBox(*camera, effect->Pos(), effect->Size(), effectTexture, 3, frameCount, false, WHITE);
-			}
+			//if (effect->IsActive())
+			//{
+			//	DrawWorldBox(*camera, effect->Pos(), effect->Size(), effectTexture, 3, frameCount, false, WHITE);
+			//}
 
 			// ブーメランの予測線: 手元にあるときだけ。いま投げたらこの軌道で飛ぶ(往路 + 折り返しのカーブまで)
 			if (!weapon->IsFlying() && player->HP() > 0.0f) {
@@ -1104,7 +1209,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 
 			// 地面
-			DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
+			//DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
+
+
+			UI->Show();
+			UI->HPbarsPos(player, enemyspark, enemycloud, enemycentipede, scene);
 
 
 			UI->Show();
@@ -1133,7 +1242,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Novice::ScreenPrintf(0, 280, "Centipede:%s  HP:%.1f  Minions:%d", enemycentipede->StateName(), enemycentipede->Hp(), enemycentipede->MinionCount());
 			Novice::ScreenPrintf(0, 120, "Camera:%.1f %.1f", camera->Pos().x, camera->Pos().y);
 			Novice::ScreenPrintf(0, 300, "Electric:%.0f/%.0f  Charged:%d  Left:%d", weapon->ElectricGauge(), weapon->electric.gaugeMax, weapon->IsCharged() ? 1 : 0, weapon->ChargedFramesLeft());
-			Novice::ScreenPrintf(0, 140, "Flask:%s  Regen:x%d", flask.IsReady() ? "READY" : "COOLDOWN", regen.Stacks());
+			//Novice::ScreenPrintf(0, 140, "Flask:%s  Regen:x%d", flask.IsReady() ? "READY" : "COOLDOWN", regen.Stacks());
 			Novice::ScreenPrintf(0, 160, "Input:%s  (Kで切り替え)", InputDevice::UsePad() ? "PAD" : "KEYBOARD+MOUSE");
 
 			pad->Show();
@@ -1200,13 +1309,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			scene = nextScene;
 		}
 
-		// フレームの終了
-		Novice::EndFrame();
+			// フレームの終了
+			Novice::EndFrame();
 
-		// ESCキーが押されたらループを抜ける
-		if (preKeys[DIK_ESCAPE] == 0 && keys[DIK_ESCAPE] != 0) {
-			break;
-		}
+			// ESCキーが押されたらループを抜ける
+			if (preKeys[DIK_ESCAPE] == 0 && keys[DIK_ESCAPE] != 0) {
+				break;
+			}
 	}
 
 	delete enemycloud;

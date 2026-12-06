@@ -129,7 +129,6 @@ void Weapon::Throw(const Vector2& originCenter, const Vector2& direction)
 	speed_ = kStartSpeed;
 	outTravelled_ = 0.0f;
 	outLength_ = kRange;
-	hitThisPhase_ = false;
 	recoilOffset_ = { 0.0f, 0.0f };
 	recoilVel_ = { 0.0f, 0.0f };
 	returnFrames_ = 0;
@@ -187,7 +186,6 @@ bool Weapon::UpdateBoomerang(const Vector2& playerCenter)
 		// 折り返し地点に着いたら、通り過ぎた分の距離をそのまま復路で進める(折り返しで速さが途切れない)
 		if (reachedApex) {
 			phase_ = Phase::Return;
-			hitThisPhase_ = false;   // 復路でもう一度当たれる
 			retPos_ = apex_;
 			heading_ = atan2f(dir_.y, dir_.x);   // 往路の向きのまま曲がり始める(角ができない)
 			turnDir_ = DecideTurnDir(playerCenter);
@@ -279,25 +277,6 @@ void Weapon::PredictTrajectory(const Vector2& playerCenter, const Vector2& direc
 			if (fabsf(sim.heading_ - startHeading) >= kPreviewTurnAngle) { break; }
 		}
 	}
-}
-
-bool Weapon::TryHit()
-{
-	if (hitThisPhase_) { return false; }
-	hitThisPhase_ = true;
-
-	//// 敵の中心から離れる向きに、少し押し戻される
-	//const Vector2 center = { pos_.x + size_.x * 0.5f, pos_.y - size_.y * 0.5f };
-	//float dx = center.x - enemyCenter.x;
-	//float dy = center.y - enemyCenter.y;
-	//float len = sqrtf(dx * dx + dy * dy);
-	//if (len < 0.0001f) {
-	//	dx = -dir_.x;   // 中心が重なっているときは、来た方向へ戻す
-	//	dy = -dir_.y;
-	//	len = 1.0f;
-	//}
-	//recoilVel_ = { dx / len * kRecoilSpeed, dy / len * kRecoilSpeed };
-	return true;
 }
 
 // ------------------------------------------------------------

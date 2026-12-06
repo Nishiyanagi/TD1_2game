@@ -77,6 +77,10 @@ void EnemyCloud::Move(const Vector2& targetPos, float screenCenterX, float scree
 	case State::ShotCharge:
 		--timer_;
 		if (timer_ <= 0) {
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::BossBeam);
+			}
 			FireBullets();
 			state_ = State::ShotRecover;
 			timer_ = kShotRecoverFrames;
@@ -109,6 +113,10 @@ void EnemyCloud::Move(const Vector2& targetPos, float screenCenterX, float scree
 		if (timer_ <= 0) {
 			isSplit_ = true;   // ここで2体になる(まだ重なっている)
 			state_ = State::SplitApart;
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::Boss2Split);
+			}
 		}
 		break;
 
@@ -168,9 +176,16 @@ void EnemyCloud::Move(const Vector2& targetPos, float screenCenterX, float scree
 
 	case State::ThunderStrike:
 		--timer_;
+
+		// 攻撃のSE
+		if (sound_) {
+			sound_->PlaySE(SE::Boss2Thunder, 0.4f, true);
+		}
+
 		if (timer_ <= 0) {
 			state_ = State::ThunderRecover;
 			timer_ = kThunderRecoverFrames;
+			sound_->StopSE(SE::Boss2Thunder);
 		}
 		break;
 
@@ -257,6 +272,10 @@ void EnemyCloud::StartOrbit()
 	state_ = State::OrbitAttack;
 	timer_ = 0;   // この状態だけ「経過フレーム」を数える
 	orbitAngle_ = Random::RangeF(0.0f, 2.0f * kPi);
+	// 攻撃のSE
+	if (sound_) {
+		sound_->PlaySE(SE::Boss2OrbitAttack);
+	}
 }
 
 void EnemyCloud::StartSplit()
@@ -499,8 +518,9 @@ void EnemyCloud::ComputeOrbitCircles(std::vector<AttackCircle>& out) const
 // 当たり判定・描画用の情報
 // ------------------------------------------------------------
 
-bool EnemyCloud::HitsPlayer(const Rect& playerRect)
+bool EnemyCloud::HitsPlayer(const Rect& playerRect, CloudHit& hitInfo)
 {
+	hitInfo = CloudHit{};
 	bool hit = false;
 
 	// ①弾(当たった弾は消える)
@@ -509,6 +529,7 @@ bool EnemyCloud::HitsPlayer(const Rect& playerRect)
 			bullets_[i] = bullets_.back();
 			bullets_.pop_back();
 			hit = true;
+			hitInfo.shot = true;
 		}
 		else {
 			++i;
@@ -520,7 +541,7 @@ bool EnemyCloud::HitsPlayer(const Rect& playerRect)
 		std::vector<AttackCircle> circles;
 		ComputeOrbitCircles(circles);
 		for (const AttackCircle& c : circles) {
-			if (CircleHitsRect(c.center, c.radius, playerRect)) { hit = true; }
+			if (CircleHitsRect(c.center, c.radius, playerRect)) { hit = true; hitInfo.orbit = true; }
 		}
 	}
 
@@ -529,7 +550,7 @@ bool EnemyCloud::HitsPlayer(const Rect& playerRect)
 		std::vector<ThunderBolt> bolts;
 		GetThunders(bolts);
 		for (const ThunderBolt& bolt : bolts) {
-			if (bolt.isStriking && IsHit(playerRect, bolt.rect)) { hit = true; }
+			if (bolt.isStriking && IsHit(playerRect, bolt.rect)) { hit = true; hitInfo.thunder = true; }
 		}
 	}
 

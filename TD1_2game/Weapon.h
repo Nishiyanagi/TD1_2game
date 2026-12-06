@@ -18,10 +18,6 @@ public:
 	void Throw(const Vector2& originCenter, const Vector2& direction);
 	// 毎フレーム呼ぶ。playerCenter は復路の目標。キャッチした「そのフレームだけ」true を返す
 	bool UpdateBoomerang(const Vector2& playerCenter);
-	// 今の往路/復路でまだ当たっていなければ true を返し、「当たった」を記録する(多段ヒット防止)
-	// 当たったとき、敵の中心から離れる向きに少し跳ね返る(反動)。enemyCenter: 敵の中心
-	bool TryHit();
-
 	// 今投げたときの軌道(往路の直線 + 折り返しのカーブの途中まで)を、点の位置で返す(予測線用)
 	// 実際に投げる処理と同じ計算を、コピーした Weapon で動かして求める(Weapon の動きを変えると自動で追従する)
 	// 復路はプレイヤーの位置で変わるので、プレイヤーは動かないものとして、カーブの途中までだけ計算する
@@ -76,7 +72,6 @@ private:
 	// ブーメラン用
 	Phase phase_ = Phase::Idle;
 	float speed_ = 0.0f;          // 今の速さ(px/フレーム)。投げた直後が最大で、少しずつ遅くなる
-	bool hitThisPhase_ = false;   // 今のフェーズで当てたか
 	Vector2 origin_{};            // 投げた位置(中心)
 	Vector2 apex_{};              // 折り返し地点(中心)
 	Vector2 dir_{ 1.0f, 0.0f };   // 正規化した投げ方向

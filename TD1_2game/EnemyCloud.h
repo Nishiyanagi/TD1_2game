@@ -2,6 +2,7 @@
 #include "Enemy.h"
 #include "World.h"
 #include "AttackShapes.h"   // AttackCircle / AttackBox と当たり判定(人型の敵と共通)
+#include "Sound.h"
 #include <vector>
 
 class Sound;
@@ -12,6 +13,13 @@ struct ThunderBolt {
 	Rect rect;
 	bool isStriking;
 	bool isVisible;
+};
+
+// プレイヤーに当たった攻撃の種類(同じフレームに複数当たったら、当たった種類がすべて true)
+struct CloudHit {
+	bool shot = false;     // 単発弾
+	bool orbit = false;    // 電気玉
+	bool thunder = false;  // 雷
 };
 
 // 雷雲の敵
@@ -42,7 +50,8 @@ public:
 
 	// ---- 攻撃の当たり判定 ----
 	// プレイヤーに弾・電気玉・雷が当たったら true(当たった弾は消える)。接触ダメージは含まない
-	bool HitsPlayer(const Rect& playerRect);
+	// hit: どの攻撃が当たったか(ダメージは呼ぶ側で攻撃ごとに決める)
+	bool HitsPlayer(const Rect& playerRect, CloudHit& hit);
 
 	// ---- 武器(ブーメラン)への当たり判定: 当たっているか調べるだけ(弾も消さず、ダメージも入れない)。電気ゲージ用 ----
 	bool HitsWeapon(const Rect& weaponRect) const;
@@ -168,11 +177,11 @@ private:
 
 	// ---- ②回転する電気玉(ガーディアン) ----
 	static constexpr int kOrbitArms = 2;                         // 腕の数(等間隔)
-	static constexpr int kOrbitBalls = 7;                        // 1本の腕の電気玉の数
+	static constexpr int kOrbitBalls = 10;                        // 1本の腕の電気玉の数
 	static constexpr float kOrbitInnerRadius = 150.0f;           // 一番内側の電気玉までの距離(雲の幅の半分より大きくする)
 	static constexpr float kOrbitSpacing = 44.0f;                // 電気玉どうしの間隔
 	static constexpr float kOrbitBallRadius = 22.0f;             // 電気玉1個の半径(当たり判定)
-	static constexpr float kOrbitSpeed = 0.05f;                  // 回転速度(ラジアン/フレーム。0.05 で約2.1秒に1周)
+	static constexpr float kOrbitSpeed = 0.04f;                  // 回転速度(ラジアン/フレーム。0.05 で約2.1秒に1周)
 	static constexpr int kOrbitTotalFrames = 300;                // 攻撃の長さ
 	static constexpr int kOrbitExtendFrames = 40;                // 腕が伸びる時間
 	static constexpr int kOrbitRetractFrames = 40;               // 腕が縮む時間
@@ -196,9 +205,9 @@ private:
 	static constexpr float kThunderArcRatio = 0.15f;             // 弧の高さ = 移動距離 × この値(短い移動では弧も小さい)
 	static constexpr int kThunderWarnFrames = 30;                // 予兆の長さ
 	static constexpr int kThunderBlinkInterval = 6;              // 予兆の点滅の間隔(フレーム。この間隔ごとに 表示 ⇔ 非表示)
-	static constexpr int kThunderStrikeFrames = 18;              // 落雷の長さ(当たり判定あり)
+	static constexpr int kThunderStrikeFrames = 180;              // 落雷の長さ(当たり判定あり)
 	static constexpr int kThunderRecoverFrames = 15;             // 落とした後の硬直
-	static constexpr float kThunderWidth =  256.0f;                // 雷の太さ
+	static constexpr float kThunderWidth = 440.0f;                // 雷の太さ
 
 	// ---- 移動の共通 ----
 	static constexpr float kApproachGain = 0.1f;                 // 目標に近づくほど遅くする割合

@@ -8,7 +8,7 @@ Enemy::Enemy(Vector2 position, Vector2 size, Vector2 velocity, float hp, int gra
 	size_{ size },
 	velocity_{ velocity },
 	hp_{ float(hp) },
-	graphHandle_{ graphHandle} {
+	graphHandle_{ graphHandle } {
 }
 
 void Enemy::Damage(float amount)
@@ -38,4 +38,12 @@ void Enemy::ApplyKnockback()
 	// ステージの外に出ない
 	if (pos_.x < 0.0f) { pos_.x = 0.0f; }
 	if (pos_.x + size_.x > kWorldWidth) { pos_.x = kWorldWidth - size_.x; }
+}
+
+bool Enemy::UpdateWeaponOverlap(bool isOverlapping)
+{
+	// 前のフレームは重なっていなくて、今フレームは重なっている → 重なった瞬間
+	const bool entered = isOverlapping && !isWeaponOverlapping_;
+	isWeaponOverlapping_ = isOverlapping;
+	return entered;
 }
