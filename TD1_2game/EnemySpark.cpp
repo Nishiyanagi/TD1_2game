@@ -201,7 +201,7 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 		if (MoveToPoint(Vector2(destX, beamHeightY_), kBeamMoveSpeed)) {
 			beamOriginX_ = BodyCenter().x;   // プレイヤーの真上に着いた位置を基準にして起点を置く
 			BuildBeamNodes();
-			state_ = State::BeamSpawn;			
+			state_ = State::BeamSpawn;
 			timer_ = 0;
 		}
 		break;
@@ -324,7 +324,7 @@ void EnemySpark::ChooseAttack()
 }
 
 void EnemySpark::StartShot()
-{	
+{
 	state_ = State::ShotCharge;
 	timer_ = kShotChargeFrames;
 }
@@ -342,7 +342,7 @@ void EnemySpark::StartHoming()
 }
 
 void EnemySpark::FireBullet()
-{	
+{
 	const Vector2 from = BodyCenter();
 	const Vector2 dir = Normalized(Vector2(target_.x - from.x, target_.y - from.y), Vector2(0.0f, -1.0f));
 	// 長方形はプレイヤーの方向(進む向き)を向く
@@ -531,8 +531,9 @@ void EnemySpark::UpdateHoming()
 // 当たり判定
 // ------------------------------------------------------------
 
-bool EnemySpark::HitsPlayer(const Rect& playerRect)
+bool EnemySpark::HitsPlayer(const Rect& playerRect, SparkHit& hitInfo)
 {
+	hitInfo = SparkHit{};
 	bool hit = false;
 
 	// 単発弾(当たった弾は消える)
@@ -541,6 +542,7 @@ bool EnemySpark::HitsPlayer(const Rect& playerRect)
 			bullets_[i] = bullets_.back();
 			bullets_.pop_back();
 			hit = true;
+			hitInfo.shot = true;
 		}
 		else {
 			++i;
@@ -553,6 +555,7 @@ bool EnemySpark::HitsPlayer(const Rect& playerRect)
 			homing_[i] = homing_.back();
 			homing_.pop_back();
 			hit = true;
+			hitInfo.homing = true;
 		}
 		else {
 			++i;
@@ -682,7 +685,7 @@ void EnemySpark::GetBeamNodes(std::vector<BeamNodeDraw>& out) const
 	const bool charging = (state_ == State::BeamCharge || state_ == State::BeamFire);
 	const bool spawning = (state_ == State::BeamSpawn);
 	for (const BeamNode& node : beamNodes_) {
-		if (node.alive) { out.push_back({ {node.pos.x - kBeamNodeRadius, node.pos.y + kBeamNodeRadius}, kBeamNodeRadius, charging, spawning }); }
+		if (node.alive) { out.push_back({ { node.pos.x - kBeamNodeRadius, node.pos.y + kBeamNodeRadius }, kBeamNodeRadius, charging, spawning }); }
 	}
 }
 

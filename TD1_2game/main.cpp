@@ -337,8 +337,27 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int kWeaponDamage = 2;
 	const float kReturnDamageMultiplier = 1.2f;	// ブーメランの復路のダメージ倍率
 	const float kContactDamage = 2.0f;
-	const float kEnemyAttackDamage = 3.0f;	// 敵の弾・電気玉・雷が当たったときのダメージ
 	float kWorldOriginY = 896.0f; // 従来の「ワールドのY=0が画面のどこか」(画面の見た目を変えないために使う)
+
+#pragma region 敵の攻撃力
+
+	// ----EnemySpark----
+	const float kBoss1ShotDamage = 5.0f;
+	//const float kBoss1BeamDamage = 5.0f; これはEnemySpark.hで書いてある
+	const float kBoss1HomingDamage = 8.0f;
+
+	// ----EnemyCloud----
+	const float kBoss2ShotDamage = 5.0f;
+	const float kBoss2OrbitDamage = 6.0f;
+	const float kBoss2ThunderDamage = 5.0f;
+
+	// ----EnemyCentipede----
+	const float kBoss3DashDamage = 10.0f;
+	//const float kBoss3BigBeamDamage = 8.0f; これはEnemyCentipede.hで書いてある
+	const float kBoss3SummonDamage = 5.0f;
+	const float kBoss3BeamDamage = 8.0f;
+
+#pragma endregion
 
 	//bool isPadAttackTrigger = false; //パッドで攻撃したか
 
@@ -347,14 +366,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	UI = new UIs(Vector2(1600.0f, 960.0f), Vector2(32.0f, 32.0f));
 	// 回復(数値はここで調整)
-	const int kFlaskCooldown = 600;       // 常備の回復のクールタイム(フレーム。600 = 10秒)
-	const float kFlaskAmount = 20.0f;     // 常備の回復の回復量
+	//const int kFlaskCooldown = 600;       // 常備の回復のクールタイム(フレーム。600 = 10秒)
+	//const float kFlaskAmount = 20.0f;     // 常備の回復の回復量
 	const int kRegenFrames = 300;         // リジェネ1個分の持続時間(フレーム。300 = 5秒)
 	const int kRegenTickInterval = 60;    // 何フレームに一回回復するか(60 = 1秒に一回)
-	const float kRegenTickAmount = 2.0f;  // 一回の回復量(1個分の合計 = 回復する回数 × この値)
-	const int kDropChance = 20;           // 攻撃を当てたときにドロップする確率(%)
+	const float kRegenTickAmount = 1.0f;  // 一回の回復量(1個分の合計 = 回復する回数 × この値)
+	const int kDropChance = 10;           // 攻撃を当てたときにドロップする確率(%)
 
-	HealFlask flask(kFlaskCooldown, kFlaskAmount);
+	//HealFlask flask(kFlaskCooldown, kFlaskAmount);
 	RegenEffect regen(kRegenFrames, kRegenTickInterval, kRegenTickAmount);
 	std::vector<HealDrop> drops;
 
@@ -431,7 +450,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		enableCentipede = (stage == 2);
 
 		playerInvincible = Cooldown{ 60 };
-		flask = HealFlask(kFlaskCooldown, kFlaskAmount);
+		//flask = HealFlask(kFlaskCooldown, kFlaskAmount);
 		regen = RegenEffect(kRegenFrames, kRegenTickInterval, kRegenTickAmount);
 		drops.clear();
 
@@ -671,28 +690,54 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 敵 → プレイヤー
 			if (playerInvincible.IsReady()) {
 				// 弾・電気玉・雷・誘導弾(無敵時間中は当たらずに通り抜ける)。両方の敵を必ず判定する
+				// 当たった攻撃ごとにダメージが違う。同じフレームに複数当たったら、いちばん大きいダメージを1回だけ入れる
 				bool attacked = false;
-				if (enableCloud && enemycloud->HitsPlayer(playerRect)) { attacked = true; }
-				if (enableSpark && enemyspark->HitsPlayer(playerRect)) { attacked = true; }
-				if (enableCentipede && enemycentipede->HitsPlayer(playerRect)) { attacked = true; }
+				float attackDamage = 0.0f;
+				if (enableCloud) {
+					CloudHit hit;
+					if (enemycloud->HitsPlayer(playerRect, hit)) {
+						attacked = true;
+						if (hit.shot) { attackDamage = fmaxf(attackDamage, kBoss2ShotDamage); }
+						if (hit.orbit) { attackDamage = fmaxf(attackDamage, kBoss2OrbitDamage); }
+						if (hit.thunder) { attackDamage = fmaxf(attackDamage, kBoss2ThunderDamage); }
+					}
+				}
+				if (enableSpark) {
+					SparkHit hit;
+					if (enemyspark->HitsPlayer(playerRect, hit)) {
+						attacked = true;
+						if (hit.shot) { attackDamage = fmaxf(attackDamage, kBoss1ShotDamage); }
+						if (hit.homing) { attackDamage = fmaxf(attackDamage, kBoss1HomingDamage); }
+					}
+				}
+				if (enableCentipede && enemycentipede->HitsPlayer(playerRect)) {
+					attacked = true;
+					attackDamage = fmaxf(attackDamage, kBoss3BeamDamage);   // 速いビーム
+				}
 
 				if (attacked) {
-					player->Damage(kEnemyAttackDamage);
+					player->Damage(attackDamage);
 					playerInvincible.Start();
 					sound.PlaySE(SE::PlayerDamage, 0.2f);
 				}
 				else {
 					// 接触ダメージ。敵の状態にかかわらず、重なっていれば入る(雲は分裂中なら2体とも)
 					bool touched = false;
+					float touchDamage = kContactDamage;
 					if (enableCloud) {
 						for (int i = 0; i < enemycloud->BodyCount(); ++i) {
 							if (IsHit(playerRect, enemycloud->BodyRect(i))) { touched = true; }
 						}
 					}
 					if (enableSpark && IsHit(playerRect, enemyspark->GetRect())) { touched = true; }
-					if (enableCentipede && enemycentipede->TouchesPlayer(playerRect)) { touched = true; }
+					if (enableCentipede) {
+						const CentipedeTouch touch = enemycentipede->TouchesPlayer(playerRect);
+						if (touch != CentipedeTouch::None) { touched = true; }
+						if (touch == CentipedeTouch::Dash) { touchDamage = kBoss3DashDamage; }        // 体当たり
+						if (touch == CentipedeTouch::Minion) { touchDamage = kBoss3SummonDamage; }    // ザコ敵
+					}
 					if (touched) {
-						player->Damage(kContactDamage);
+						player->Damage(touchDamage);
 						playerInvincible.Start();
 						sound.PlaySE(SE::PlayerDamage, 0.2f);
 					}
@@ -706,11 +751,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (beamDamage > 0.0f) { player->Damage(beamDamage); }
 			}
 
-			// ムカデの広範囲ビーム: 当たっている間、毎フレームダメージが入る(動くことはできる)
+			// ムカデの広範囲ビーム: 当たっている間、毎フレームダメージが入る
 			if (enableCentipede) {
 				float bigBeamDamage = 0.0f;
-				playerHeld = enemycentipede && enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage);
-				if (enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage)) { player->Damage(bigBeamDamage); }
+				enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage);
+				if (bigBeamDamage > 0.0f) { player->Damage(bigBeamDamage); }
 			}
 
 			// 敵の攻撃 → 武器(ブーメラン): 当たっている間、電気ゲージが連続で溜まっていく(帯電中のダメージ計算より先に行う)
@@ -815,12 +860,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma region Heal
 
-			// 常備の回復: E キー or パッドの Y(押した瞬間)
-			flask.Update();
-			const bool healPressed = HealFlask::HealTrigger(inputKeys, inputPreKeys);
-			if (healPressed && flask.TryUse()) {
-				player->Heal(flask.Amount());
-			}
+			//// 常備の回復: E キー or パッドの Y(押した瞬間)
+			//flask.Update();
+			//const bool healPressed = HealFlask::HealTrigger(inputKeys, inputPreKeys);
+			//if (healPressed && flask.TryUse()) {
+			//	player->Heal(flask.Amount());
+			//}
 
 			// リジェネ: 重ね掛けの数だけ、毎フレームの回復量が増える
 			player->Heal(regen.Update());
@@ -998,7 +1043,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<BeamNodeDraw> nodes;
 					enemyspark->GetBeamNodes(nodes);
 					for (const BeamNodeDraw& node : nodes) {
-						DrawWorldBox(*camera, node.center, {node.radius * 2, node.radius * 2}, enemyBeamNodeTexture, 1, frameCount, false, WHITE);
+						DrawWorldBox(*camera, node.center, { node.radius * 2, node.radius * 2 }, enemyBeamNodeTexture2, 1, frameCount, false, WHITE);
 					}
 				}
 
@@ -1171,7 +1216,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Novice::ScreenPrintf(0, 280, "Centipede:%s  HP:%.1f  Minions:%d", enemycentipede->StateName(), enemycentipede->Hp(), enemycentipede->MinionCount());
 			Novice::ScreenPrintf(0, 120, "Camera:%.1f %.1f", camera->Pos().x, camera->Pos().y);
 			Novice::ScreenPrintf(0, 300, "Electric:%.0f/%.0f  Charged:%d  Left:%d", weapon->ElectricGauge(), weapon->electric.gaugeMax, weapon->IsCharged() ? 1 : 0, weapon->ChargedFramesLeft());
-			Novice::ScreenPrintf(0, 140, "Flask:%s  Regen:x%d", flask.IsReady() ? "READY" : "COOLDOWN", regen.Stacks());
+			//Novice::ScreenPrintf(0, 140, "Flask:%s  Regen:x%d", flask.IsReady() ? "READY" : "COOLDOWN", regen.Stacks());
 			Novice::ScreenPrintf(0, 160, "Input:%s  (Kで切り替え)", InputDevice::UsePad() ? "PAD" : "KEYBOARD+MOUSE");
 
 			pad->Show();

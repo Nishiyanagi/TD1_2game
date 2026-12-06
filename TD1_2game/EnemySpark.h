@@ -31,6 +31,12 @@ struct HomingDraw {
 	float hpRatio;      // 残りの耐久値(0〜1)。色や大きさの変化に使える
 };
 
+// プレイヤーに当たった攻撃の種類(同じフレームに複数当たったら、当たった種類がすべて true)
+struct SparkHit {
+	bool shot = false;     // 単発弾
+	bool homing = false;   // 誘導弾
+};
+
 // 人型の敵(電気を操る。雲より弱い)
 //   移動: 浮遊して、画面の中を自由に飛び回る。自分からは画面の外に出ない
 //   攻撃: ①単発弾  ②ビーム  ③誘導弾
@@ -58,7 +64,8 @@ public:
 
 	// ---- プレイヤーへの当たり判定 ----
 	// 単発弾・誘導弾が当たったら true(当たった弾は消える)。接触ダメージは含まない
-	bool HitsPlayer(const Rect& playerRect);
+	// hit: どの攻撃が当たったか(ダメージは呼ぶ側で攻撃ごとに決める)
+	bool HitsPlayer(const Rect& playerRect, SparkHit& hit);
 	// ビームが当たっている間 true(その間、プレイヤーは動けない)。damage に今フレームのダメージ(当たっているビームの本数分)を足す
 	// ※ビームは連続で当たるので、無敵時間とは関係なく毎フレーム入れる
 	bool HitsPlayerWithBeam(const Rect& playerRect, float& damage);

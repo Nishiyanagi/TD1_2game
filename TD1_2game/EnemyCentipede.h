@@ -19,6 +19,14 @@ struct CentipedeSegmentDraw {
 	CentipedePartType type;
 };
 
+// プレイヤーに触れているものの種類(接触ダメージの決め方に使う)
+enum class CentipedeTouch {
+	None,     // 触れていない
+	Body,     // 体(ふつうの接触)
+	Dash,     // 体当たり中の体(電気を帯びている)
+	Minion,   // ザコ敵
+};
+
 // 体当たり・速いビームの予兆の線
 struct CentipedeAimDraw {
 	AttackBox box;
@@ -59,8 +67,8 @@ public:
 	// ---- プレイヤーへの当たり判定 ----
 	// 速いビームが当たったら true(当たったビームは消える)。接触ダメージは含まない
 	bool HitsPlayer(const Rect& playerRect);
-	// 体(つながっている節)かザコ敵に触れていたら true
-	bool TouchesPlayer(const Rect& playerRect) const;
+	// 体(つながっている節)かザコ敵に触れているものを返す。複数触れているときは Dash > Minion > Body の順で優先
+	CentipedeTouch TouchesPlayer(const Rect& playerRect) const;
 	// 広範囲ビームが当たっている間 true。damage に今フレームのダメージを足す(無敵時間とは関係なく毎フレーム入れる)
 	bool HitsPlayerWithBigBeam(const Rect& playerRect, float& damage) const;
 

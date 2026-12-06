@@ -75,7 +75,7 @@ void EnemyCentipede::Move(const Vector2& targetPos, float screenCenterX, float s
 			aimDir_ = Direction(HeadCenter(), target_, aimDir_);
 			dashRemaining_ = Distance(HeadCenter(), target_) + kDashOvershoot;
 		}
-		if (timer_ <= 0) { 
+		if (timer_ <= 0) {
 			state_ = State::Dash;
 			// 攻撃のSE
 			if (sound_) {
@@ -563,15 +563,18 @@ bool EnemyCentipede::HitsPlayer(const Rect& playerRect)
 	return hit;
 }
 
-bool EnemyCentipede::TouchesPlayer(const Rect& playerRect) const
+CentipedeTouch EnemyCentipede::TouchesPlayer(const Rect& playerRect) const
 {
+	bool body = false;
 	for (int i = 0; i < SegmentCount(); ++i) {
-		if (IsHit(playerRect, SegmentRect(i))) { return true; }
+		if (IsHit(playerRect, SegmentRect(i))) { body = true; break; }
 	}
+	if (body && state_ == State::Dash) { return CentipedeTouch::Dash; }   // 体当たり中の体
+
 	for (const Minion& m : minions_) {
-		if (IsHit(playerRect, MakeRect(m.pos, { kMinionSize, kMinionSize }))) { return true; }
+		if (IsHit(playerRect, MakeRect(m.pos, { kMinionSize, kMinionSize }))) { return CentipedeTouch::Minion; }
 	}
-	return false;
+	return body ? CentipedeTouch::Body : CentipedeTouch::None;
 }
 
 bool EnemyCentipede::HitsPlayerWithBigBeam(const Rect& playerRect, float& damage) const
@@ -596,7 +599,7 @@ bool EnemyCentipede::HitsWeapon(const Rect& weaponRect) const
 	}
 
 	// 広範囲ビーム
-	if (state_ == State::BigBeam && IsHit(weaponRect, BigBeamRect())) { return true; }	
+	if (state_ == State::BigBeam && IsHit(weaponRect, BigBeamRect())) { return true; }
 
 	// 体当たり(突進中の体)
 	if (state_ == State::Dash) {
