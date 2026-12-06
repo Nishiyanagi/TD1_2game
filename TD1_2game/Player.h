@@ -18,10 +18,11 @@ public:
 	void Jump(const char* keys, const char* preKeys, Vector2& speed);
 	void UpdateGravity();
 	void Move(const char* keys, Vector2 speed, Pads* pad);
+	bool PressMove();
 	void ClampX(float minX, float maxX); // プレイヤーの行動範囲のX座標
 	void Show();
 	void UpdateAttack(Vector2& mouseDirection);//毎フレーム1回呼ぶ。攻撃ボタンを押した瞬間にブーメランを投げる状態にする
-	bool Defence();
+	/*bool Defence();*/
 	void Damage(float amount);
 	bool SetSingleAttack(bool isSingleAttack);//単発攻撃の状態を設定(キャッチされたら false に戻す)
 	void CalcAimDirection(Vector2& direction) const;//狙う方向を求めるだけ(デバッグ表示なし。予測線用)
@@ -35,6 +36,7 @@ public:
 	float JumpCount();//ジャンプ回数確認
 	bool isJump();//ジャンプ確認
 	float HP();//HP確認
+	float HPMax();//HPMax確認
 	bool isRight();//向き確認
 	bool isSingleAttack();//単発攻撃確認
 
@@ -58,7 +60,7 @@ private:
 	bool isJump_ = false;
 	bool prevAttackPressed_ = false;//前フレームで攻撃ボタンが押されていたか(押した瞬間の検出用)
 	bool isSingleAttack_ = false;
-	bool isDefence_ = false;
+	/*bool isDefence_ = false;*/
 	bool isRight_ = false;//右向いてるかどうか　true:右向き false:左向き
 
 	bool isAwayAttackWeapon_ = false;//プレイヤー自身の攻撃がプレイヤーから離れたら検知する

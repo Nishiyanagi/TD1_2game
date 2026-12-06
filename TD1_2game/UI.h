@@ -1,5 +1,9 @@
 #pragma once
 #include "Vector2.h"
+#include "player.h"
+#include "EnemyCloud.h"		//雲の敵
+#include "EnemySpark.h"   // 人型の敵
+#include "EnemyCentipede.h"   // ムカデの敵
 #include <Novice.h>
 
 enum ControllerUIs {// A = 0,B = 1,LB = 2,RB = 3,LT = 4,RT = 5
@@ -30,12 +34,21 @@ enum TriggerControllerAndKeyBoadUIs {
 	OFF = 0,
 	ON = 1
 };
+enum BarsUIs {// PLAYER ,FIRSTBOSS ,SECONDBOSS ,THIRDBOSS ,BOLT 
+
+	PLAYER ,
+	BOLT,
+	FIRSTBOSS ,
+	SECONDBOSS ,
+	THIRDBOSS,
+
+};
 
 class UIs
 {
 public:
 	UIs(Vector2 possition ,Vector2 Size);
-	;
+	void HPbarsPos(Player* player, EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes);
 	void Show();
 	void BottonPos();
 	void KeyBoadAndMousePos();
@@ -54,13 +67,30 @@ private:
 	Vector2 DKeyPos_{  };//Bキー位置
 	Vector2 SpaceKeyPos_{  };//Spaceキー位置
 	Vector2 MousePos_{  };//MouseUI位置
+	Vector2 bossHPFramePos_{200.0f,30.0f};//BossHP位置
+	Vector2 playerHPFramePos_{ 20.0f,996.0f };//playerHP位置
+	Vector2 boltFramePos_{ 20.0f,932.0f };//boltHP位置
 	
 	Vector2 size_{};//大きさ
 	Vector2 halfSize_{};//半分の大きさ
+	Vector2 bossBarSize_{1252.0f,64.0f};//バーの大きさ
+	Vector2 playerBarSize_{416.0f,64.0f};//バーの大きさ
+	Vector2 boltBarSize_{256.0f,64.0f};//バーの大きさ
 
 	int controllerUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/ControllerUI.png") };
 	int KeyBoadUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/KeyBoadUI.png") };
 	int MouseUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/MouseUI.png") };
+	
+	int firstBossHPBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/Boss1HP.png") };
+	int secondBossHPBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/Boss2HP.png") };
+	int thirdBossHPBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/Boss3HP.png") };
+	int bossHPGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/BossHPBar.png") };
+	
+	int playerHPBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerHP.png") };
+	int playerHPGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerHPBar.png") };
+	
+	int boltBoomeranBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/boltFrame.png") };
+	int boltBoomeranGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/boltCharge.png") };
 	
 };
 

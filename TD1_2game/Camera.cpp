@@ -80,7 +80,7 @@ void Camera::ClampToWorld()
 	else if (pos_.x > worldWidth_ - halfWidth) {
 		pos_.x = worldWidth_ - halfWidth;
 	}
-	Novice::ScreenPrintf(500, 0, "worldWidth_:%f", worldWidth_);
+	/*Novice::ScreenPrintf(500, 0, "worldWidth_:%f", worldWidth_);*/
 
 	// 縦の範囲を制限
 	if (pos_.y < minY_) { pos_.y = minY_; }
