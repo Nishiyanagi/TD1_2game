@@ -169,11 +169,11 @@ private:
 
 	// ---- ②回転する電気玉(ガーディアン) ----
 	static constexpr int kOrbitArms = 2;                         // 腕の数(等間隔)
-	static constexpr int kOrbitBalls = 7;                        // 1本の腕の電気玉の数
+	static constexpr int kOrbitBalls = 10;                        // 1本の腕の電気玉の数
 	static constexpr float kOrbitInnerRadius = 150.0f;           // 一番内側の電気玉までの距離(雲の幅の半分より大きくする)
 	static constexpr float kOrbitSpacing = 44.0f;                // 電気玉どうしの間隔
 	static constexpr float kOrbitBallRadius = 22.0f;             // 電気玉1個の半径(当たり判定)
-	static constexpr float kOrbitSpeed = 0.05f;                  // 回転速度(ラジアン/フレーム。0.05 で約2.1秒に1周)
+	static constexpr float kOrbitSpeed = 0.04f;                  // 回転速度(ラジアン/フレーム。0.05 で約2.1秒に1周)
 	static constexpr int kOrbitTotalFrames = 300;                // 攻撃の長さ
 	static constexpr int kOrbitExtendFrames = 40;                // 腕が伸びる時間
 	static constexpr int kOrbitRetractFrames = 40;               // 腕が縮む時間

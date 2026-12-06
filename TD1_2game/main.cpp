@@ -115,14 +115,14 @@ static void DrawWorldLine(const Camera& camera, const Vector2& start, const Vect
 		static_cast<int>(e.x), static_cast<int>(e.y), color);
 }
 // ワールド座標の円(中心・半径)をカメラ越しに描画する(カメラの拡大率は1なので、半径はそのまま)
-static void DrawWorldCircle(const Camera& camera, const Vector2& center, float radius, unsigned int color)
-{
-	const Vector2 s = camera.WorldToScreen(center);
-	Novice::DrawEllipse(
-		static_cast<int>(s.x), static_cast<int>(s.y),
-		static_cast<int>(radius), static_cast<int>(radius),
-		0.0f, color, kFillModeSolid);
-}
+//static void DrawWorldCircle(const Camera& camera, const Vector2& center, float radius, unsigned int color)
+//{
+//	const Vector2 s = camera.WorldToScreen(center);
+//	Novice::DrawEllipse(
+//		static_cast<int>(s.x), static_cast<int>(s.y),
+//		static_cast<int>(radius), static_cast<int>(radius),
+//		0.0f, color, kFillModeSolid);
+//}
 
 // ---- ブーメランの予測線の設定(ここを変えると見た目が変わる) ----
 constexpr unsigned int kPredictionColor = 0xFFFFFF00;   // 色(0xRRGGBB00。下2桁は 00 のまま。白 FFFFFF / 水色 80E0FF / 黄 FFE040 など)
@@ -265,31 +265,45 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Random::Init();
 
 #pragma region リソース読み込み
-	const int whiteTexture = Novice::LoadTexture("./NoviceResources/white1x1.png");
+	const int whiteTexture = Novice::LoadTexture("./NoviceResources/white1x1.png");//白Box
+
+	// 回復アイテム
 	const int dropHealTexture = Novice::LoadTexture("./Resources/Images/Player/cake.png");// 回復アイテム
-	const int predictionTexture = Novice::LoadTexture("./Resources/Images/UI/weaponPrediction.png");   // 予測線の点(8x8)
+
+	//プレイヤー
 	const int playerIdleTexture = Novice::LoadTexture("./Resources/Images/Player/Player_idle.png");	// プレイヤーの通常
 	const int playerRunTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Run.png");	// プレイヤーの移動
 	const int playerJumpTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Jump.png");	// プレイヤーのジャンプ
 	const int playerAttackTexture = Novice::LoadTexture("./Resources/Images/Player/Player_throw.png");	// プレイヤーの攻撃
+
+	//ブーメラン
+	const int predictionTexture = Novice::LoadTexture("./Resources/Images/UI/weaponPrediction.png");   // 予測線の点(8x8)
 	const int weaponNomalTexture = Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png");	// ブーメランの通常
 	const int weaponElectricTexture = Novice::LoadTexture("./Resources/Images/Player/E_BoltBoomerang.png"); // ブーメランの帯電
+
+	//敵１
 	const int enemySparkTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss1.png");   // 敵１（人型）
-	const int enemyBeamNodeTexture2 = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_BeamNode.png");   // 敵１のビームの起点2
+	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_Bullet.png");   // 敵１の単発弾
+	const int enemyBeamNodeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_BeamNode.png");   // 敵１のビームの起点
+	const int enemyBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_Beam.png");   // 敵１のビーム
+	const int enemyHomingBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_HomingBullet.png");   // 敵１の誘導弾
+
+	//敵２
 	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss2.png");   // 敵２（雷雲）
 	const int enemyCloudThunderTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Thunder.png");   // 敵２（落雷）
 	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
-	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3.png");   // 敵３の頭・体・しっぽ
 	const int enemyCloudBallBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_ballBullet.png");   // 敵２ のボール
-	const int enemyGrassTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Mob.png");   // 敵３の雑魚敵
-	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Beam.png");   // 敵３の単発弾
-	const int BigBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_BigBeam.png");// 敵３の広範囲ビーム
+
+	//敵３
+	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3.png");   // 敵３の頭・体・しっぽ
+	const int enemyCentipedeMinionTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Mob.png");   // 敵３の雑魚敵
+	const int enemyCentipedeBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Beam.png");   // 敵３の単発弾
+	const int enemyCentipedeBigBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_BigBeam.png");// 敵３の広範囲ビーム
+
+	//背景
 	const int boss1Background = Novice::LoadTexture("./Resources/Images/Scene/Boss1Background.png");   // 敵１の背景
 	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");   // 敵２の背景
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");   // 敵３の背景
-
-	//const int effectTexture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect.png");// エフェクト
-	//const int effect2Texture = Novice::LoadTexture("./Resources/Images/Player/TD1_effect2.png");// エフェクト
 #pragma endregion
 
 #pragma region Sounds
@@ -549,6 +563,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					frameCount = 0;
 				}
 			}
+			
 #pragma endregion
 
 #pragma region 戦闘BGM
@@ -935,7 +950,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<AttackBox> bullets;
 					enemycloud->GetBullets(bullets);
 					for (const AttackBox& bullet : bullets) {
-						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemyCloudBulletTexture, 1, frameCount, WHITE);
+						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemyCloudBulletTexture, 4, frameCount, WHITE);
 					}
 				}
 
@@ -945,9 +960,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemycloud->GetDamageCircles(circles);
 					for (const AttackCircle& circle : circles) {
 						Vector2 circleSize = { circle.radius * 2, circle.radius * 2 };
-						//DrawWorldCircle(*camera, circle.center, circle.radius, 0xFFF060ff);
 						DrawWorldBox(*camera, circle.center, circleSize, enemyCloudBallBulletTexture,
-							1, frameCount, false, WHITE);
+							2, frameCount, false, WHITE);
 					}
 				}
 			}
@@ -960,10 +974,22 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemyspark->GetBeams(beams);
 					for (const BeamDraw& beam : beams) {
 						if (!beam.isVisible) { continue; }
-						unsigned int color = 0xFF606090;          // 狙いの線(プレイヤーを追う)
-						if (beam.stage == BeamStage::Locked) { color = 0xFF2020D0; }   // 向きを固定(点滅)
-						if (beam.stage == BeamStage::Fire) { color = 0xA0F0FFff; }     // 発射中
-						DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, enemyspark->GraphHandle(), 1, frameCount, color);
+						unsigned int color = 0xFF606090;// 狙いの線(プレイヤーを追う)
+						if (beam.stage == BeamStage::Locked) // 向きを固定(点滅)
+						{ 
+							color = 0xFF2020D0;
+							DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, whiteTexture, 1, frameCount, color);
+						}   
+						if (beam.stage == BeamStage::Fire)// 発射中
+						{ 
+							color = WHITE;
+							DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, enemyBeamTexture, 4, frameCount, color);
+						}
+						else
+						{
+							color = 0xFF606090;
+							DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, whiteTexture, 1, frameCount, color);
+						}
 					}
 				}
 
@@ -972,7 +998,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<BeamNodeDraw> nodes;
 					enemyspark->GetBeamNodes(nodes);
 					for (const BeamNodeDraw& node : nodes) {
-						DrawWorldBox(*camera, node.center, {node.radius * 2, node.radius * 2}, enemyBeamNodeTexture2, 1, frameCount, false, WHITE);
+						DrawWorldBox(*camera, node.center, {node.radius * 2, node.radius * 2}, enemyBeamNodeTexture, 1, frameCount, false, WHITE);
 					}
 				}
 
@@ -984,16 +1010,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<AttackBox> bullets;
 					enemyspark->GetBullets(bullets);
 					for (const AttackBox& bullet : bullets) {
-						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemyspark->GraphHandle(), 1, frameCount, 0xFFF060ff);
+						DrawWorldRotatedBox(*camera, bullet.center, bullet.size, bullet.angle, enemyBulletTexture, 4, frameCount, WHITE);
 					}
 				}
 
-				// 誘導弾(耐久値が減ると色が変わる)
+				// 誘導弾(耐久値が減ると透明度が変わる)
 				{
 					std::vector<HomingDraw> homings;
 					enemyspark->GetHoming(homings);
 					for (const HomingDraw& homing : homings) {
-						DrawWorldCircle(*camera, homing.center, homing.radius, homing.hpRatio > 0.5f ? 0xC060FFff : 0xFF60C0ff);
+						DrawWorldBox(*camera, homing.center, { homing.radius * 2, homing.radius * 2 }, enemyHomingBulletTexture, 2, frameCount, false, homing.hpRatio > 0.5f ? WHITE : 0xFFFFFF80);
 					}
 				}
 			}
@@ -1011,9 +1037,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					{
 						DrawWorldBox(*camera, { bigBeam.rect.left, bigBeam.rect.top },
 							{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom },
-							BigBeamTexture, 1, frameCount, false, WHITE);
+							enemyCentipedeBigBeamTexture, 1, frameCount, false, WHITE);
 					}
-					else
+					else//予兆
 					{
 						DrawWorldBox(*camera, { bigBeam.rect.left, bigBeam.rect.top },
 							{ bigBeam.rect.right - bigBeam.rect.left, bigBeam.rect.top - bigBeam.rect.bottom },
@@ -1053,7 +1079,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					enemycentipede->GetMinions(minions);
 					for (const Rect& rect : minions) {
 						DrawWorldBox(*camera, { rect.left, rect.top }, { rect.right - rect.left, rect.top - rect.bottom },
-							enemyGrassTexture, 2, frameCount, false, WHITE);
+							enemyCentipedeMinionTexture, 2, frameCount, false, WHITE);
 					}
 				}
 
@@ -1062,7 +1088,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<AttackBox> beams;
 					enemycentipede->GetFastBeams(beams);
 					for (const AttackBox& beam : beams) {
-						DrawWorldRotatedBox(*camera, beam.center, beam.size, beam.angle, enemyBulletTexture, 1, frameCount, WHITE);
+						DrawWorldRotatedBox(*camera, beam.center, beam.size, beam.angle, enemyCentipedeBulletTexture, 1, frameCount, WHITE);
 					}
 				}
 			}
@@ -1118,7 +1144,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 
 			// 地面
-			DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
+			//DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
 
 #ifdef _DEBUG
 			Novice::ScreenPrintf(0, 0, "JumpCount:%.1f", player->JumpCount());

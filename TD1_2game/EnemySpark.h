@@ -196,15 +196,15 @@ private:
 	static constexpr int kShotChargeFrames = 30;
 	static constexpr int kShotRecoverFrames = 35;
 	static constexpr float kBulletSpeed = 12.0f;
-	static constexpr float kBulletLength = 56.0f;
-	static constexpr float kBulletWidth = 20.0f;
+	static constexpr float kBulletLength = 96.0f;
+	static constexpr float kBulletWidth = 32.0f;
 	static constexpr int kBulletLife = 360;
 
 	// ---- ②ビーム ----
 	static constexpr int kBeamNodesPerSide = 4;                  // 敵の左右それぞれの起点の数
 	static constexpr float kPlayerCenterY = 32.0f;               // プレイヤーが地面に立っているときの中心の高さ(ブーメランの軌道の出発点)
 	static constexpr float kBeamPathStart = 0.10f;               // 起点を置く範囲: 折り返し地点から戻るまでの軌道のうち、
-	static constexpr float kBeamPathEnd = 0.60f;                 //   この割合(0〜1)の範囲に等間隔で置く
+	static constexpr float kBeamPathEnd = 0.60f;                 // この割合(0〜1)の範囲に等間隔で置く
 	static constexpr float kBeamNodeRadius = 32.0f;              // 起点の大きさ(ブーメランが当たる範囲)
 	static constexpr float kBeamMoveSpeed = 8.0f;                // ビームの高さへ移動する速さ
 	static constexpr int kBeamSpawnFrames = 30;                  // 起点が飛び出す時間
@@ -213,7 +213,7 @@ private:
 	static constexpr int kBeamLockFrames = 25;                   // 貯める最後のうち、向きを固定して点滅する時間(避ける猶予)
 	static constexpr int kBeamFireFrames = 60;                   // 発射する時間(1秒)
 	static constexpr int kBeamRecoverFrames = 40;                // 撃った後の硬直
-	static constexpr float kBeamWidth = 30.0f;                   // 発射中のビームの太さ
+	static constexpr float kBeamWidth = 64.0f;                   // 発射中のビームの太さ
 	static constexpr float kBeamAimWidth = 4.0f;                 // 狙いの線の太さ
 	static constexpr float kBeamLength = 2600.0f;                // ビームの長さの上限(地面で止まる)
 	static constexpr float kBeamDamagePerFrame = 0.12f;          // 1本が当たっている間の、1フレームあたりのダメージ
@@ -222,9 +222,9 @@ private:
 	// ---- ③誘導弾 ----
 	static constexpr int kHomingChargeFrames = 40;
 	static constexpr int kHomingRecoverFrames = 30;
-	static constexpr float kHomingSpeed = 4.0f;                  // 誘導弾の速さ(プレイヤーの走る速さ5より少し遅い)
-	static constexpr float kHomingRadius = 26.0f;                // 誘導弾の半径
-	static constexpr float kHomingHp = 10.0f;                    // 耐久値(ブーメランの1回のダメージは5、復路は7.5)
+	static constexpr float kHomingSpeed = 3.0f;                  // 誘導弾の速さ(プレイヤーの走る速さ5より少し遅い)
+	static constexpr float kHomingRadius = 32.0f;                // 誘導弾の半径
+	static constexpr float kHomingHp = 6.0f;                    // 耐久値(ブーメランの1回のダメージは2、復路は3)
 	static constexpr int kHomingMax = 3;                         // 同時に存在できる数(これ以上は撃たない)
 
 	// ---- 移動の共通 ----

@@ -689,7 +689,7 @@ void EnemySpark::GetBeamNodes(std::vector<BeamNodeDraw>& out) const
 void EnemySpark::GetHoming(std::vector<HomingDraw>& out) const
 {
 	for (const Homing& h : homing_) {
-		out.push_back({ h.center, kHomingRadius, h.hp / kHomingHp });
+		out.push_back({ {h.center.x - kHomingRadius, h.center.y + kHomingRadius}, kHomingRadius, h.hp / kHomingHp });
 	}
 }
 
