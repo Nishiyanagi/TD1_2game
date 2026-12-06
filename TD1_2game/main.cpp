@@ -1043,7 +1043,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					std::vector<BeamNodeDraw> nodes;
 					enemyspark->GetBeamNodes(nodes);
 					for (const BeamNodeDraw& node : nodes) {
-						DrawWorldBox(*camera, node.center, { node.radius * 2, node.radius * 2 }, enemyBeamNodeTexture2, 1, frameCount, false, WHITE);
+						DrawWorldBox(*camera, node.center, { node.radius * 2, node.radius * 2 }, enemyBeamNodeTexture, 1, frameCount, false, WHITE);
 					}
 				}
 
@@ -1284,13 +1284,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			scene = nextScene;
 		}
 
-		// フレームの終了
-		Novice::EndFrame();
+			// フレームの終了
+			Novice::EndFrame();
 
-		// ESCキーが押されたらループを抜ける
-		if (preKeys[DIK_ESCAPE] == 0 && keys[DIK_ESCAPE] != 0) {
-			break;
-		}
+			// ESCキーが押されたらループを抜ける
+			if (preKeys[DIK_ESCAPE] == 0 && keys[DIK_ESCAPE] != 0) {
+				break;
+			}
 	}
 
 	delete enemycloud;
