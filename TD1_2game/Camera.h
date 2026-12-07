@@ -23,17 +23,24 @@ public:
 
 	const Vector2& Pos() const { return pos_; }
 
+	// 拡大率(1.0 が通常。大きいほど寄る。画面の中心を基準に拡大する)。Update で行列に反映される
+	void SetZoom(float zoom) { zoom_ = (zoom < 0.1f) ? 0.1f : zoom; }
+	float Zoom() const { return zoom_; }
+
 	Vector2 ScrollPos();
 private:
 	void ClampToWorld();   // カメラがステージの外を映さないようにする
 	Vector2 ClampTarget(const Vector2& target) const;   // 追いかける目標を、カメラが映せる範囲に収める
-	void UpdateMatrix();   // ビュー × 正射影 × ビューポート を作り直す
+	void UpdateMatrix();   // ビュー × 拡縮 × 正射影 × ビューポート を作り直す
+	float MinCenterY() const;   // 拡大率に合わせた、カメラ中心Yの下限(拡大しても、通常より下は映さない)
+	float MaxCenterY() const;   // 拡大率に合わせた、カメラ中心Yの上限
 
 	Vector2 pos_{};          // カメラの中心(ワールド座標)
 	Vector2 scrollPos_{};
 	Vector2 screenSize_{};
 	float worldWidth_ = 0.0f;
 	Matrix3x3 vpMatrix_{};   // ワールド → スクリーンの合成行列
+	float zoom_ = 1.0f;      // 拡大率
 	float minY_ = 0.0f;   // カメラ中心Yの下限
 	float maxY_ = 0.0f;   // カメラ中心Yの上限
 

@@ -25,6 +25,9 @@ enum class SE {
 	Boss3Charge,
 	Boss3BigBeam,
 	Boss3Summon,
+	// Scene(クリア・ゲームオーバーの音を用意したら、下のコメントを外す。Sound.cpp の Load にも読み込みを足す)
+	// StageClear,   // ステージクリアのSE(クリア演出の最初で鳴らす)
+	// GameOver,     // ゲームオーバーのSE(ゲームオーバー演出の最初で鳴らす)
 
 	Count // 要素数を数えるため
 };
@@ -75,7 +78,7 @@ public:
 	void PauseBGM();
 	void ResumeBGM();
 	// 再生中のBGMの音量を変更する
-	void SetBGMVolume(float volume);	
+	void SetBGMVolume(float volume);
 
 private:
 
@@ -109,4 +112,3 @@ private:
 	//int cancelSE_{};
 
 };
-

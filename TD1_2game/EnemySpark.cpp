@@ -22,6 +22,20 @@ namespace {
 		if (len < 0.0001f) { return fallback; }
 		return { v.x / len, v.y / len };
 	}
+
+	// 角度を -π〜π にそろえる
+	float WrapAngle(float a)
+	{
+		while (a > kPi) { a -= 2.0f * kPi; }
+		while (a < -kPi) { a += 2.0f * kPi; }
+		return a;
+	}
+
+	// 角度を、近い回り方で目標へ rate(0〜1)の割合だけ近づける
+	float ApproachAngle(float current, float target, float rate)
+	{
+		return WrapAngle(current + WrapAngle(target - current) * rate);
+	}
 }
 
 EnemySpark::EnemySpark(Vector2 position, Vector2 size, Vector2 velocity, float hp, int graphHandle)
@@ -96,7 +110,7 @@ void EnemySpark::ComputeBeamLayout()
 void EnemySpark::BuildBeamNodes()
 {
 	beamNodes_.clear();
-	const Vector2 from = BodyCenter();
+	const Vector2 from = StaffTip();   // 杖の先端から飛び出す
 
 	// 左右に同じ数ずつ。右側は、左側を左右反転した位置(ブーメランの軌道を鏡に映した形)
 	for (int side = 0; side < 2; ++side) {
@@ -213,7 +227,9 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 		float t = static_cast<float>(timer_) / kBeamSpawnFrames;
 		if (t > 1.0f) { t = 1.0f; }
 		const float eased = t * t * (3.0f - 2.0f * t);
+		const Vector2 staffTip = StaffTip();
 		for (BeamNode& node : beamNodes_) {
+			node.spawnFrom = staffTip;   // 杖の先端から飛び出す(杖が動いても、先端についていく)
 			node.pos = Vector2(node.spawnFrom.x + (node.target.x - node.spawnFrom.x) * eased,
 				node.spawnFrom.y + (node.target.y - node.spawnFrom.y) * eased);
 		}
@@ -285,6 +301,8 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 		if (timer_ <= 0) { EnterIdle(); }
 		break;
 	}
+
+	UpdateStaff();   // 杖を、いまの状態に合わせて動かす
 }
 
 // ------------------------------------------------------------
@@ -296,6 +314,8 @@ void EnemySpark::EnterIdle()
 	state_ = State::Idle;
 	timer_ = Random::Range(kIdleMinFrames, kIdleMaxFrames);
 	waitTimer_ = 0;
+	staffLocked_ = false;
+	staffSpinSpeed_ = 0.0f;
 }
 
 void EnemySpark::ChooseAttack()
@@ -343,7 +363,10 @@ void EnemySpark::StartHoming()
 
 void EnemySpark::FireBullet()
 {
-	const Vector2 from = BodyCenter();
+	// 杖をプレイヤーへ向けて突き出し、その先端から撃つ
+	staffAngle_ = StaffAimAngle();
+	staffPush_ = kStaffThrust;
+	const Vector2 from = StaffTip();
 	const Vector2 dir = Normalized(Vector2(target_.x - from.x, target_.y - from.y), Vector2(0.0f, -1.0f));
 	// 長方形はプレイヤーの方向(進む向き)を向く
 	bullets_.push_back({ from, Vector2(dir.x * kBulletSpeed, dir.y * kBulletSpeed), atan2f(dir.y, dir.x), kBulletLife });
@@ -355,7 +378,10 @@ void EnemySpark::SpawnHoming()
 	if (sound_) {
 		sound_->PlaySE(SE::Boss1Homing);
 	}
-	homing_.push_back({ BodyCenter(), kHomingHp, -1 });
+	// 杖をプレイヤーへ向けて突き出し、その先端から出す
+	staffAngle_ = StaffAimAngle();
+	staffPush_ = kStaffThrust;
+	homing_.push_back({ StaffTip(), kHomingHp, -1 });
 }
 
 // ------------------------------------------------------------
@@ -692,7 +718,7 @@ void EnemySpark::GetBeamNodes(std::vector<BeamNodeDraw>& out) const
 void EnemySpark::GetHoming(std::vector<HomingDraw>& out) const
 {
 	for (const Homing& h : homing_) {
-		out.push_back({ {h.center.x - kHomingRadius, h.center.y + kHomingRadius}, kHomingRadius, h.hp / kHomingHp });
+		out.push_back({ { h.center.x - kHomingRadius, h.center.y + kHomingRadius }, kHomingRadius, h.hp / kHomingHp });
 	}
 }
 
@@ -716,4 +742,135 @@ const char* EnemySpark::StateName() const
 	case State::HomingRecover: return "HomingRecover";
 	}
 	return "?";
+}
+
+// ------------------------------------------------------------
+// 杖(Lod)
+// ------------------------------------------------------------
+
+Vector2 EnemySpark::StaffPivot() const
+{
+	const Vector2 body = BodyCenter();
+	return { body.x + staffHand_.x, body.y + staffHand_.y };
+}
+
+Vector2 EnemySpark::StaffTip() const
+{
+	const Vector2 pivot = StaffPivot();
+	const float length = staffPush_ + kStaffHeight * kStaffGripRatio;   // 手から先端まで(突き出しの分も含む)
+	return { pivot.x + cosf(staffAngle_) * length, pivot.y + sinf(staffAngle_) * length };
+}
+
+float EnemySpark::StaffAimAngle() const
+{
+	const Vector2 pivot = StaffPivot();
+	return atan2f(target_.y - pivot.y, target_.x - pivot.x);
+}
+
+StaffDraw EnemySpark::GetStaff() const
+{
+	// 画像の中心は、手から先端の向きへ「先端までの長さ - 画像の高さの半分」だけ進んだ位置
+	const Vector2 pivot = StaffPivot();
+	const float offset = staffPush_ + kStaffHeight * kStaffGripRatio - kStaffHeight * 0.5f;
+	return {
+		{ pivot.x + cosf(staffAngle_) * offset, pivot.y + sinf(staffAngle_) * offset },
+		{ kStaffWidth, kStaffHeight },
+		staffAngle_ };
+}
+
+void EnemySpark::UpdateStaff()
+{
+	// 状態ごとに「目標」を決めて、少しずつ近づける。構えのときは、本体のふわふわに合わせて杖もゆらゆら揺れる
+	float targetAngle = kStaffRestAngle + sinf(bobPhase_) * kStaffSwayAmp;
+	Vector2 targetHand = { kStaffHandX, kStaffHandY };
+	float targetPush = 0.0f;
+	float angleRate = kStaffAngleEase;
+	float handRate = kStaffHandEase;
+
+	switch (state_) {
+	case State::Idle:
+		break;
+
+		// ---- ①単発弾: プレイヤーへ杖を向けて、少し引く → 撃つ瞬間に突き出す(FireBullet) → 形を保って、構えに戻る ----
+	case State::ShotCharge:
+		targetAngle = StaffAimAngle();
+		targetPush = -kStaffPullBack;
+		angleRate = 0.25f;
+		break;
+
+	case State::ShotRecover:
+		if (timer_ > kShotRecoverFrames - kStaffHoldFrames) { targetAngle = staffAngle_; }
+		break;
+
+		// ---- ②ビーム: 杖を頭の上に掲げて、回す(だんだん速く) → 向きを固定する瞬間にピタッと止めて、プレイヤーへ向ける ----
+	case State::BeamMove:
+	case State::BeamSpawn:
+		targetAngle = kPi * 0.5f;
+		targetHand = { kStaffRaiseHandX, kStaffRaiseHandY };
+		break;
+
+	case State::BeamCharge:
+	{
+		targetHand = { kStaffRaiseHandX, kStaffRaiseHandY };
+		const int elapsed = kBeamChargeFrames - timer_;
+		const int lockStart = kBeamChargeFrames - kBeamLockFrames;   // ビームの向きを固定し始めるフレーム
+		if (elapsed < lockStart) {
+			const float t = static_cast<float>(elapsed) / static_cast<float>(lockStart);
+			staffSpinSpeed_ = kStaffSpinMin + (kStaffSpinMax - kStaffSpinMin) * t * t;
+			staffAngle_ = WrapAngle(staffAngle_ + staffSpinSpeed_);   // 回す(目標は使わずに、直接回す)
+			targetAngle = staffAngle_;
+			angleRate = 0.0f;
+		}
+		else {
+			if (!staffLocked_) {
+				staffLocked_ = true;
+				staffSpinSpeed_ = 0.0f;
+				staffHoldAngle_ = StaffAimAngle();   // 固定する瞬間のプレイヤーの方向
+			}
+			targetAngle = staffHoldAngle_;
+			angleRate = kStaffLockEase;
+		}
+		break;
+	}
+
+	case State::BeamFire:
+		targetHand = { kStaffRaiseHandX, kStaffRaiseHandY };
+		targetAngle = staffLocked_ ? staffHoldAngle_ : StaffAimAngle();
+		targetPush = kStaffThrust * 0.5f;   // 撃っている間は、少し前へ突き出したまま
+		angleRate = kStaffLockEase;
+		break;
+
+	case State::BeamRecover:
+		break;
+
+		// ---- ③誘導弾: 杖の先で円を描く → 最後にプレイヤーへ向けて突き出す(SpawnHoming) ----
+	case State::HomingCharge:
+	{
+		if (timer_ <= kStaffHomingAimFrames) {
+			targetAngle = StaffAimAngle();
+			targetPush = -kStaffPullBack * 0.5f;
+			angleRate = 0.4f;
+			handRate = 0.4f;
+		}
+		else {
+			const float progress = static_cast<float>(kHomingChargeFrames - timer_) / static_cast<float>(kHomingChargeFrames);
+			const float theta = progress * 2.0f * kPi * kStaffCircleLaps;
+			// 杖を左右に倒しながら、手を上下に動かすと、先端が円を描く
+			targetAngle = kPi * 0.5f - kStaffCircleTilt * cosf(theta);
+			targetHand = { kStaffCircleHandX, kStaffCircleHandY + kStaffCircleRadius * sinf(theta) };
+			angleRate = 0.35f;
+			handRate = 0.35f;
+		}
+		break;
+	}
+
+	case State::HomingRecover:
+		if (timer_ > kHomingRecoverFrames - kStaffHoldFrames) { targetAngle = staffAngle_; }
+		break;
+	}
+
+	if (angleRate > 0.0f) { staffAngle_ = ApproachAngle(staffAngle_, targetAngle, angleRate); }
+	staffHand_.x += (targetHand.x - staffHand_.x) * handRate;
+	staffHand_.y += (targetHand.y - staffHand_.y) * handRate;
+	staffPush_ += (targetPush - staffPush_) * kStaffPushEase;
 }

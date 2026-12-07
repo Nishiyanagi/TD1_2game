@@ -194,6 +194,7 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="Random.cpp" />
     <ClCompile Include="RegenEffect.cpp" />
+    <ClCompile Include="ResultMenu.cpp" />
     <ClCompile Include="Sound.cpp" />
     <ClCompile Include="UI.cpp" />
     <ClCompile Include="Weapon.cpp" />
@@ -245,6 +246,7 @@ xcopy C:\KamataEngine\DirectXGame\Resources "$(OutDirFullPath)NoviceResources" /
     <ClInclude Include="Random.h" />
     <ClInclude Include="RegenEffect.h" />
     <ClInclude Include="resource.h" />
+    <ClInclude Include="ResultMenu.h" />
     <ClInclude Include="Sound.h" />
     <ClInclude Include="Theta.h" />
     <ClInclude Include="UI.h" />
