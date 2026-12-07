@@ -405,6 +405,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int boss1Background = Novice::LoadTexture("./Resources/Images/Scene/Boss1Background.png");	// 敵１の背景
 	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");	// 敵２の背景
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");	// 敵３の背景
+	const int stageSelectBackground = Novice::LoadTexture("./Resources/Images/Scene/StageSelect/TD1_StageSelect.png");	// ステージ選択の背景
+	const int stageSelectArrow = Novice::LoadTexture("./Resources/Images/Scene/StageSelect/TD1_StageSelectArrow.png");	// ステージ選択の矢印
 	const int gameOverBackground = Novice::LoadTexture("./Resources/Images/Scene/gameOver.png");		// ゲームオーバー画面の背景
 	const int stageClearTexture = Novice::LoadTexture("./Resources/Images/Scene/stageClear.png");		// 「ステージクリア」の文字
 	const int resultMenuTexture = Novice::LoadTexture("./Resources/Images/UI/gameMenu.png");			// 結果メニュー
@@ -451,15 +453,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const float kBoss1HomingDamage = 8.0f;
 
 	// ----EnemyCloud----
-	const float kBoss2ShotDamage = 5.0f;
-	const float kBoss2OrbitDamage = 6.0f;
-	const float kBoss2ThunderDamage = 5.0f;
+	const float kBoss2ShotDamage = 8.0f;
+	const float kBoss2OrbitDamage = 10.0f;
+	const float kBoss2ThunderDamage = 10.0f;
 
 	// ----EnemyCentipede----
-	const float kBoss3DashDamage = 10.0f;
+	const float kBoss3DashDamage = 15.0f;
 	//const float kBoss3BigBeamDamage = 8.0f; これはEnemyCentipede.hで書いてある
 	const float kBoss3SummonDamage = 5.0f;
-	const float kBoss3BeamDamage = 8.0f;
+	const float kBoss3BeamDamage = 10.0f;
 
 #pragma endregion
 
@@ -675,10 +677,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				sound.PlaySE(SE::Decision);
 				nextScene = static_cast<SceneType>(SCENE_STAGE1 + selectedStage);
 			}
+			
 			///
 			/// 描画処理
 			///
-			Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0x9EC5FEFF, kFillModeSolid);
+			Novice::DrawSprite(0, 0, stageSelectBackground, 1.0f, 1.0f, 0.0f, WHITE);
+			Novice::DrawSprite(320 + selectedStage * 500, 0, stageSelectArrow, 1.0f, 1.0f, 0.0f, WHITE);
 #ifdef _DEBUG
 			Novice::ScreenPrintf(0, 0, "Scene: STAGE SELECT");
 			Novice::ScreenPrintf(0, 20, "Selected: %d  (%s)", selectedStage + 1, kStageNames[selectedStage]);
