@@ -104,6 +104,31 @@ static void DrawWorldRotatedBox(const Camera& camera, const Vector2& center, con
 		static_cast<int>(size.x * AnimCount), 0, static_cast<int>(size.x), static_cast<int>(size.y), graphHandle, color);
 }
 
+// 杖(先端が上向きの画像)を、先端が angle の向きになるように回して、カメラ越しに描画する
+// center: 画像の中心 / angle: 先端が向く角度(0 が右向き、反時計回りが正。Y上向きのワールド座標)
+static void DrawWorldStaff(const Camera& camera, const Vector2& center, const Vector2& size, float angle, const int graphHandle, unsigned int color)
+{
+	const float ux = cosf(angle);   // 画像の「上」(先端の向き)
+	const float uy = sinf(angle);
+	const float rx = uy;            // 画像の「右」(上を時計回りに90度回した向き)
+	const float ry = -ux;
+	const float hw = size.x * 0.5f;
+	const float hh = size.y * 0.5f;
+
+	// 四隅(DrawWorldBox と同じ並び: 左上・右上・左下・右下)
+	const Vector2 leftTop = camera.WorldToScreen({ center.x - rx * hw + ux * hh, center.y - ry * hw + uy * hh });
+	const Vector2 rightTop = camera.WorldToScreen({ center.x + rx * hw + ux * hh, center.y + ry * hw + uy * hh });
+	const Vector2 leftBottom = camera.WorldToScreen({ center.x - rx * hw - ux * hh, center.y - ry * hw - uy * hh });
+	const Vector2 rightBottom = camera.WorldToScreen({ center.x + rx * hw - ux * hh, center.y + ry * hw - uy * hh });
+
+	Novice::DrawQuad(
+		static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+		static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+		static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+		static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+		0, 0, static_cast<int>(size.x), static_cast<int>(size.y), graphHandle, color);
+}
+
 // ワールド座標の線分をカメラ越しに描画する
 #ifdef _DEBUG
 
@@ -292,6 +317,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	//敵１
 	const int enemySparkTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss1.png");   // 敵１（人型）
+	const int enemyStaffTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss1Lod.png");   // 敵１の杖(32x128。先端が上向き)
 	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_Bullet.png");   // 敵１の単発弾
 	const int enemyBeamNodeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_BeamNode.png");   // 敵１のビームの起点
 	const int enemyBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_Beam.png");   // 敵１のビーム
@@ -601,7 +627,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					frameCount = 0;
 				}
 			}
-			
+
 #pragma endregion
 
 #pragma region 戦闘BGM
@@ -1041,12 +1067,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						if (!beam.isVisible) { continue; }
 						unsigned int color = 0xFF606090;// 狙いの線(プレイヤーを追う)
 						if (beam.stage == BeamStage::Locked) // 向きを固定(点滅)
-						{ 
+						{
 							color = 0xFF2020D0;
 							DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, whiteTexture, 1, frameCount, color);
-						}   
+						}
 						if (beam.stage == BeamStage::Fire)// 発射中
-						{ 
+						{
 							color = WHITE;
 							DrawWorldRotatedBox(*camera, beam.box.center, beam.box.size, beam.box.angle, enemyBeamTexture, 4, frameCount, color);
 						}
@@ -1069,6 +1095,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 				// 本体。攻撃の予兆中は黄色くなる
 				DrawWorldBox(*camera, enemyspark->Pos(), enemyspark->Size(), enemySparkTexture, 4, frameCount, false, WHITE);
+
+				// 杖(本体の手前に描く)
+				{
+					const StaffDraw staff = enemyspark->GetStaff();
+					DrawWorldStaff(*camera, staff.center, staff.size, staff.angle, enemyStaffTexture, WHITE);
+				}
 
 				// 単発弾
 				{
@@ -1305,13 +1337,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			scene = nextScene;
 		}
 
-			// フレームの終了
-			Novice::EndFrame();
+		// フレームの終了
+		Novice::EndFrame();
 
-			// ESCキーが押されたらループを抜ける
-			if (preKeys[DIK_ESCAPE] == 0 && keys[DIK_ESCAPE] != 0) {
-				break;
-			}
+		// ESCキーが押されたらループを抜ける
+		if (preKeys[DIK_ESCAPE] == 0 && keys[DIK_ESCAPE] != 0) {
+			break;
+		}
 	}
 
 	delete enemycloud;

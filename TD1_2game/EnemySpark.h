@@ -31,6 +31,13 @@ struct HomingDraw {
 	float hpRatio;      // 残りの耐久値(0〜1)。色や大きさの変化に使える
 };
 
+// 杖(Lod)の描画用の情報。画像は先端が上向き(32x128)
+struct StaffDraw {
+	Vector2 center;     // 画像の中心(ワールド座標)
+	Vector2 size;       // 画像の大きさ
+	float angle;        // 先端が向いている角度(ラジアン。0 が右向き、反時計回りが正。Y上向きのワールド座標)
+};
+
 // プレイヤーに当たった攻撃の種類(同じフレームに複数当たったら、当たった種類がすべて true)
 struct SparkHit {
 	bool shot = false;     // 単発弾
@@ -84,6 +91,7 @@ public:
 	void GetBeams(std::vector<BeamDraw>& out) const;
 	void GetBeamNodes(std::vector<BeamNodeDraw>& out) const;
 	void GetHoming(std::vector<HomingDraw>& out) const;
+	StaffDraw GetStaff() const;             // 杖(見た目だけ。当たり判定はない)
 	bool IsTelegraphing() const;            // 攻撃の予兆中(色を変えるなどに使う)
 	const char* StateName() const;          // デバッグ表示用
 	int HomingCount() const { return static_cast<int>(homing_.size()); }
@@ -136,6 +144,12 @@ private:
 	void FireBullet();
 	void SpawnHoming();
 
+	// 杖
+	void UpdateStaff();                       // 毎フレーム、攻撃の状態に合わせて杖を動かす
+	Vector2 StaffPivot() const;               // 手(杖を持つ位置)
+	Vector2 StaffTip() const;                 // 杖の先端(弾・誘導弾・ビームの起点はここから出る)
+	float StaffAimAngle() const;              // 手からプレイヤーへの向き
+
 	// 毎フレームの処理
 	void UpdateBullets();
 	void UpdateHoming();
@@ -167,6 +181,14 @@ private:
 	int waitTimer_ = 0;                 // 目標に着いたあと、少し浮かんで待つ
 	float bobPhase_ = 0.0f;             // ふわふわ上下する位相
 	float lastBob_ = 0.0f;
+
+	// 杖
+	float staffAngle_ = 1.3f;           // 先端の向き(ラジアン。kStaffRestAngle と同じ)
+	Vector2 staffHand_{ 72.0f, -16.0f };  // 本体の中心から手までの位置(kStaffHandX/Y と同じ)
+	float staffPush_ = 0.0f;            // 杖を向いている方向へ押し出している量(突き出し。マイナスは引いている)
+	float staffSpinSpeed_ = 0.0f;       // ビームの貯め中に回す速さ(ラジアン/フレーム)
+	bool staffLocked_ = false;          // ビームの向きを固定して、杖を止めたか
+	float staffHoldAngle_ = 0.0f;       // 固定した杖の向き
 
 	std::vector<Bullet> bullets_;
 	std::vector<Homing> homing_;
@@ -233,6 +255,32 @@ private:
 	static constexpr float kHomingRadius = 32.0f;                // 誘導弾の半径
 	static constexpr float kHomingHp = 6.0f;                    // 耐久値(ブーメランの1回のダメージは2、復路は3)
 	static constexpr int kHomingMax = 3;                         // 同時に存在できる数(これ以上は撃たない)
+
+	// ---- 杖(Lod) ----
+	static constexpr float kStaffWidth = 32.0f;                  // 杖の画像の大きさ
+	static constexpr float kStaffHeight = 128.0f;
+	static constexpr float kStaffGripRatio = 0.65f;              // 持つ位置: 先端から、画像の高さのこの割合(0.5 で真ん中、大きいほど下)
+	static constexpr float kStaffHandX = 72.0f;                  // 構えているときの手の位置(本体の中心から。右手に持つ)
+	static constexpr float kStaffHandY = -16.0f;
+	static constexpr float kStaffRestAngle = 1.3f;               // 構えの角度(約75度。ほぼ真上で、少し右へ倒す)
+	static constexpr float kStaffSwayAmp = 0.06f;                // 飛んでいるときの、杖のゆらゆら(ラジアン)
+	static constexpr float kStaffAngleEase = 0.15f;              // 杖の角度が目標へ近づく速さ(大きいほど速い)
+	static constexpr float kStaffHandEase = 0.15f;               // 手の位置が目標へ近づく速さ
+	static constexpr float kStaffPushEase = 0.22f;               // 突き出し・引きが戻る速さ
+	static constexpr float kStaffPullBack = 14.0f;               // ①単発弾の溜めで、杖を引く量(px)
+	static constexpr float kStaffThrust = 30.0f;                 // 撃つ瞬間に、杖を突き出す量(px)
+	static constexpr int kStaffHoldFrames = 14;                  // 突いたあと、その形のまま止まるフレーム数
+	static constexpr float kStaffRaiseHandX = 36.0f;             // ②ビーム: 杖を頭の上に掲げるときの手の位置
+	static constexpr float kStaffRaiseHandY = 70.0f;
+	static constexpr float kStaffSpinMin = 0.10f;                // ②ビーム: 回し始めの速さ(ラジアン/フレーム)
+	static constexpr float kStaffSpinMax = 0.45f;                // ②ビーム: 固定する直前の速さ
+	static constexpr float kStaffLockEase = 0.45f;               // ②ビーム: 固定の瞬間に、プレイヤーへ向く速さ(大きいほどピタッと止まる)
+	static constexpr float kStaffCircleLaps = 2.0f;              // ③誘導弾: 円を描く回数
+	static constexpr float kStaffCircleTilt = 0.45f;             // ③誘導弾: 円の大きさ(杖を左右に倒す角度)
+	static constexpr float kStaffCircleRadius = 28.0f;           // ③誘導弾: 円の大きさ(手を上下に動かす量)
+	static constexpr float kStaffCircleHandX = 50.0f;            // ③誘導弾: 円を描くときの手の位置
+	static constexpr float kStaffCircleHandY = 30.0f;
+	static constexpr int kStaffHomingAimFrames = 8;              // ③誘導弾: 溜めの最後のうち、プレイヤーへ杖を向ける時間
 
 	// ---- 移動の共通 ----
 	static constexpr float kArriveDistance = 3.0f;               // これ以内なら「着いた」とみなす
