@@ -373,6 +373,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// カメラ: 今までと同じ見た目(Y=0が画面の800px)になるよう、カメラ中心のYを決める
 	const float kCameraY = kWorldOriginY - kWindowHeight * 0.5f;
 
+	camera = new Camera(
+		Vector2(kWindowWidth * 0.5f, kCameraY),
+		Vector2(static_cast<float>(kWindowWidth), static_cast<float>(kWindowHeight)),
+		kWorldWidth,
+		kCameraY,            // minY: 今の見た目(地面が画面の800px)より下には行かない
+		kCameraY + 1000.0f); // maxY: 上方向にどこまでスクロールするか
+
+	player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera,
+		Novice::LoadTexture("./NoviceResources/white1x1.png"));
+
 	UI = new UIs(Vector2(1600.0f, 960.0f), Vector2(32.0f, 32.0f));
 	// 回復(数値はここで調整)
 	//const int kFlaskCooldown = 600;       // 常備の回復のクールタイム(フレーム。600 = 10秒)
@@ -632,9 +642,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// ビームを受けている間は、ジャンプも移動もできない(ブーメランは投げられるので、起点を壊して抜け出せる)
 			if (!playerHeld) {
 				player->Jump(inputKeys, inputPreKeys, *player->Velocity());
-				if (!player->Defence()) {
-					player->Move(inputKeys, *player->Velocity(), pad);
-				}
+				/*if (!player->Defence()) {
+
+				}*/
+				player->Move(inputKeys, *player->Velocity(), pad);
 			}
 			pad->Input();
 
@@ -658,7 +669,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			//	weapon->SingleAttack(weapon->Velocity(), mouseDirection, scrollForAim, isPadAttackTrigger/*, pad*/);
 			//}
 
-			player->Defence();
+			//player->Defence();
 
 			// 追加: プレイヤーがステージの外に出ないようにする(Player に ClampX を追加する必要あり)
 			player->ClampX(0.0f, kWorldWidth);
@@ -1161,7 +1172,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			else if (player->isJump()) {//ジャンプ時
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerJumpTexture, 4, frameCount, player->isRight(), WHITE);
 			}
-			else if (player->Defence()) {//移動
+			else if (player->PressMove()) {//移動
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerRunTexture, 4, frameCount, player->isRight(), WHITE);
 			}
 			else {//攻撃、ガード無し（通常）
@@ -1200,22 +1211,24 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// 地面
 			//DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
 
+
+			UI->Show();
+			UI->HPbarsPos(player, enemyspark, enemycloud, enemycentipede, scene);
+
 #ifdef _DEBUG
 			Novice::ScreenPrintf(0, 0, "JumpCount:%.1f", player->JumpCount());
 			if (weapon->IsFlying()) {//攻撃時
 				Novice::ScreenPrintf(0, 20, "Acction:Attack");
 
 			}
-			else if (player->Defence()) {//ガード時
-				Novice::ScreenPrintf(0, 20, "Acction:Defence");
+			//else if (player->Defence()) {//ガード時
+			//	Novice::ScreenPrintf(0, 20, "Acction:Defence");
 
-			}
+			//}
 			else {//攻撃、ガード無し
 				Novice::ScreenPrintf(0, 20, "Acction:None");
 
 			}
-
-
 			Novice::ScreenPrintf(0, 60, "PlayerHP:%.1f", player->HP());
 			Novice::ScreenPrintf(200, 60, "PlayerSpeed:%.1f %.1f", player->Velocity()->x, player->Velocity()->y);
 			Novice::ScreenPrintf(0, 80, "EnemyCloudHP:%.1f", enemycloud->Hp());
@@ -1230,7 +1243,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			pad->Show();
 			player->Show();
-			UI->Show();
 
 #endif
 
