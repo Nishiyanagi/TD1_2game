@@ -24,16 +24,19 @@ void Sound::Load()
 	seHandles_[static_cast<size_t>(SE::Boss3Dash)]			= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Dash.mp3");
 	seHandles_[static_cast<size_t>(SE::Boss3Charge)]		= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Charge.mp3");
 	seHandles_[static_cast<size_t>(SE::Boss3BigBeam)]		= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3BigBeam.mp3");
-	seHandles_[static_cast<size_t>(SE::Boss3Summon)]	= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Summon.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss3Summon)]		= Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Summon.mp3");
+	// Scene(音を用意したら、コメントを外す。Sound.h の SE にも名前を足す)
+	//seHandles_[static_cast<size_t>(SE::StageClear)]		= Novice::LoadAudio("./Resources/Sounds/SE/Scene/stageClear.mp3");
+	//seHandles_[static_cast<size_t>(SE::GameOver)]			= Novice::LoadAudio("./Resources/Sounds/SE/Scene/gameOver.mp3");
 
 
 	// ====BGMHandle====
 	// Boss
-	bgmHandles_[static_cast<size_t>(BGM::Boss1)]		= Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss1BGM.mp3");
-	bgmHandles_[static_cast<size_t>(BGM::Boss2)]		= Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss2BGM.mp3");
-	bgmHandles_[static_cast<size_t>(BGM::Boss3)]		= Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss3BGM.mp3");
+	bgmHandles_[static_cast<size_t>(BGM::Boss1)] = Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss1BGM.mp3");
+	bgmHandles_[static_cast<size_t>(BGM::Boss2)] = Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss2BGM.mp3");
+	bgmHandles_[static_cast<size_t>(BGM::Boss3)] = Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss3BGM.mp3");
 
-	
+
 }
 
 void Sound::PlaySE(SE se, float volume, bool isLoop) {
