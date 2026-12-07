@@ -1213,12 +1213,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 			UI->Show();
-			UI->HPbarsPos(player, enemyspark, enemycloud, enemycentipede, scene);
+			UI->HPbarsPos(player,weapon ,enemyspark, enemycloud, enemycentipede, scene);
 
 
-			UI->Show();
-			UI->HPbarsPos(player, enemyspark, enemycloud, enemycentipede, scene);
-
+			
 #ifdef _DEBUG
 			Novice::ScreenPrintf(0, 0, "JumpCount:%.1f", player->JumpCount());
 			if (weapon->IsFlying()) {//攻撃時

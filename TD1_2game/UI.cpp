@@ -1,6 +1,7 @@
 #include "UI.h"
 #include "InputDevice.h"
 #include "player.h"
+#include "weapon.h"
 #include "EnemyCloud.h"		//雲の敵
 #include "EnemySpark.h"   // 人型の敵
 #include "EnemyCentipede.h"   // ムカデの敵
@@ -188,10 +189,10 @@ void UIs::KeyBoadAndMousePos() {
 
 }
 
-void UIs::HPbarsPos(Player* player, EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes) {
+void UIs::HPbarsPos(Player* player,Weapon* weapon,EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes) {
 
 
-	if (bars_ == PLAYER) {
+	
 		Vector2 leftTop = { playerHPFramePos_.x ,playerHPFramePos_.y };
 		Vector2 rightTop = { leftTop.x + playerBarSize_.x - 6	,leftTop.y };
 		Vector2 leftBottom = { leftTop.x			,leftTop.y + playerBarSize_.y };
@@ -219,16 +220,42 @@ void UIs::HPbarsPos(Player* player, EnemySpark* Spark, EnemyCloud* Cloud, EnemyC
 			playerHPBarUIGraphHandle_, 0xffffffff
 		);
 
-	}
-	if (bars_ == BOLT) {
+	
+	
+		leftTop = { boltFramePos_.x						,boltFramePos_.y };
+		rightTop = { leftTop.x + boltBarSize_.x - 54	,leftTop.y };
+		leftBottom = { leftTop.x						,leftTop.y + boltBarSize_.y };
+		rightBottom = { leftTop.x + boltBarSize_.x - 54 ,leftTop.y + boltBarSize_.y };
 
-	}
+		Novice::DrawQuad(static_cast<int>(leftTop.x + 54), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x + 54), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x + 54), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x + 54), static_cast<int>(rightBottom.y),
+			static_cast<int>((boltBarSize_.x - 64) * (1 - weapon->ElectricGauge()/ weapon->electric.gaugeMax)), 0,
+			static_cast<int>(boltBarSize_.x - 64), static_cast<int>(boltBarSize_.y),
+			boltBoomeranGageUIGraphHandle_, 0xffffffff
+		);
+
+		leftTop = { boltFramePos_.x					,boltFramePos_.y };
+		rightTop = { leftTop.x + boltBarSize_.x 	,leftTop.y };
+		leftBottom = { leftTop.x					,leftTop.y + boltBarSize_.y };
+		rightBottom = { leftTop.x + boltBarSize_.x 	,leftTop.y + boltBarSize_.y };
+
+		Novice::DrawQuad(static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+			0, 0,
+			static_cast<int>(boltBarSize_.x), static_cast<int>(boltBarSize_.y),
+			boltBoomeranBarUIGraphHandle_, 0xffffffff
+		);
+	
 
 	if (scenes == FIRSTBOSS) {
-		Vector2 leftTop = { bossHPFramePos_.x ,bossHPFramePos_.y };
-		Vector2 rightTop = { leftTop.x + bossBarSize_.x - 44	,leftTop.y };
-		Vector2 leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		Vector2 rightBottom = { leftTop.x + bossBarSize_.x - 44	,leftTop.y + bossBarSize_.y };
+		leftTop = { bossHPFramePos_.x ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x - 44	,leftTop.y };
+		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x - 44	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(static_cast<int>(leftTop.x + 24), static_cast<int>(leftTop.y),
 			static_cast<int>(rightTop.x + 24), static_cast<int>(rightTop.y),
@@ -254,10 +281,10 @@ void UIs::HPbarsPos(Player* player, EnemySpark* Spark, EnemyCloud* Cloud, EnemyC
 		);
 	}
 	else if (scenes == SECONDBOSS) {
-		Vector2 leftTop = { bossHPFramePos_.x ,bossHPFramePos_.y };
-		Vector2 rightTop = { leftTop.x + bossBarSize_.x - 44	,leftTop.y };
-		Vector2 leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		Vector2 rightBottom = { leftTop.x + bossBarSize_.x - 44	,leftTop.y + bossBarSize_.y };
+		leftTop = { bossHPFramePos_.x ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x - 44	,leftTop.y };
+		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x - 44	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(static_cast<int>(leftTop.x + 24), static_cast<int>(leftTop.y),
 			static_cast<int>(rightTop.x + 24), static_cast<int>(rightTop.y),
@@ -283,10 +310,10 @@ void UIs::HPbarsPos(Player* player, EnemySpark* Spark, EnemyCloud* Cloud, EnemyC
 		);
 	}
 	else if (scenes == THIRDBOSS) {
-		Vector2 leftTop = { bossHPFramePos_.x ,bossHPFramePos_.y };
-		Vector2 rightTop = { leftTop.x + bossBarSize_.x - 44	,leftTop.y };
-		Vector2 leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		Vector2 rightBottom = { leftTop.x + bossBarSize_.x - 44	,leftTop.y + bossBarSize_.y };
+		leftTop = { bossHPFramePos_.x ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x - 44	,leftTop.y };
+		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x - 44	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(static_cast<int>(leftTop.x + 24), static_cast<int>(leftTop.y),
 			static_cast<int>(rightTop.x + 24), static_cast<int>(rightTop.y),
