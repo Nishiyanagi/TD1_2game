@@ -15,6 +15,7 @@ public:
 	void AddStack();      // 拾ったとき(重ね掛け)。拾った瞬間に1回目の回復が入る
 	float Update();       // 毎フレーム呼ぶ。このフレームの回復量を返す(回復しないフレームは0)
 	int Stacks() const { return static_cast<int>(stacks_.size()); }
+	bool isRegen() { return isRegen_; };
 
 private:
 	struct Stack {
@@ -26,4 +27,6 @@ private:
 	int frames_;
 	int tickInterval_;
 	float amountPerTick_;
+
+	bool isRegen_ = false;
 };

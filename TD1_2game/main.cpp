@@ -415,9 +415,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int resultMenuTexture = Novice::LoadTexture("./Resources/Images/UI/gameMenu.png");			// 結果メニュー
 
 	// エフェクト
-	const int thunderEffectTexture = Novice::LoadTexture("./Resources/Images/Effect/thunder.png");		// 雷のエフェクト
-	const int titleLightTexture = Novice::LoadTexture("./Resources/Images/Effect/blurredCircle.png");	// タイトルの光(512x512。白で、中心が不透明・外側が透明)
-	const int particleTexture = Novice::LoadTexture("./Resources/Images/Effect/particle.png");			// パーティクル
+	const int thunderEffectTexture	= Novice::LoadTexture("./Resources/Images/Effect/thunder.png");			// 雷のエフェクト
+	const int titleLightTexture		= Novice::LoadTexture("./Resources/Images/Effect/blurredCircle.png");	// タイトルの光(512x512。白で、中心が不透明・外側が透明)
+	const int particleTexture		= Novice::LoadTexture("./Resources/Images/Effect/particle.png");		// パーティクル
+	const int crossTexture			= Novice::LoadTexture("./Resources/Images/Effect/cross.png");			// 十字
 
 	// 【仮】発電機の画像(56x128)ができたら、下の2行を LoadTexture に差し替える(TitleEffect::Init の最後の数字も 64 にする)
 	const int titlePlugTexture = generatorTexture;
@@ -447,6 +448,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// メンバ変数やローカル変数でインスタンスを用意
 	Effect effect;
 	effect.Initialize();
+
+	// 回復エフェクト
+	RisingParticleParams healParams;
+	healParams.graphHandle = crossTexture;
+	healParams.texWidth = 16;
+	healParams.texHeight = 16;
+	healParams.count = 1;
+	healParams.rangeX = 64.0f;       // キャラの横幅に合わせて発生
+	healParams.rangeY = 64.0f;
+	healParams.minSpeedY = 1.0f;     // ゆっくり上昇
+	healParams.maxSpeedY = 2.5f;
+	healParams.minScale = 0.5f;
+	healParams.maxScale = 1.0f;
+	healParams.color = 0x55FF88FF;   // 明るい緑
 
 #pragma endregion
 
@@ -1412,6 +1427,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			// リジェネ: 重ね掛けの数だけ、毎フレームの回復量が増える
 			player->Heal(regen.Update());
+
+			if (regen.isRegen()) {
+				effect.SpawnRisingParticles(playerCenter.x, playerCenter.y, healParams);
+			}
 
 			// ドロップ: 落下・消滅の管理と、プレイヤーが触れたらリジェネ開始
 			for (HealDrop& drop : drops) {
