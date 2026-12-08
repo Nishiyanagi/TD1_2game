@@ -860,8 +860,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerIdleTexture, 4, frameCount, player->isRight(), actorTint);
 			}
 
-			// ブーメランの予測線: 手元にあるときだけ(メニューが出ている間は出さない)
-			if (!menuReady && !weapon->IsFlying()) {
+			// ブーメランの予測線: 手元に無い時も常に(メニューが出ている間は出さない)
+			if (!menuReady) {
 				Vector2 aimDirection{};
 				player->CalcAimDirection(aimDirection);
 				std::vector<Vector2> predictionDots;
@@ -1660,8 +1660,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			//	DrawWorldBox(*camera, effect->Pos(), effect->Size(), effectTexture, 3, frameCount, false, WHITE);
 			//}
 
-			// ブーメランの予測線: 手元にあるときだけ。いま投げたらこの軌道で飛ぶ(往路 + 折り返しのカーブまで)
-			if (isPlaying && !weapon->IsFlying() && player->HP() > 0.0f) {
+			// ブーメランの予測線: 手元に無い時も常に。いま投げたらこの軌道で飛ぶ(往路 + 折り返しのカーブまで)
+			if (isPlaying && player->HP() > 0.0f) {
 				Vector2 aimDirection{};
 				player->CalcAimDirection(aimDirection);
 				std::vector<Vector2> predictionDots;
