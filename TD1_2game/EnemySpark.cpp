@@ -216,6 +216,10 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 			beamOriginX_ = BodyCenter().x;   // プレイヤーの真上に着いた位置を基準にして起点を置く
 			BuildBeamNodes();
 			state_ = State::BeamSpawn;
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::Boss1BeamSpawn);
+			}
 			timer_ = 0;
 		}
 		break;
@@ -236,6 +240,10 @@ void EnemySpark::Move(const Vector2& targetPos, const Vector2& screenCenter, con
 		if (timer_ >= kBeamSpawnFrames) {
 			state_ = State::BeamCharge;
 			timer_ = kBeamChargeFrames;
+			// 攻撃のSE
+			if (sound_) {
+				sound_->PlaySE(SE::Boss1BeamCharge);
+			}
 		}
 		break;
 	}

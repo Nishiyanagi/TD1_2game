@@ -17,6 +17,8 @@ void Sound::Load()
 	seHandles_[static_cast<size_t>(SE::EnemyDamage)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/enemyDamage.mp3");
 	seHandles_[static_cast<size_t>(SE::BossBeam)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/bossBeam.mp3");
 	seHandles_[static_cast<size_t>(SE::Boss1Beam)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss1Beam.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss1BeamSpawn)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss1BeamSpawn.mp3");
+	seHandles_[static_cast<size_t>(SE::Boss1BeamCharge)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss1BeamCharge.mp3");
 	seHandles_[static_cast<size_t>(SE::Boss1Homing)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss1Homing.mp3");
 	seHandles_[static_cast<size_t>(SE::Boss2OrbitAttack)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss2OrbitAttack.mp3");
 	seHandles_[static_cast<size_t>(SE::Boss2Split)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss2Split.mp3");

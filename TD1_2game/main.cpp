@@ -1193,7 +1193,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if ((weapon->IsFlying() && !prevFlying) || (weapon->IsReturning() && !prevReturning)) {
 				++boomerangPhaseId;
 				if (weapon->IsFlying()) {
-					sound.PlaySE(SE::Boomerang, 0.04f, true);
+					sound.PlaySE(SE::Boomerang, 0.1f, true);
 				}
 			}
 			prevFlying = weapon->IsFlying();

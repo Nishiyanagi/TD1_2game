@@ -17,6 +17,8 @@ enum class SE {
 	EnemyDamage,
 	BossBeam,
 	Boss1Beam,
+	Boss1BeamSpawn,
+	Boss1BeamCharge,
 	Boss1Homing,
 	Boss2OrbitAttack,
 	Boss2Split,
