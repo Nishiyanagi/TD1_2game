@@ -1,21 +1,43 @@
 #pragma once
-#include "Vector2.h"
+#include "Camera.h"
 
-class Effect
-{
+struct Particle {
+    int graphHandle;
+    int texWidth;
+    int texHeight;
+    float x;            // ワールド座標 X
+    float y;            // ワールド座標 Y
+    float vx;
+    float vy;
+    float scale;
+    float angle;
+    float vAngle;
+    int timer;
+    int maxTimer;
+    unsigned int color;
+    bool isActive;
+};
+
+class Effect {
 public:
-	Effect(Vector2 pos, Vector2 size, int graphHandle);
+    static constexpr int kMaxParticles = 256;
 
-	Vector2 Pos() const { return pos_; }
-	Vector2 Size() const { return size_; }
-	bool IsActive() const { return isActive_; }
-	int GraphHandle() const { return graphHandle_; }
+    void Initialize();
+    void Update();
 
-	bool ChangeActive(bool changeActive);
+    // カメラをそのまま渡して WorldToScreen と Zoom を使う
+    void Draw(const Camera& camera) const;
+
+    void SpawnHitParticles(
+        int graphHandle,
+        float worldX,
+        float worldY,
+        int texWidth = 32,
+        int texHeight = 32,
+        int count = 20,
+        unsigned int color = 0xFFFFFFFF
+    );
+
 private:
-	Vector2 pos_{};
-	Vector2 size_{};
-	bool isActive_ = false;
-
-	int graphHandle_{};
+    Particle particles_[kMaxParticles] = {};
 };

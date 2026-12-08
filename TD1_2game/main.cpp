@@ -421,6 +421,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// エフェクト
 	const int thunderEffectTexture = Novice::LoadTexture("./Resources/Images/Effect/thunder.png");		// 雷のエフェクト
 	const int titleLightTexture = Novice::LoadTexture("./Resources/Images/Effect/blurredCircle.png");	// タイトルの光(512x512。白で、中心が不透明・外側が透明)
+	const int particleTexture = Novice::LoadTexture("./Resources/Images/Effect/particle.png");			// パーティクル
+
 	// 【仮】発電機の画像(56x128)ができたら、下の2行を LoadTexture に差し替える(TitleEffect::Init の最後の数字も 64 にする)
 	const int titlePlugTexture = generatorTexture;
 	const int kTitlePlugImageWidth = 56;
@@ -437,6 +439,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	Sound sound;
 	sound.Load();
+
+#pragma endregion
+
+#pragma region エフェクト
+
+	// メンバ変数やローカル変数でインスタンスを用意
+	Effect effect;
+	effect.Initialize();
 
 #pragma endregion
 
@@ -1092,6 +1102,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma endregion
 
+			// エフェクトを更新する
+			effect.Update();
+
 			float preJumpCount = player->JumpCount();
 
 			// ビームを受けている間は、ジャンプも移動もできない(ブーメランは投げられるので、起点を壊して抜け出せる)
@@ -1193,6 +1206,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					if (attacked) {
 						player->Damage(attackDamage);
 						playerInvincible.Start();
+						effect.SpawnHitParticles(particleTexture, playerCenter.x, playerCenter.y, 8, 8, 60, 0xfff352FF);
 						sound.PlaySE(SE::PlayerDamage, 0.2f);
 					}
 					else {
@@ -1215,6 +1229,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 							player->Damage(touchDamage);
 							playerInvincible.Start();
 							sound.PlaySE(SE::PlayerDamage, 0.2f);
+							effect.SpawnHitParticles(particleTexture, playerCenter.x, playerCenter.y, 8, 8, 60, 0xfff352FF);
 						}
 					}
 				}
@@ -1223,14 +1238,22 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				{
 					float beamDamage = 0.0f;
 					playerHeld = enableSpark && enemyspark->HitsPlayerWithBeam(playerRect, beamDamage);
-					if (beamDamage > 0.0f) { player->Damage(beamDamage); }
+					if (beamDamage > 0.0f) { 
+						player->Damage(beamDamage);
+						sound.PlaySE(SE::PlayerDamage, 0.1f);
+						effect.SpawnHitParticles(particleTexture, playerCenter.x, playerCenter.y, 8, 8, 60, 0xfff352FF);
+					}
 				}
 
 				// ムカデの広範囲ビーム: 当たっている間、毎フレームダメージが入る
 				if (enableCentipede) {
 					float bigBeamDamage = 0.0f;
 					enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage);
-					if (bigBeamDamage > 0.0f) { player->Damage(bigBeamDamage); }
+					if (bigBeamDamage > 0.0f) { 
+						player->Damage(bigBeamDamage);
+						sound.PlaySE(SE::PlayerDamage, 0.1f);
+						effect.SpawnHitParticles(particleTexture, playerCenter.x, playerCenter.y, 8, 8, 60, 0xfff352FF);
+					}
 				}
 
 				// 敵の攻撃 → 武器(ブーメラン): 当たっている間、電気ゲージが連続で溜まっていく(帯電中のダメージ計算より先に行う)
@@ -1689,6 +1712,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			// 地面
 			//DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
+
+			// ====エフェクトの描画====
+			effect.Draw(*camera);
 
 
 			if (isPlaying) {   // 演出中は、HPバーなどを隠す

@@ -232,7 +232,7 @@ private:
 	static constexpr int kBigBeamWarnFrames = 90;        // チャージの最後のうち、予兆を出す時間
 	static constexpr int kBigBeamFrames = 60;
 	static constexpr float kBigBeamWidth = 560.0f;
-	static constexpr float kBigBeamDamagePerFrame = 0.25f;
+	static constexpr float kBigBeamDamagePerFrame = 0.25f;	// 1フレームあたりのダメージ
 	static constexpr int kCircleRecoverFrames = 30;
 	static constexpr int kBlinkInterval = 6;
 
