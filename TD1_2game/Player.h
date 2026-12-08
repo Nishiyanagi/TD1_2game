@@ -39,7 +39,8 @@ public:
 	float HPMax();//HPMax確認
 	float DashCoolTimer();//ダッシュクールタイム確認
 	float DashCoolTimerMax();//ダッシュクールタイム上限確認
-	int AttackFrame();//ダッシュタイマー確認
+	int AttackFrame();//攻撃タイマー確認
+	int GameOverFrame();//ゲームオーバーフレーム確認
 	bool isRight();//向き確認
 	bool isSingleAttack();//単発攻撃確認
 	bool isAttack();//攻撃確認
@@ -78,6 +79,10 @@ private:
 	bool isAwayAttackWeapon_ = false;//プレイヤー自身の攻撃がプレイヤーから離れたら検知する
 	bool isHitAttackWeapon_ = false;//プレイヤー自身の攻撃がプレイヤーに接触したら検知する
 	int attackFrame_{};//攻撃中のフレーム数をカウントする変数
+
+	float gameOverFrame_{};
+
+	int preLx_ = 0;
 
 	// 重力は acceleration_.y(一定)
 	static constexpr float kMaxFallSpeed = 25.0f;      // 落ちる速さの上限(これ以上は速くならない)

@@ -43,6 +43,7 @@ EnemySpark::EnemySpark(Vector2 position, Vector2 size, Vector2 velocity, float h
 {
 	ComputeBeamLayout();
 	EnterIdle();
+	hp_ = maxHp_ = hp;
 }
 
 // ------------------------------------------------------------

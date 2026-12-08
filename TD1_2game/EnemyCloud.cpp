@@ -18,6 +18,7 @@ EnemyCloud::EnemyCloud(Vector2 position, Vector2 size, Vector2 velocity, float h
 {
 	patrolDir_ = Random::Chance(50) ? 1.0f : -1.0f;
 	EnterIdle();
+	hp_ = maxHp_ = hp;
 }
 
 // ------------------------------------------------------------

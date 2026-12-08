@@ -373,6 +373,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int playerRunTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Run.png");	// プレイヤーの移動
 	const int playerJumpTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Jump.png");	// プレイヤーのジャンプ
 	const int playerAttackTexture = Novice::LoadTexture("./Resources/Images/Player/Player_throw.png");	// プレイヤーの攻撃
+	const int playerGameOverTexture = Novice::LoadTexture("./Resources/Images/Player/TD1_Player_GameOver.png");	// プレイヤーのゲームオーバー
 
 	// ブーメラン
 	const int predictionTexture = Novice::LoadTexture("./Resources/Images/UI/weaponPrediction.png");   // 予測線の点(8x8)
@@ -1702,8 +1703,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (battlePhase == BattlePhase::ClearZoom) {   // クリア: 手を挙げた姿(攻撃モーションの1コマ目)
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerAttackTexture, 3, 0, player->isRight(), WHITE);
 			}
-			else if (isDead) {   // やられた: 専用の絵ができるまでは、立ち絵のまま止める
-				DrawWorldBox(*camera, player->Pos(), player->Size(), playerIdleTexture, 4, 0, player->isRight(), WHITE);
+			else if (isDead) {   // やられた
+				DrawWorldBox(*camera, player->Pos(), player->Size(), playerGameOverTexture, 4, player->GameOverFrame(), player->isRight(), WHITE);
 			}
 			else if (player->isAttack()) {//攻撃時
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerAttackTexture, 4, player->AttackFrame(), player->isRight(), WHITE);

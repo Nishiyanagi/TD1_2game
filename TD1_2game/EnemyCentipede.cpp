@@ -46,6 +46,7 @@ EnemyCentipede::EnemyCentipede(Vector2 position, float hp, int graphHandle, int 
 	segments_.resize(static_cast<size_t>(SegmentCount()), head);
 	UpdateSegments();
 	EnterIdle();
+	hp_ = maxHp_ = hp;
 }
 
 // ------------------------------------------------------------

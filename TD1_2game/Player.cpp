@@ -31,7 +31,7 @@ Player::Player(Vector2 position, Vector2 speed, Vector2 range, float hp, Camera*
 //}
 
 bool Player::PressMove() {
-	if (Novice::CheckHitKey(DIK_A)|| Novice::CheckHitKey(DIK_D)) {
+	if (Novice::CheckHitKey(DIK_A) || Novice::CheckHitKey(DIK_D)) {
 		return true;
 	}
 	else {
@@ -90,14 +90,14 @@ void Player::Move(const char* keys, const char* preKeys, Vector2 speed, Pads* pa
 		{
 			if (isRight_)
 			{
-				if (keys[DIK_D] && !preKeys[DIK_D]) {//二回Dキーを押した時
+				if (keys[DIK_D] && !preKeys[DIK_D] || static_cast<float>(*pad->Lx()) > 0 && !(preLx_ > 0)) {//二回Dキーを押した時
 					isPressDash_ = false;
 					isDash_ = true;
 				}
 			}
 			else
 			{
-				if (keys[DIK_A] && !preKeys[DIK_A]) {//二回Aキーを押した時
+				if (keys[DIK_A] && !preKeys[DIK_A] || static_cast<float>(*pad->Lx()) < -1 && !(preLx_ < 0)) {//二回Aキーを押した時
 					isPressDash_ = false;
 					isDash_ = true;
 				}
@@ -112,7 +112,7 @@ void Player::Move(const char* keys, const char* preKeys, Vector2 speed, Pads* pa
 			if (dashDuration_ <= dashCoolTimerMax_ / 2)
 			{
 				pos_.x += (speed.x - dashDuration_ / 15) * 3;
-				if (dashDuration_ >= 24 && (keys[DIK_A] || keys[DIK_D]))
+				if (dashDuration_ >= 24 && (keys[DIK_A] || keys[DIK_D] || *pad->Lx() > 1 || *pad->Lx() < -1))
 				{
 					dashDuration_ = 0;
 					isDash_ = false;
@@ -132,7 +132,7 @@ void Player::Move(const char* keys, const char* preKeys, Vector2 speed, Pads* pa
 			if (dashDuration_ <= dashCoolTimerMax_ / 2)
 			{
 				pos_.x -= (speed.x - dashDuration_ / 15) * 3;
-				if (dashDuration_ >= 24 && (keys[DIK_A] || keys[DIK_D]))
+				if (dashDuration_ >= 24 && (keys[DIK_A] || keys[DIK_D] || *pad->Lx() > 1 || *pad->Lx() < -1))
 				{
 					dashDuration_ = 0;
 					isDash_ = false;
@@ -172,14 +172,25 @@ void Player::Move(const char* keys, const char* preKeys, Vector2 speed, Pads* pa
 			isPressDash_ = true;
 		}
 	}
+	if (*pad->Lx() > 0 && dashDuration_ <= 0) {
+		if (!(preLx_ > 0))
+		{
+			isRight_ = true;
+			isPressDash_ = true;
+		}
+	}
+	if (*pad->Lx() < 0 && dashDuration_ <= 0) {
+		if (!(preLx_ < 0))
+		{
+			isRight_ = false;
+			isPressDash_ = true;
+		}
+	}
 
+	preLx_ = *pad->Lx();
 	InputDevice::GetAnalogInputLeft(pad->Lx(), pad->Ly());//Lスティックが入力された時の値を返す関数
 	speed.x *= static_cast<float>(*pad->Lx()) / 32768;
 	pos_.x += speed.x;
-
-	if (keys[DIK_S]) {
-		//足場を降りる処理
-	}
 }
 
 void Player::ClampX(float minX, float maxX)
@@ -332,6 +343,16 @@ float Player::DashCoolTimerMax()
 int Player::AttackFrame()
 {
 	return attackFrame_;
+}
+
+int Player::GameOverFrame()
+{
+	gameOverFrame_ += 0.5f;
+	if (gameOverFrame_ >= 59)
+	{
+		gameOverFrame_ = 59;
+	}
+	return static_cast<int>(gameOverFrame_);
 }
 
 bool Player::isRight() {
