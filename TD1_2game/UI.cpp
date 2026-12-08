@@ -209,7 +209,7 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 	if (nowHpRatio < prevBossHpRatio_) {
 		float lostRatio = prevBossHpRatio_ - nowHpRatio;
 		grayRatio_ += lostRatio;
-
+		allLostHp -= lostRatio;
 		grayWaitFrames_ = 120; // 2秒待つ（60fps想定。1.5秒なら90、3秒なら180）
 	}
 	prevBossHpRatio_ = nowHpRatio;
@@ -221,20 +221,24 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 		else {
 			float shrinkSpeed = 0.004f; // 1フレームで減らす量（速さはここで調整）
 			grayRatio_ -= shrinkSpeed;
-			allLostHp += shrinkSpeed;
+
 			if (grayRatio_ < 0.0f) {
 				grayRatio_ = 0.0f;
 			}
 		}
 	}
 
-	float totalRatio = nowHpRatio + grayRatio_;
-	if (totalRatio > 1.0f) { totalRatio = 1.0f; }
-	if (totalRatio < 0.0f) { totalRatio = 0.0f; }
+	float totalGrayRatio = nowHpRatio + grayRatio_;
+	float totalRadRatio = nowHpRatio + allLostHp;
+	
+	if (totalGrayRatio > 1.0f) { totalGrayRatio = 1.0f; }
+	if (totalGrayRatio < 0.0f) { totalGrayRatio = 0.0f; }
+	if (totalRadRatio > 1.0f) { totalRadRatio = 1.0f; }
+	if (totalRadRatio < 0.0f) { totalRadRatio = 0.0f; }
 
 	// 画面上の描画幅と、画像側の切り取り幅を「同じ totalRatio」で揃える（これで赤がぐにゅ〜ンと歪まない）
-	const float innerMaxW = bossBarSize_.x - 44.0f;
-	const float drawWidth = innerMaxW * totalRatio;/*
+	const float innerMaxW = bossBarSize_.x;
+	const float drawWidth = innerMaxW * totalGrayRatio;/*
 	const int srcW = static_cast<int>((bossBarSize_.x - 44.0f) * totalRatio);*/
 
 	// 切り取り開始位置（srcX）：灰色が残っている間だけ右へずらして灰色側を見せる
@@ -301,9 +305,9 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 
 	if (scenes == FIRSTBOSS) {
 		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
-		rightTop = { leftTop.x + bossBarSize_.x - 44	,leftTop.y };
+		rightTop = { leftTop.x + bossBarSize_.x - 24	,leftTop.y };
 		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x + bossBarSize_.x - 44	,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x - 24	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(//空き（黒いところ）
 			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
@@ -311,28 +315,15 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 			static_cast<int>(leftBottom.x + 0), static_cast<int>(leftBottom.y),
 			static_cast<int>(rightBottom.x + 0), static_cast<int>(rightBottom.y),
 			static_cast<int>(0), 0,
-			static_cast<int>(bossBarSize_.x), static_cast<int>(bossBarSize_.y),
+			static_cast<int>(bossBarSize_.x / 4), static_cast<int>(bossBarSize_.y),
 			bossHPConsumptionGageUIGraphHandle_, 0xffffffff
 		);
-		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
-		rightTop = { leftTop.x + drawWidth	,leftTop.y };
-		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x + drawWidth	,leftTop.y + bossBarSize_.y };
 
-		Novice::DrawQuad(//赤:残り体力
-			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
-			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
-			static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
-			static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
-			0, 0,
-			static_cast<int>(bossBarSize_.x), static_cast<int>(bossBarSize_.y),
-			bossHPRedGageUIGraphHandle_, 0xffffffff
-		);
 
 		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
-		rightTop = { leftTop.x - allLostHp	,leftTop.y };
+		rightTop = { leftTop.x + drawWidth - 24 	,leftTop.y };
 		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x - allLostHp	,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + drawWidth - 24	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(//明るめの灰色:遅れて削れる体力
 			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
@@ -340,15 +331,29 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 			static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
 			static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
 			0, 0,
-			static_cast<int>(bossBarSize_.x), static_cast<int>(bossBarSize_.y),
+			static_cast<int>(bossBarSize_.x / 200), static_cast<int>(bossBarSize_.y),
 			bossHPGrayGageUIGraphHandle_, 0xffffffff
 		);
 
+		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x  * totalRadRatio - 24		,leftTop.y };
+		leftBottom = { leftTop.x											,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x  * totalRadRatio - 24	,leftTop.y + bossBarSize_.y };
 
-		leftTop = { bossHPFramePos_.x ,bossHPFramePos_.y };
-		rightTop = { leftTop.x + bossBarSize_.x 	,leftTop.y };
+		Novice::DrawQuad(//赤:残り体力
+			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+			0, 0,
+			static_cast<int>(bossBarSize_.x/200), static_cast<int>(bossBarSize_.y),
+			bossHPRedGageUIGraphHandle_, 0xffffffff
+		);
+
+		leftTop = { bossHPFramePos_.x  ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x +24	,leftTop.y };
 		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x + bossBarSize_.x 	,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x + 24 	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
 			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
@@ -360,24 +365,56 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 		);
 	}
 	else if (scenes == SECONDBOSS) {
-		/*leftTop = { bossHPFramePos_.x - 24 ,bossHPFramePos_.y };
-		rightTop = { leftTop.x + bossBarSize_.x 	,leftTop.y };
+		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x - 24	,leftTop.y };
 		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x + bossBarSize_.x 	,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x - 24	,leftTop.y + bossBarSize_.y };
 
-		Novice::DrawQuad(static_cast<int>(leftTop.x + 0), static_cast<int>(leftTop.y),
-			static_cast<int>(rightTop.x + 0), static_cast<int>(rightTop.y),
+		Novice::DrawQuad(//空き（黒いところ）
+			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
 			static_cast<int>(leftBottom.x + 0), static_cast<int>(leftBottom.y),
 			static_cast<int>(rightBottom.x + 0), static_cast<int>(rightBottom.y),
-			static_cast<int>(bossBarSize_.x * (1 - Cloud->Hp() / Cloud->MaxHp())), 0,
-			static_cast<int>(bossBarSize_.x), static_cast<int>(bossBarSize_.y),
-			bossHPGageUIGraphHandle_, 0xffffffff
-		);*/
+			static_cast<int>(0), 0,
+			static_cast<int>(bossBarSize_.x / 4), static_cast<int>(bossBarSize_.y),
+			bossHPConsumptionGageUIGraphHandle_, 0xffffffff
+		);
 
-		leftTop = { bossHPFramePos_.x ,bossHPFramePos_.y };
-		rightTop = { leftTop.x + bossBarSize_.x 	,leftTop.y };
+
+		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + drawWidth - 24 	,leftTop.y };
 		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x + bossBarSize_.x 	,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + drawWidth - 24	,leftTop.y + bossBarSize_.y };
+
+		Novice::DrawQuad(//明るめの灰色:遅れて削れる体力
+			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+			0, 0,
+			static_cast<int>(bossBarSize_.x / 200), static_cast<int>(bossBarSize_.y),
+			bossHPGrayGageUIGraphHandle_, 0xffffffff
+		);
+
+		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x * totalRadRatio - 24		,leftTop.y };
+		leftBottom = { leftTop.x											,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x * totalRadRatio - 24	,leftTop.y + bossBarSize_.y };
+
+		Novice::DrawQuad(//赤:残り体力
+			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+			0, 0,
+			static_cast<int>(bossBarSize_.x / 200), static_cast<int>(bossBarSize_.y),
+			bossHPRedGageUIGraphHandle_, 0xffffffff
+		);
+
+		leftTop = { bossHPFramePos_.x  ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x + 24	,leftTop.y };
+		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x + 24 	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
 			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
@@ -389,24 +426,56 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 		);
 	}
 	else if (scenes == THIRDBOSS) {
-		/*leftTop = { bossHPFramePos_.x - 24 ,bossHPFramePos_.y };
-		rightTop = { leftTop.x + bossBarSize_.x 	,leftTop.y };
+		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x - 24	,leftTop.y };
 		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x + bossBarSize_.x 	,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x - 24	,leftTop.y + bossBarSize_.y };
 
-		Novice::DrawQuad(static_cast<int>(leftTop.x + 0), static_cast<int>(leftTop.y),
-			static_cast<int>(rightTop.x + 0), static_cast<int>(rightTop.y),
+		Novice::DrawQuad(//空き（黒いところ）
+			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
 			static_cast<int>(leftBottom.x + 0), static_cast<int>(leftBottom.y),
 			static_cast<int>(rightBottom.x + 0), static_cast<int>(rightBottom.y),
-			static_cast<int>(bossBarSize_.x * (1 - Centipede->Hp() / Centipede->MaxHp())), 0,
-			static_cast<int>(bossBarSize_.x), static_cast<int>(bossBarSize_.y),
-			bossHPGageUIGraphHandle_, 0xffffffff
-		);*/
+			static_cast<int>(0), 0,
+			static_cast<int>(bossBarSize_.x / 4), static_cast<int>(bossBarSize_.y),
+			bossHPConsumptionGageUIGraphHandle_, 0xffffffff
+		);
 
-		leftTop = { bossHPFramePos_.x ,bossHPFramePos_.y };
-		rightTop = { leftTop.x + bossBarSize_.x 	,leftTop.y };
+
+		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + drawWidth - 24 	,leftTop.y };
 		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x + bossBarSize_.x 	,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + drawWidth - 24	,leftTop.y + bossBarSize_.y };
+
+		Novice::DrawQuad(//明るめの灰色:遅れて削れる体力
+			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+			0, 0,
+			static_cast<int>(bossBarSize_.x / 200), static_cast<int>(bossBarSize_.y),
+			bossHPGrayGageUIGraphHandle_, 0xffffffff
+		);
+
+		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x * totalRadRatio - 24		,leftTop.y };
+		leftBottom = { leftTop.x											,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x * totalRadRatio - 24	,leftTop.y + bossBarSize_.y };
+
+		Novice::DrawQuad(//赤:残り体力
+			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+			0, 0,
+			static_cast<int>(bossBarSize_.x / 200), static_cast<int>(bossBarSize_.y),
+			bossHPRedGageUIGraphHandle_, 0xffffffff
+		);
+
+		leftTop = { bossHPFramePos_.x  ,bossHPFramePos_.y };
+		rightTop = { leftTop.x + bossBarSize_.x + 24	,leftTop.y };
+		leftBottom = { leftTop.x			,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x + 24 	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
 			static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),

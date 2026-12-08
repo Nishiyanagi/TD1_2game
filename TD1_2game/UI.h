@@ -68,7 +68,7 @@ private:
 	Vector2 DKeyPos_{  };//Bキー位置
 	Vector2 SpaceKeyPos_{  };//Spaceキー位置
 	Vector2 MousePos_{  };//MouseUI位置
-	Vector2 bossHPFramePos_{200.0f,30.0f};//BossHP位置
+	Vector2 bossHPFramePos_{160.0f,30.0f};//BossHP位置
 	Vector2 playerHPFramePos_{ 20.0f,996.0f };//playerHP位置
 	Vector2 boltFramePos_{ 20.0f,932.0f };//boltHP位置
 	
