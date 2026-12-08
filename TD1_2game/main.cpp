@@ -749,7 +749,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// ジャンプ
 				player->Jump(inputKeys, inputPreKeys, *player->Velocity());
 				// 移動
-				player->Move(inputKeys, *player->Velocity(), pad);
+				player->Move(inputKeys, inputPreKeys, *player->Velocity(), pad);
 			}
 
 			pad->Input();
