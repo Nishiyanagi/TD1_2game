@@ -79,11 +79,14 @@ private:
 	Vector2 boltBarSize_{256.0f,64.0f};//バーの大きさ
 
 	
-	float grayRatio_ = 0.0f;// 灰色分の残り割合（ダメージを受けた分だけ増えて数秒後に 0 まで減っていく）
+	float grayBossRatio_ = 0.0f;// 灰色分の残り割合（ダメージを受けた分だけ増えて数秒後に 0 まで減っていく）
+	float grayPlayerRatio_ = 0.0f;// 灰色分の残り割合（ダメージを受けた分だけ増えて数秒後に 0 まで減っていく）
 	
-	int grayWaitFrames_ = 0;// 数秒待つための残りフレーム数
+	int grayBossWaitFrames_ = 0;// 数秒待つための残りフレーム数
+	int grayPlayerWaitFrames_ = 0;// 数秒待つための残りフレーム数
 	
 	float prevBossHpRatio_ = 1.0f;// 前のフレームのボスHP割合
+	float prevPlayerHpRatio_ = 1.0f;// 前のフレームのプレイヤーHP割合
 
 	int controllerUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/ControllerUI.png") };
 	int KeyBoadUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/KeyBoadUI.png") };
@@ -97,7 +100,9 @@ private:
 	int bossHPConsumptionGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/BossHPGageBlack.png") };
 	
 	int playerHPBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerHP.png") };
-	int playerHPGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerHPBar.png") };
+	int playerHPGreenGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerGreenHPBar.png") };
+	int playerHPGrayGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerGrayHPBar.png") };
+	int playerHPBlackGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerBlackHPBar.png") };
 	
 	int boltBoomeranBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/boltFrame.png") };
 	int boltBoomeranGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/boltCharge.png") };

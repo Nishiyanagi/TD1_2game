@@ -202,61 +202,144 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 		(scenes == SECONDBOSS) ? Cloud->MaxHp() :
 		Centipede->MaxHp();
 
-	// 割合計算と 0.0f～1.0f の範囲制限
-	float	nowHpRatio = (bossMaxHp > 0.0f) ? (bossHp / bossMaxHp) : 0.0f;
-	nowHpRatio = (nowHpRatio < 0.0f) ? 0.0f : (nowHpRatio > 1.0f) ? 1.0f : nowHpRatio;
-	float allLostHp = 0;
-	if (nowHpRatio < prevBossHpRatio_) {
-		float lostRatio = prevBossHpRatio_ - nowHpRatio;
-		grayRatio_ += lostRatio;
-		allLostHp -= lostRatio;
-		grayWaitFrames_ = 120; // 2秒待つ（60fps想定。1.5秒なら90、3秒なら180）
-	}
-	prevBossHpRatio_ = nowHpRatio;
 
-	if (grayRatio_ > 0.0f) {
-		if (grayWaitFrames_ > 0) {
-			grayWaitFrames_--; // まだ数秒の待ち時間中
+	// 割合計算と 0.0f～1.0f の範囲制限
+	float	nowBossHpRatio = (bossMaxHp > 0.0f) ? (bossHp / bossMaxHp) : 0.0f;
+	nowBossHpRatio = (nowBossHpRatio < 0.0f) ? 0.0f : (nowBossHpRatio > 1.0f) ? 1.0f : nowBossHpRatio;
+	float allLostBossHp = 0;
+	if (nowBossHpRatio < prevBossHpRatio_) {
+		float lostRatio = prevBossHpRatio_ - nowBossHpRatio;
+		grayBossRatio_ += lostRatio;
+		allLostBossHp -= lostRatio;
+		grayBossWaitFrames_ = 120; // 2秒待つ（60fps想定。1.5秒なら90、3秒なら180）
+	}
+	prevBossHpRatio_ = nowBossHpRatio;
+
+	if (grayBossRatio_ > 0.0f) {
+		if (grayBossWaitFrames_ > 0) {
+			grayBossWaitFrames_--; // まだ数秒の待ち時間中
 		}
 		else {
 			float shrinkSpeed = 0.004f; // 1フレームで減らす量（速さはここで調整）
-			grayRatio_ -= shrinkSpeed;
+			grayBossRatio_ -= shrinkSpeed;
 
-			if (grayRatio_ < 0.0f) {
-				grayRatio_ = 0.0f;
+			if (grayBossRatio_ < 0.0f) {
+				grayBossRatio_ = 0.0f;
 			}
 		}
 	}
 
-	float totalGrayRatio = nowHpRatio + grayRatio_;
-	float totalRadRatio = nowHpRatio + allLostHp;
+	float totalBossGrayRatio = nowBossHpRatio + grayBossRatio_;
+	float totalBossRadRatio = nowBossHpRatio + allLostBossHp;
 	
-	if (totalGrayRatio > 1.0f) { totalGrayRatio = 1.0f; }
-	if (totalGrayRatio < 0.0f) { totalGrayRatio = 0.0f; }
-	if (totalRadRatio > 1.0f) { totalRadRatio = 1.0f; }
-	if (totalRadRatio < 0.0f) { totalRadRatio = 0.0f; }
+	if (totalBossGrayRatio > 1.0f) { totalBossGrayRatio = 1.0f; }
+	if (totalBossGrayRatio < 0.0f) { totalBossGrayRatio = 0.0f; }
+	if (totalBossRadRatio > 1.0f) { totalBossRadRatio = 1.0f; }
+	if (totalBossRadRatio < 0.0f) { totalBossRadRatio = 0.0f; }
 
 	// 画面上の描画幅と、画像側の切り取り幅を「同じ totalRatio」で揃える（これで赤がぐにゅ〜ンと歪まない）
 	const float innerMaxW = bossBarSize_.x;
-	const float drawWidth = innerMaxW * totalGrayRatio;/*
+	const float drawWidth = innerMaxW * totalBossGrayRatio;/*
+	const int srcW = static_cast<int>((bossBarSize_.x - 44.0f) * totalRatio);*/
+	
+	const float playerHp = player->HP();
+
+	const float playerMaxHp = player->HPMax();
+
+	float	nowPlayerHpRatio = (playerMaxHp > 0.0f) ? (playerHp / playerMaxHp) : 0.0f;
+	nowPlayerHpRatio = (nowPlayerHpRatio < 0.0f) ? 0.0f : (nowPlayerHpRatio > 1.0f) ? 1.0f : nowPlayerHpRatio;
+	float allLostPlayerHp = 0;
+	
+	if (nowPlayerHpRatio < prevPlayerHpRatio_) {
+		float lostRatio = prevPlayerHpRatio_ - nowPlayerHpRatio;
+		grayPlayerRatio_ += lostRatio;
+		allLostPlayerHp -= lostRatio;
+		grayPlayerWaitFrames_ = 120; // 2秒待つ（60fps想定。1.5秒なら90、3秒なら180）
+	}
+	prevPlayerHpRatio_ = nowPlayerHpRatio;
+
+	if (grayPlayerRatio_ > 0.0f) {
+		if (grayPlayerWaitFrames_ > 0) {
+			grayPlayerWaitFrames_--; // まだ数秒の待ち時間中
+		}
+		else {
+			float shrinkSpeed = 0.004f; // 1フレームで減らす量（速さはここで調整）
+			grayPlayerRatio_ -= shrinkSpeed;
+
+			if (grayPlayerRatio_ < 0.0f) {
+				grayPlayerRatio_ = 0.0f;
+			}
+		}
+	}
+
+	float totalPlayerGrayRatio = nowPlayerHpRatio + grayPlayerRatio_;
+	float totalPlayerRadRatio = nowPlayerHpRatio + allLostPlayerHp;
+
+	if (totalPlayerGrayRatio > 1.0f) { totalPlayerGrayRatio = 1.0f; }
+	if (totalPlayerGrayRatio < 0.0f) { totalPlayerGrayRatio = 0.0f; }
+	if (totalPlayerRadRatio > 1.0f) { totalPlayerRadRatio = 1.0f; }
+	if (totalPlayerRadRatio < 0.0f) { totalPlayerRadRatio = 0.0f; }
+
+	// 画面上の描画幅と、画像側の切り取り幅を「同じ totalRatio」で揃える（これで赤がぐにゅ〜ンと歪まない）
+	const float innerPlayerMaxW = playerBarSize_.x;
+	const float drawPlayerWidth = innerPlayerMaxW * totalPlayerGrayRatio;/*
 	const int srcW = static_cast<int>((bossBarSize_.x - 44.0f) * totalRatio);*/
 
-	// 切り取り開始位置（srcX）：灰色が残っている間だけ右へずらして灰色側を見せる
-	int srcX = static_cast<int>(bossBarSize_.x * grayRatio_);
-	if (srcX < 0) { srcX = 0; }
-
+	
 	Vector2 leftTop = { playerHPFramePos_.x ,playerHPFramePos_.y };
 	Vector2 rightTop = { leftTop.x + playerBarSize_.x - 6	,leftTop.y };
-	Vector2 leftBottom = { leftTop.x			,leftTop.y + playerBarSize_.y };
+	Vector2 leftBottom = { leftTop.x						,leftTop.y + playerBarSize_.y };
 	Vector2 rightBottom = { leftTop.x + playerBarSize_.x - 6	,leftTop.y + playerBarSize_.y };
 
 	Novice::DrawQuad(static_cast<int>(leftTop.x + 6), static_cast<int>(leftTop.y),
 		static_cast<int>(rightTop.x + 6), static_cast<int>(rightTop.y),
 		static_cast<int>(leftBottom.x + 6), static_cast<int>(leftBottom.y),
 		static_cast<int>(rightBottom.x + 6), static_cast<int>(rightBottom.y),
-		static_cast<int>(playerBarSize_.x * (1 - player->HP() / player->HPMax())), 0,
+		static_cast<int>(0), 0,
 		static_cast<int>(playerBarSize_.x - 6), static_cast<int>(playerBarSize_.y),
-		playerHPGageUIGraphHandle_, 0xffffffff
+		playerHPBlackGageUIGraphHandle_, 0xffffffff
+	);
+	leftTop = { playerHPFramePos_.x ,playerHPFramePos_.y };
+	rightTop = { leftTop.x + playerBarSize_.x - 6		,leftTop.y };
+	leftBottom = { leftTop.x							,leftTop.y + playerBarSize_.y };
+	rightBottom = { leftTop.x + playerBarSize_.x - 6	,leftTop.y + playerBarSize_.y };
+
+	Novice::DrawQuad(static_cast<int>(leftTop.x + 6), static_cast<int>(leftTop.y),
+		static_cast<int>(rightTop.x + 6), static_cast<int>(rightTop.y),
+		static_cast<int>(leftBottom.x + 6), static_cast<int>(leftBottom.y),
+		static_cast<int>(rightBottom.x + 6), static_cast<int>(rightBottom.y),
+		static_cast<int>(0), 0,
+		static_cast<int>(playerBarSize_.x), static_cast<int>(playerBarSize_.y),
+		playerHPBlackGageUIGraphHandle_, 0xffffffff
+	);
+	leftTop = { playerHPFramePos_.x  ,playerHPFramePos_.y };
+	rightTop = { leftTop.x + drawPlayerWidth - 6 	,leftTop.y };
+	leftBottom = { leftTop.x						,leftTop.y + playerBarSize_.y };
+	rightBottom = { leftTop.x + drawPlayerWidth - 6	,leftTop.y + playerBarSize_.y };
+
+	Novice::DrawQuad(//明るめの灰色:遅れて削れる体力
+		static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+		static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+		static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+		static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+		0, 0,
+		static_cast<int>(playerBarSize_.x / 200), static_cast<int>(playerBarSize_.y),
+		playerHPGrayGageUIGraphHandle_, 0xffffffff
+	);
+
+	leftTop = { playerHPFramePos_.x  ,playerHPFramePos_.y };
+	rightTop = { leftTop.x + playerBarSize_.x * totalPlayerRadRatio - 6		,leftTop.y };
+	leftBottom = { leftTop.x												,leftTop.y + playerBarSize_.y };
+	rightBottom = { leftTop.x + playerBarSize_.x * totalPlayerRadRatio - 6	,leftTop.y + playerBarSize_.y };
+
+	Novice::DrawQuad(//赤:残り体力
+		static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+		static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+		static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+		static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+		0, 0,
+		static_cast<int>(playerBarSize_.x / 200), static_cast<int>(playerBarSize_.y),
+		playerHPGreenGageUIGraphHandle_, 0xffffffff
 	);
 	leftTop = { playerHPFramePos_.x ,playerHPFramePos_.y };
 	rightTop = { leftTop.x + playerBarSize_.x	,leftTop.y };
@@ -336,9 +419,9 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 		);
 
 		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
-		rightTop = { leftTop.x + bossBarSize_.x  * totalRadRatio - 24		,leftTop.y };
+		rightTop = { leftTop.x + bossBarSize_.x  * totalBossRadRatio - 24		,leftTop.y };
 		leftBottom = { leftTop.x											,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x + bossBarSize_.x  * totalRadRatio - 24	,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x  * totalBossRadRatio - 24	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(//赤:残り体力
 			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
@@ -397,9 +480,9 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 		);
 
 		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
-		rightTop = { leftTop.x + bossBarSize_.x * totalRadRatio - 24		,leftTop.y };
+		rightTop = { leftTop.x + bossBarSize_.x * totalBossRadRatio - 24		,leftTop.y };
 		leftBottom = { leftTop.x											,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x + bossBarSize_.x * totalRadRatio - 24	,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x * totalBossRadRatio - 24	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(//赤:残り体力
 			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
@@ -458,9 +541,9 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 		);
 
 		leftTop = { bossHPFramePos_.x + 24 ,bossHPFramePos_.y };
-		rightTop = { leftTop.x + bossBarSize_.x * totalRadRatio - 24		,leftTop.y };
+		rightTop = { leftTop.x + bossBarSize_.x * totalBossRadRatio - 24		,leftTop.y };
 		leftBottom = { leftTop.x											,leftTop.y + bossBarSize_.y };
-		rightBottom = { leftTop.x + bossBarSize_.x * totalRadRatio - 24	,leftTop.y + bossBarSize_.y };
+		rightBottom = { leftTop.x + bossBarSize_.x * totalBossRadRatio - 24	,leftTop.y + bossBarSize_.y };
 
 		Novice::DrawQuad(//赤:残り体力
 			static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
