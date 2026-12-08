@@ -560,7 +560,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	TitleMenu titleMenu;
 	titleMenu.Init(titleMenuTexture, kTitleMenuFrameWidth, kTitleMenuFrameHeight, &sound);
 	bool prevTitleMenuReady = false;   // 前のフレームで、メニューが出ていたか
-	
+
 	const int kTitleChargedFrames = 1000000000;              // タイトルでの帯電の長さ(切れないように、とても長くする)
 
 	// ステージを始める準備(stage: 0 = 1ステージ目 / 1 = 2ステージ目 / 2 = 3ステージ目)
@@ -628,7 +628,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		cameraZoom = 1.0f;
 		resultMenu.Reset();
 
-	};
+		};
 
 
 
@@ -685,7 +685,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	/*int controllerPushUIGraphHandle = Novice::LoadTexture("./");
 	int controllerOffUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOffUI.png");
 	int controllerOnUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOnUI.png");*/
-	
+
 	float damagedTimer = 0;//ダメージ当たった瞬間に0にする
 	float UIsDamage = 0;//ダメージ回収変数
 
@@ -735,7 +735,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (frameCount == FPS) {
 					frameCount = 0;
 				}
-			}			
+			}
 
 			titleEffect.Update();
 
@@ -830,7 +830,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 			}
 
-			if(isTitleLightUp) {
+			if (isTitleLightUp) {
 				sound.PlayBGM(BGM::Title);
 			}
 
@@ -854,7 +854,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (titleAction != preTitleAction) {
 					sound.PlaySE(SE::CursorMovement); // カーソルが移動した音
 				}
-					
+
 
 
 			}
@@ -912,7 +912,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					DrawWorldRotatedBox(*camera, titleWeaponCenter, weapon->Size(), rotateTheta, weaponNomalTexture, 1, frameCount, actorTint);
 				}
 			}
-			
+
 			titleEffect.SetLogoLitColor(0xfff352);
 
 			// 光(発電機・帯電したブーメラン・ロゴ)とフラッシュ
@@ -955,11 +955,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				sound.PlaySE(SE::Decision);
 				nextScene = static_cast<SceneType>(SCENE_STAGE1 + selectedStage);
 			}
-			
+
 			///
 			/// 描画処理
 			///
-			
+
 			Novice::DrawSprite(0, 0, stageSelectBackground, 1.0f, 1.0f, 0.0f, WHITE);
 			Novice::DrawSprite(0, 0, stageSelectTexture, 1.0f, 1.0f, 0.0f, WHITE);
 			Novice::DrawSprite(320 + selectedStage * 500, 0, stageSelectArrow, 1.0f, 1.0f, 0.0f, WHITE);
@@ -1093,7 +1093,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				sound.PlayBGM(BGM::Boss2);
 			}
 			else if (enableCentipede) {
-				sound.PlayBGM(BGM::Boss3 );
+				sound.PlayBGM(BGM::Boss3);
 			}
 
 
@@ -1135,7 +1135,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// ビームを受けている間は、ジャンプも移動もできない(ブーメランは投げられるので、起点を壊して抜け出せる)
 			if (isPlaying && !playerHeld) {
 				player->Jump(inputKeys, inputPreKeys, *player->Velocity());
-				player->Move(inputKeys,inputPreKeys, *player->Velocity(), pad);
+				player->Move(inputKeys, inputPreKeys, *player->Velocity(), pad);
 			}
 			pad->Input();
 
@@ -1263,7 +1263,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				{
 					float beamDamage = 0.0f;
 					playerHeld = enableSpark && enemyspark->HitsPlayerWithBeam(playerRect, beamDamage);
-					if (beamDamage > 0.0f) { 
+					if (beamDamage > 0.0f) {
 						player->Damage(beamDamage);
 						sound.PlaySE(SE::PlayerDamage, 0.1f);
 						effect.SpawnHitParticles(particleTexture, playerCenter.x, playerCenter.y, 8, 8, 60, 0xfff352FF);
@@ -1274,7 +1274,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (enableCentipede) {
 					float bigBeamDamage = 0.0f;
 					enemycentipede->HitsPlayerWithBigBeam(playerRect, bigBeamDamage);
-					if (bigBeamDamage > 0.0f) { 
+					if (bigBeamDamage > 0.0f) {
 						player->Damage(bigBeamDamage);
 						sound.PlaySE(SE::PlayerDamage, 0.1f);
 						effect.SpawnHitParticles(particleTexture, playerCenter.x, playerCenter.y, 8, 8, 60, 0xfff352FF);
@@ -1313,21 +1313,23 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 							bodyPos.x + enemycloud->Size().x * 0.5f,
 							bodyPos.y - enemycloud->Size().y * 0.5f };
 
-					const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
-						? kWeaponDamage * kReturnDamageMultiplier
-						: static_cast<float>(kWeaponDamage));
-					enemycloud->Damage(damage);
-					damagedTimer = 0;
-					UIsDamage = damage;
-					sound.PlaySE(SE::EnemyDamage, 0.2f);
-					effect.SpawnHitParticles(particleTexture, enemyCenter.x, enemyCenter.y, 8, 8, 80, 0xba55d3FF);
-					// 一定確率でリジェネのアイテムが敵の位置に出る
-					if (Random::Chance(kDropChance)) {
-						drops.push_back(HealDrop(enemyCenter, 0));
+						const float damage = weapon->DamageMultiplier() * (weapon->IsReturning()
+							? kWeaponDamage * kReturnDamageMultiplier
+							: static_cast<float>(kWeaponDamage));
+						enemycloud->Damage(damage);
+						damagedTimer = 0;
+						UIsDamage = damage;
+						sound.PlaySE(SE::EnemyDamage, 0.2f);
+						effect.SpawnHitParticles(particleTexture, enemyCenter.x, enemyCenter.y, 8, 8, 60, 0xfffafaFF);
+						// 一定確率でリジェネのアイテムが敵の位置に出る
+						if (Random::Chance(kDropChance)) {
+							drops.push_back(HealDrop(enemyCenter, 0));
+							// 回復アイテムが出る音
+							sound.PlaySE(SE::HealingItem, 0.3f);
+						}
 					}
+
 				}
-				
-			}
 
 				// ---- 人型の敵 ----
 				if (enableSpark) {
@@ -1345,21 +1347,23 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						enemyspark->DamageHoming(weaponRect, boomerangPhaseId, damage);
 					}
 
-				// 本体: 重なった瞬間だけ
-				const bool overlapped = flying && IsHit(weaponRect, enemyspark->GetRect());
-				if (enemyspark->UpdateWeaponOverlap(overlapped)) {
-					const Vector2 enemyCenter = enemyspark->BodyCenter();
-					enemyspark->Damage(damage);
-					damagedTimer++;
-					UIsDamage = damage;
-					sound.PlaySE(SE::EnemyDamage, 0.2f);
-					effect.SpawnHitParticles(particleTexture, enemyCenter.x, enemyCenter.y, 8, 8, 60, 0xff3d3dFF);
-					if (Random::Chance(kDropChance)) {
-						drops.push_back(HealDrop(enemyCenter, 0));
+					// 本体: 重なった瞬間だけ
+					const bool overlapped = flying && IsHit(weaponRect, enemyspark->GetRect());
+					if (enemyspark->UpdateWeaponOverlap(overlapped)) {
+						const Vector2 enemyCenter = enemyspark->BodyCenter();
+						enemyspark->Damage(damage);
+						damagedTimer++;
+						UIsDamage = damage;
+						sound.PlaySE(SE::EnemyDamage, 0.2f);
+						effect.SpawnHitParticles(particleTexture, enemyCenter.x, enemyCenter.y, 8, 8, 60, 0xff3d3dFF);
+						if (Random::Chance(kDropChance)) {
+							drops.push_back(HealDrop(enemyCenter, 0));
+							// 回復アイテムが出る音
+							sound.PlaySE(SE::HealingItem, 0.3f);
+						}
 					}
+
 				}
-				
-			}
 
 				// ---- ムカデの敵 ----
 				if (enableCentipede) {
@@ -1374,22 +1378,24 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						enemycentipede->DefeatMinions(weaponRect);
 					}
 
-				// 本体(どこかの節に重なっていれば「重なっている」): 重なった瞬間だけ
-				Vector2 hitCenter{};
-				float damageRate = 0.0f;
-				const bool overlapped = flying && enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate);
-				if (enemycentipede->UpdateWeaponOverlap(overlapped)) {					
-					enemycentipede->Damage(damage * damageRate);
-					damagedTimer = 1;
-					UIsDamage = damage * damageRate;
-					sound.PlaySE(SE::EnemyDamage, 0.2f);
-					effect.SpawnHitParticles(particleTexture, hitCenter.x, hitCenter.y, 8, 8, 60, 0xe6b422FF);
-					if (Random::Chance(kDropChance)) {
-						drops.push_back(HealDrop(hitCenter, 0));
+					// 本体(どこかの節に重なっていれば「重なっている」): 重なった瞬間だけ
+					Vector2 hitCenter{};
+					float damageRate = 0.0f;
+					const bool overlapped = flying && enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate);
+					if (enemycentipede->UpdateWeaponOverlap(overlapped)) {
+						enemycentipede->Damage(damage * damageRate);
+						damagedTimer = 1;
+						UIsDamage = damage * damageRate;
+						sound.PlaySE(SE::EnemyDamage, 0.2f);
+						effect.SpawnHitParticles(particleTexture, hitCenter.x, hitCenter.y, 8, 8, 60, 0xe6b422FF);
+						if (Random::Chance(kDropChance)) {
+							drops.push_back(HealDrop(hitCenter, 0));
+							// 回復アイテムが出る音
+							sound.PlaySE(SE::HealingItem, 0.3f);
+						}
 					}
+
 				}
-				
-			}
 
 			}   // 演出中は、当たり判定をしない(ここまで)
 
@@ -1413,6 +1419,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (drop.IsActive() && IsHit(playerRect, drop.GetRect())) {
 					regen.AddStack();
 					drop.Collect();   // その時点でアイテムは消える
+					// 回復アイテムが出る音
+					sound.PlaySE(SE::Eat);
 				}
 			}
 			drops.erase(
@@ -1792,7 +1800,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 				resultMenu.Draw((kWindowWidth - ResultMenu::kFrameWidth) / 2, kDeadMenuY, menuAlpha);
 			}
-			
+
 			UI->Show();
 
 #ifdef _DEBUG
@@ -1864,7 +1872,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			///
 			if (menu.confirm) {
 				nextScene = SCENE_STAGE_SELECT;
-			}			
+			}
 			///
 			/// 描画処理
 			///

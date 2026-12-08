@@ -13,6 +13,7 @@ void Sound::Load()
 	seHandles_[static_cast<size_t>(SE::Boomerang)] = Novice::LoadAudio("./Resources/Sounds/SE/Player/boomerang.mp3");
 	seHandles_[static_cast<size_t>(SE::Jump)] = Novice::LoadAudio("./Resources/Sounds/SE/Player/jump.mp3");
 	seHandles_[static_cast<size_t>(SE::LandingJump)] = Novice::LoadAudio("./Resources/Sounds/SE/Player/landingJump.mp3");
+	seHandles_[static_cast<size_t>(SE::Eat)] = Novice::LoadAudio("./Resources/Sounds/SE/Player/eat.mp3");
 	// Enemy
 	seHandles_[static_cast<size_t>(SE::EnemyDamage)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/enemyDamage.mp3");
 	seHandles_[static_cast<size_t>(SE::BossBeam)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/bossBeam.mp3");
@@ -27,6 +28,7 @@ void Sound::Load()
 	seHandles_[static_cast<size_t>(SE::Boss3Charge)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Charge.mp3");
 	seHandles_[static_cast<size_t>(SE::Boss3BigBeam)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3BigBeam.mp3");
 	seHandles_[static_cast<size_t>(SE::Boss3Summon)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Summon.mp3");
+	seHandles_[static_cast<size_t>(SE::HealingItem)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/healingItem.mp3");
 	// Scene(音を用意したら、コメントを外す。Sound.h の SE にも名前を足す)
 	seHandles_[static_cast<size_t>(SE::StageClear)]		= Novice::LoadAudio("./Resources/Sounds/SE/Scene/Clear/stageClear.mp3");
 	seHandles_[static_cast<size_t>(SE::GameOver)]			= Novice::LoadAudio("./Resources/Sounds/SE/Scene/GameOver/gameOver1.mp3");
