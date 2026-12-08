@@ -38,11 +38,7 @@ Line* line = new Line(Vector2(0.0f, 0.0f), Vector2(kWorldWidth, 0.0f));
 
 Pads* pad = new Pads;
 
-
-static int IsTriggerButton(int stickNo, PadButton button);
-
 const char kWindowTitle[] = "1206_ボルターン";
-
 
 // ワールド座標の矩形(pos は左上・Y上向き)をカメラ越しに描画する
 static void DrawWorldBox(const Camera& camera, const Vector2& pos, const Vector2& size, const int graphHandle, const int images, int frameCount, bool isFlipx, unsigned int color, float scale = 1.0f)
@@ -479,20 +475,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #pragma region 敵の攻撃力
 
 	// ----EnemySpark----
-	const float kBoss1ShotDamage = 5.0f;
-	//const float kBoss1BeamDamage = 5.0f; これはEnemySpark.hで書いてある
-	const float kBoss1HomingDamage = 8.0f;
+	const float kBoss1ShotDamage = 5.0f;//単発弾のダメージ
+	//const float kBoss1BeamDamage = 5.0f;// これはEnemySpark.hで書いてある
+	const float kBoss1HomingDamage = 8.0f;//誘導弾のダメージ
 
 	// ----EnemyCloud----
-	const float kBoss2ShotDamage = 10.0f;
-	const float kBoss2OrbitDamage = 5.0f;
-	const float kBoss2ThunderDamage = 10.0f;
+	const float kBoss2ShotDamage = 10.0f;//単発弾のダメージ
+	const float kBoss2OrbitDamage = 5.0f;//ボールのダメージ
+	const float kBoss2ThunderDamage = 10.0f;//落雷のダメージ
 
 	// ----EnemyCentipede----
-	const float kBoss3DashDamage = 15.0f;
-	//const float kBoss3BigBeamDamage = 8.0f; これはEnemyCentipede.hで書いてある
-	const float kBoss3SummonDamage = 10.0f;
-	const float kBoss3BeamDamage = 10.0f;
+	const float kBoss3DashDamage = 15.0f;//ムカデの突進のダメージ
+	//const float kBoss3BigBeamDamage = 8.0f; デカビームのダメージ。これはEnemyCentipede.hで書いてある
+	const float kBoss3SummonDamage = 10.0f;//ムカデの雑魚敵のダメージ
+	const float kBoss3BeamDamage = 10.0f;//ムカデの単発弾のダメージ
 
 #pragma endregion
 
@@ -513,8 +509,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	UI = new UIs(Vector2(1600.0f, 960.0f), Vector2(32.0f, 32.0f));
 	// 回復(数値はここで調整)
-	//const int kFlaskCooldown = 600;       // 常備の回復のクールタイム(フレーム。600 = 10秒)
-	//const float kFlaskAmount = 20.0f;     // 常備の回復の回復量
 	const int kRegenFrames = 300;         // リジェネ1個分の持続時間(フレーム。300 = 5秒)
 	const int kRegenTickInterval = 60;    // 何フレームに一回回復するか(60 = 1秒に一回)
 	const float kRegenTickAmount = 1.0f;  // 一回の回復量(1個分の合計 = 回復する回数 × この値)
@@ -862,8 +856,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			// プレイヤー(暗いときは、少し暗い色で描く)
 			const unsigned int actorTint = titleEffect.ActorTint();
-			if (weapon->IsFlying()) {//攻撃時
-				DrawWorldBox(*camera, player->Pos(), player->Size(), playerAttackTexture, 3, frameCount, player->isRight(), actorTint);
+			if (player->isAttack()) {//攻撃時
+				DrawWorldBox(*camera, player->Pos(), player->Size(), playerAttackTexture, 4, player->AttackFrame(), player->isRight(), actorTint);
 			}
 			else if (player->isJump()) {//ジャンプ時
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerJumpTexture, 4, frameCount, player->isRight(), actorTint);
