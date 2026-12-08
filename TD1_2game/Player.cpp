@@ -44,7 +44,7 @@ void Player::Jump(const char* keys, const char* preKeys, Vector2& speed) {
 	// ジャンプの入力: 上向きの初速を与えるだけ。動かすのは UpdateGravity
 	if ((keys[DIK_SPACE] && !preKeys[DIK_SPACE] || InputDevice::IsTriggerButton(kPadButton10)) /*&& !Player::Defence()*/) {
 		jumpCount_++;
-		speed.y = 10.0f * (1.0f - jumpCount_ / 15);
+		speed.y = 10.0f * (1.0f - jumpCount_ / 20);
 
 		isJump_ = true;
 	}
@@ -77,14 +77,100 @@ void Player::UpdateGravity() {
 	}
 }
 
-void Player::Move(const char* keys, Vector2 speed, Pads* pad) {
-	if (keys[DIK_D]) {
+void Player::Move(const char* keys, const char* preKeys, Vector2 speed, Pads* pad) {
+	if (isPressDash_ && dashDuration_ <= 0 && !isDashCoolTime_)
+	{
+		dashTimer_++;
+		if (dashTimer_ >= 15)
+		{
+			dashTimer_ = 0;
+			isPressDash_ = false;
+		}
+		else
+		{
+			if (isRight_)
+			{
+				if (keys[DIK_D] && !preKeys[DIK_D]) {//二回Dキーを押した時
+					isPressDash_ = false;
+					isDash_ = true;
+				}
+			}
+			else
+			{
+				if (keys[DIK_A] && !preKeys[DIK_A]) {//二回Aキーを押した時
+					isPressDash_ = false;
+					isDash_ = true;
+				}
+			}
+		}
+	}
+	if (isDash_)//ダッシュ中
+	{
+		if (isRight_)
+		{
+			dashDuration_++;
+			if (dashDuration_ <= dashCoolTimerMax_ / 2)
+			{
+				pos_.x += (speed.x - dashDuration_ / 15) * 3;
+				if (dashDuration_ >= 24 && (keys[DIK_A] || keys[DIK_D]))
+				{
+					dashDuration_ = 0;
+					isDash_ = false;
+					isDashCoolTime_ = true;
+				}
+			}
+			else
+			{
+				dashDuration_ = 0;
+				isDash_ = false;
+				isDashCoolTime_ = true;
+			}
+		}
+		else
+		{
+			dashDuration_++;
+			if (dashDuration_ <= dashCoolTimerMax_ / 2)
+			{
+				pos_.x -= (speed.x - dashDuration_ / 15) * 3;
+				if (dashDuration_ >= 24 && (keys[DIK_A] || keys[DIK_D]))
+				{
+					dashDuration_ = 0;
+					isDash_ = false;
+					isDashCoolTime_ = true;
+				}
+			}
+			else
+			{
+				dashDuration_ = 0;
+				isDash_ = false;
+				isDashCoolTime_ = true;
+			}
+		}
+	}
+	if (isDashCoolTime_)
+	{
+		dashCoolTimer_++;
+		if (dashCoolTimer_ >= dashCoolTimerMax_)
+		{
+			dashCoolTimer_ = 0;
+			isDashCoolTime_ = false;
+		}
+	}
+	if (keys[DIK_D] && dashDuration_ <= 0) {
 		pos_.x += speed.x;
 		isRight_ = true;
+		if (!preKeys[DIK_D])
+		{
+			isPressDash_ = true;
+		}
 	}
-	if (keys[DIK_A]) {
+	if (keys[DIK_A] && dashDuration_ <= 0) {
 		pos_.x -= speed.x;
 		isRight_ = false;
+		if (!preKeys[DIK_A])
+		{
+			isPressDash_ = true;
+		}
 	}
 
 	InputDevice::GetAnalogInputLeft(pad->Lx(), pad->Ly());//Lスティックが入力された時の値を返す関数
@@ -210,6 +296,16 @@ float  Player::HP() {//HP確認
 }
 float  Player::HPMax() {//HP確認
 	return maxHp_;
+}
+
+float Player::DashCoolTimer_()
+{
+	return dashCoolTimer_;
+}
+
+float Player::DashCoolTimerMax_()
+{
+	return dashCoolTimerMax_;
 }
 
 bool Player::isRight() {

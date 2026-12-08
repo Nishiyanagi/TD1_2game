@@ -450,18 +450,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// ----EnemySpark----
 	const float kBoss1ShotDamage = 5.0f;
 	//const float kBoss1BeamDamage = 5.0f; これはEnemySpark.hで書いてある
-	const float kBoss1HomingDamage = 8.0f;
+	const float kBoss1HomingDamage = 5.0f;
 
 	// ----EnemyCloud----
-	const float kBoss2ShotDamage = 8.0f;
-	const float kBoss2OrbitDamage = 10.0f;
-	const float kBoss2ThunderDamage = 10.0f;
+	const float kBoss2ShotDamage = 10.0f;
+	const float kBoss2OrbitDamage = 5.0f;
+	const float kBoss2ThunderDamage = 15.0f;
 
 	// ----EnemyCentipede----
-	const float kBoss3DashDamage = 15.0f;
+	const float kBoss3DashDamage = 20.0f;
 	//const float kBoss3BigBeamDamage = 8.0f; これはEnemyCentipede.hで書いてある
 	const float kBoss3SummonDamage = 5.0f;
-	const float kBoss3BeamDamage = 10.0f;
+	const float kBoss3BeamDamage = 15.0f;
 
 #pragma endregion
 
@@ -556,17 +556,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f), weaponNomalTexture);
 
-		enemycloud = new EnemyCloud(Vector2(1200.0f, 420.0f), Vector2(256.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
 		// 雲の敵
-		enemycloud = new EnemyCloud(Vector2(1200.0f, 640.0f), Vector2(512.0f, 256.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
+		enemycloud = new EnemyCloud(Vector2(1200.0f, 640.0f), Vector2(512.0f, 256.0f), Vector2(0.0f, 0.0f), 200.0f, whiteTexture);
 		enemycloud->SetSound(&sound);
 
 		// 人型の敵(雲より弱い)。左上の座標・大きさ 128x128・HP 100
 		enemyspark = new EnemySpark(Vector2(900.0f, 420.0f), Vector2(128.0f, 128.0f), Vector2(0.0f, 0.0f), 100.0f, whiteTexture);
 		enemyspark->SetSound(&sound);
 
-		// ムカデの敵。頭の左上の座標・HP 100・体の節の数
-		enemycentipede = new EnemyCentipede(Vector2(1500.0f, 520.0f), 100.0f, enemyCentipedeTexture, kCentipedeBodyCount);
+		// ムカデの敵。頭の左上の座標・HP 150・体の節の数
+		enemycentipede = new EnemyCentipede(Vector2(1500.0f, 520.0f), 150.0f, enemyCentipedeTexture, kCentipedeBodyCount);
 		enemycentipede->SetSound(&sound);
 
 		// ステージごとに出る敵: 1ステージ目 = 人型 / 2ステージ目 = 雲 / 3ステージ目 = ムカデ
@@ -591,7 +590,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		cameraZoom = 1.0f;
 		resultMenu.Reset();
 
-		};
+	};
 
 
 
@@ -607,7 +606,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	int controllerOffUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOffUI.png");
 	int controllerOnUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOnUI.png");*/
 
-
+	
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
@@ -843,10 +842,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// ビームを受けている間は、ジャンプも移動もできない(ブーメランは投げられるので、起点を壊して抜け出せる)
 			if (isPlaying && !playerHeld) {
 				player->Jump(inputKeys, inputPreKeys, *player->Velocity());
-				/*if (!player->Defence()) {
-
-				}*/
-				player->Move(inputKeys, *player->Velocity(), pad);
+				player->Move(inputKeys,inputPreKeys, *player->Velocity(), pad);
 			}
 			pad->Input();
 
@@ -1443,6 +1439,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (isPlaying) {   // 演出中は、HPバーなどを隠す
 				UI->Show();
 				UI->HPbarsPos(player, enemyspark, enemycloud, enemycentipede, scene);
+				if (player->DashCoolTimer_() > 0)
+				{
+					UI->DashGagePos(player, *camera);
+				}
 			}
 
 			// ---- 演出: 暗くする・文字・メニュー ----
@@ -1487,10 +1487,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				Novice::ScreenPrintf(0, 20, "Acction:Attack");
 
 			}
-			//else if (player->Defence()) {//ガード時
-			//	Novice::ScreenPrintf(0, 20, "Acction:Defence");
-
-			//}
 			else {//攻撃、ガード無し
 				Novice::ScreenPrintf(0, 20, "Acction:None");
 

@@ -49,6 +49,7 @@ class UIs
 public:
 	UIs(Vector2 possition ,Vector2 Size);
 	void HPbarsPos(Player* player, EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes);
+	void DashGagePos(Player* player, Camera& camera);
 	void Show();
 	void BottonPos();
 	void KeyBoadAndMousePos();
@@ -75,6 +76,7 @@ private:
 	Vector2 halfSize_{};//半分の大きさ
 	Vector2 bossBarSize_{1252.0f,64.0f};//バーの大きさ
 	Vector2 playerBarSize_{416.0f,64.0f};//バーの大きさ
+	Vector2 playerDashGageSize_{ 64.0f,16.0f };//ダッシュゲージの大きさ
 	Vector2 boltBarSize_{256.0f,64.0f};//バーの大きさ
 
 	int controllerUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/ControllerUI.png") };
@@ -88,6 +90,9 @@ private:
 	
 	int playerHPBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerHP.png") };
 	int playerHPGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerHPBar.png") };
+
+	int playerDashGageFrameUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/dashGageFrame.png") };
+	int playerDashGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/dashGage.png") };
 	
 	int boltBoomeranBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/boltFrame.png") };
 	int boltBoomeranGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/boltCharge.png") };

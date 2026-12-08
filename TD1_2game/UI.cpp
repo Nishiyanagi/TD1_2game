@@ -189,8 +189,6 @@ void UIs::KeyBoadAndMousePos() {
 }
 
 void UIs::HPbarsPos(Player* player, EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes) {
-
-
 	if (bars_ == PLAYER) {
 		Vector2 leftTop = { playerHPFramePos_.x ,playerHPFramePos_.y };
 		Vector2 rightTop = { leftTop.x + playerBarSize_.x - 6	,leftTop.y };
@@ -311,6 +309,37 @@ void UIs::HPbarsPos(Player* player, EnemySpark* Spark, EnemyCloud* Cloud, EnemyC
 			thirdBossHPBarUIGraphHandle_, 0xffffffff
 		);
 	}
+}
+
+void UIs::DashGagePos(Player* player, Camera& camera) {
+	Vector2 leftTop = camera.WorldToScreen({ player->Pos().x ,player->Pos().y + playerDashGageSize_.y }) ;
+	Vector2 rightTop = camera.WorldToScreen({ player->Pos().x + playerDashGageSize_.x - 2, player->Pos().y + playerDashGageSize_.y });
+	Vector2 leftBottom = camera.WorldToScreen({ player->Pos().x,player->Pos().y + playerDashGageSize_.y + playerDashGageSize_.y });
+	Vector2 rightBottom = camera.WorldToScreen({ player->Pos().x + playerDashGageSize_.x - 2, player->Pos().y + playerDashGageSize_.y + playerDashGageSize_.y });
+
+	Novice::DrawQuad(static_cast<int>(leftTop.x + 2), static_cast<int>(leftTop.y),
+		static_cast<int>(rightTop.x + 2), static_cast<int>(rightTop.y),
+		static_cast<int>(leftBottom.x + 2), static_cast<int>(leftBottom.y),
+		static_cast<int>(rightBottom.x + 2), static_cast<int>(rightBottom.y),
+
+		static_cast<int>(playerDashGageSize_.x * (1 - player->DashCoolTimer_() / player->DashCoolTimerMax_())), 0,
+		static_cast<int>(playerDashGageSize_.x - 2), static_cast<int>(playerDashGageSize_.y),
+		playerDashGageUIGraphHandle_, 0xffffffff
+	);
+
+	leftTop = camera.WorldToScreen({ player->Pos().x ,player->Pos().y + playerDashGageSize_.y });
+	rightTop = camera.WorldToScreen({ player->Pos().x + playerDashGageSize_.x, player->Pos().y + playerDashGageSize_.y });
+	leftBottom = camera.WorldToScreen({ player->Pos().x,player->Pos().y + playerDashGageSize_.y + playerDashGageSize_.y });
+	rightBottom = camera.WorldToScreen({ player->Pos().x + playerDashGageSize_.x, player->Pos().y + playerDashGageSize_.y + playerDashGageSize_.y });
+
+	Novice::DrawQuad(static_cast<int>(leftTop.x), static_cast<int>(leftTop.y),
+		static_cast<int>(rightTop.x), static_cast<int>(rightTop.y),
+		static_cast<int>(leftBottom.x), static_cast<int>(leftBottom.y),
+		static_cast<int>(rightBottom.x), static_cast<int>(rightBottom.y),
+		0, 0,
+		static_cast<int>(playerDashGageSize_.x), static_cast<int>(playerDashGageSize_.y),
+		playerDashGageFrameUIGraphHandle_, 0xffffffff
+	);
 }
 
 void UIs::Show() {

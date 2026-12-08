@@ -17,7 +17,7 @@ public:
 	Player(Vector2 position, Vector2 speed, Vector2 range, float hp, Camera* camera, int graphHandle);
 	void Jump(const char* keys, const char* preKeys, Vector2& speed);
 	void UpdateGravity();
-	void Move(const char* keys, Vector2 speed, Pads* pad);
+	void Move(const char* keys, const char* preKeys, Vector2 speed, Pads* pad);
 	bool PressMove();
 	void ClampX(float minX, float maxX); // プレイヤーの行動範囲のX座標
 	void Show();
@@ -37,6 +37,8 @@ public:
 	bool isJump();//ジャンプ確認
 	float HP();//HP確認
 	float HPMax();//HPMax確認
+	float DashCoolTimer_();//ダッシュクールタイム確認
+	float DashCoolTimerMax_();//ダッシュクールタイム上限確認
 	bool isRight();//向き確認
 	bool isSingleAttack();//単発攻撃確認
 
@@ -56,6 +58,15 @@ private:
 	float maxHp_{};   // 最大HP(回復の上限)
 
 	float jumpCount_{};
+
+	// ダッシュの変数
+	float dashTimer_{};
+	float dashDuration_{};
+	float dashCoolTimer_{};
+	float dashCoolTimerMax_ = 120;
+	bool isPressDash_{};
+	bool isDash_{};
+	bool isDashCoolTime_{};
 
 	bool isJump_ = false;
 	bool prevAttackPressed_ = false;//前フレームで攻撃ボタンが押されていたか(押した瞬間の検出用)

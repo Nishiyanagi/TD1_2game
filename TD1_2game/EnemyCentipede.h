@@ -205,8 +205,8 @@ private:
 	static constexpr float kPathSpeed = 0.012f;          // ラジアン/フレーム(大きいほど速い)
 	static constexpr float kReturnSpeed = 9.0f;          // 道へ戻る速さ
 	static constexpr float kFollowSpeed = 4.0f;          // 画面が動いたときについてくる速さ
-	static constexpr int kIdleMinFrames = 120;           // 攻撃までに移動する時間
-	static constexpr int kIdleMaxFrames = 200;
+	static constexpr int kIdleMinFrames = 60;           // 攻撃までに移動する時間
+	static constexpr int kIdleMaxFrames = 150;
 
 	// ---- 行動の確率(重み) ----
 	static constexpr int kDashWeight = 25;
@@ -217,9 +217,9 @@ private:
 	// ---- ①体当たり ----
 	static constexpr int kDashChargeFrames = 50;
 	static constexpr int kDashLockFrames = 20;           // 溜めの最後のうち、向きを固定する時間(避ける猶予)
-	static constexpr float kDashSpeed = 18.0f;
+	static constexpr float kDashSpeed = 20.0f;
 	static constexpr float kDashOvershoot = 400.0f;      // プレイヤーの位置を通り過ぎる距離
-	static constexpr int kDashRecoverFrames = 45;
+	static constexpr int kDashRecoverFrames = 30;
 
 	// ---- ②回転チャージ → 広範囲ビーム ----
 	static constexpr float kCircleMinRadius = 160.0f;
@@ -228,18 +228,18 @@ private:
 	static constexpr float kCircleMoveSpeed = 12.0f;
 	static constexpr float kCircleStartSpeed = 0.03f;    // 回り始めの速さ(ラジアン/フレーム)
 	static constexpr float kCircleEndSpeed = 0.22f;      // 回り終わりの速さ
-	static constexpr int kCircleChargeFrames = 210;
+	static constexpr int kCircleChargeFrames = 180;
 	static constexpr int kBigBeamWarnFrames = 90;        // チャージの最後のうち、予兆を出す時間
 	static constexpr int kBigBeamFrames = 60;
 	static constexpr float kBigBeamWidth = 560.0f;
 	static constexpr float kBigBeamDamagePerFrame = 0.25f;
-	static constexpr int kCircleRecoverFrames = 60;
+	static constexpr int kCircleRecoverFrames = 30;
 	static constexpr int kBlinkInterval = 6;
 
 	// ---- ③ザコ敵 ----
 	static constexpr int kSummonChargeFrames = 40;
 	static constexpr int kSummonCount = 2;               // 1回に出す数
-	static constexpr int kMinionMax = 4;                 // 同時に存在できる数
+	static constexpr int kMinionMax = 6;                 // 同時に存在できる数
 	static constexpr float kMinionSize = 48.0f;
 	static constexpr float kMinionSpeed = 2.5f;
 	static constexpr float kMinionGravity = 0.6f;
@@ -250,7 +250,7 @@ private:
 	static constexpr int kSummonRecoverFrames = 30;
 
 	// ---- ④速いビーム ----
-	static constexpr int kBeamChargeFrames = 45;
+	static constexpr int kBeamChargeFrames = 30;
 	static constexpr int kBeamLockFrames = 15;
 	static constexpr float kFastBeamSpeed = 32.0f;
 	static constexpr float kFastBeamLength = 128.0f;
