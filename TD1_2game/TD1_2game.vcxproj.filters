@@ -86,6 +86,12 @@
     <ClCompile Include="ResultMenu.cpp">
       <Filter>KamataEngine</Filter>
     </ClCompile>
+    <ClCompile Include="TitleEffect.cpp">
+      <Filter>KamataEngine</Filter>
+    </ClCompile>
+    <ClCompile Include="TitleMenu.cpp">
+      <Filter>KamataEngine</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\KamataEngine\DirectXGame\audio\Audio.h">
@@ -195,6 +201,8 @@
     <ClInclude Include="Sound.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="ResultMenu.h" />
+    <ClInclude Include="TitleEffect.h" />
+    <ClInclude Include="TitleMenu.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="TD1_2game.rc" />
