@@ -38,7 +38,7 @@ Pads* pad = new Pads;
 
 static int IsTriggerButton(int stickNo, PadButton button);
 
-const char kWindowTitle[] = "1206_ゲームタイトル";
+const char kWindowTitle[] = "1206_ボルターン";
 
 
 // ワールド座標の矩形(pos は左上・Y上向き)をカメラ越しに描画する
@@ -494,7 +494,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	/*int controllerPushUIGraphHandle = Novice::LoadTexture("./");
 	int controllerOffUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOffUI.png");
 	int controllerOnUIGraphHandle = Novice::LoadTexture("./Resources/Images/UI/ControllerOnUI.png");*/
-
+	
+	float damagedTimer = 0;//ダメージ当たった瞬間に0にする
+	float UIsDamage = 0;//ダメージ回収変数
 
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
@@ -613,7 +615,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				sound.PlayBGM(BGM::Boss2);
 			}
 			else if (enableCentipede) {
-				sound.PlayBGM(BGM::Boss3, 0.01f);
+				sound.PlayBGM(BGM::Boss3 );
 			}
 
 #pragma endregion
@@ -814,12 +816,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						? kWeaponDamage * kReturnDamageMultiplier
 						: static_cast<float>(kWeaponDamage));
 					enemycloud->Damage(damage);
+					damagedTimer = 0;
+					UIsDamage = damage;
 					sound.PlaySE(SE::EnemyDamage, 0.2f);
 					// 一定確率でリジェネのアイテムが敵の位置に出る
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
 					}
 				}
+				
 			}
 
 			// ---- 人型の敵 ----
@@ -843,11 +848,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (enemyspark->UpdateWeaponOverlap(overlapped)) {
 					const Vector2 enemyCenter = enemyspark->BodyCenter();
 					enemyspark->Damage(damage);
+					damagedTimer++;
+					UIsDamage = damage;
 					sound.PlaySE(SE::EnemyDamage, 0.2f);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
 					}
 				}
+				
 			}
 
 			// ---- ムカデの敵 ----
@@ -869,11 +877,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				const bool overlapped = flying && enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate);
 				if (enemycentipede->UpdateWeaponOverlap(overlapped)) {
 					enemycentipede->Damage(damage * damageRate);
+					damagedTimer = 1;
+					UIsDamage = damage * damageRate;
 					sound.PlaySE(SE::EnemyDamage, 0.2f);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(hitCenter, 0));
 					}
 				}
+				
 			}
 
 #pragma endregion
@@ -1213,10 +1224,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 			UI->Show();
-			UI->HPbarsPos(player,weapon ,enemyspark, enemycloud, enemycentipede, scene);
+			UI->HPbarsPos(player,weapon ,enemyspark, enemycloud, enemycentipede, scene,damagedTimer);
 
 
-			
+#ifdef _DEBUG
+			Novice::ScreenPrintf(500, 20, "DamageTime: %d", damagedTimer);
+#endif
 #ifdef _DEBUG
 			Novice::ScreenPrintf(0, 0, "JumpCount:%.1f", player->JumpCount());
 			if (weapon->IsFlying()) {//攻撃時

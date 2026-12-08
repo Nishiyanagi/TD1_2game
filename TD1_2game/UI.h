@@ -48,10 +48,11 @@ class UIs
 {
 public:
 	UIs(Vector2 possition ,Vector2 Size);
-	void HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes);
+	void HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes, float DamageTime);
 	void Show();
 	void BottonPos();
 	void KeyBoadAndMousePos();
+
 
 
 private:
@@ -77,6 +78,13 @@ private:
 	Vector2 playerBarSize_{416.0f,64.0f};//バーの大きさ
 	Vector2 boltBarSize_{256.0f,64.0f};//バーの大きさ
 
+	
+	float grayRatio_ = 0.0f;// 灰色分の残り割合（ダメージを受けた分だけ増えて数秒後に 0 まで減っていく）
+	
+	int grayWaitFrames_ = 0;// 数秒待つための残りフレーム数
+	
+	float prevBossHpRatio_ = 1.0f;// 前のフレームのボスHP割合
+
 	int controllerUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/ControllerUI.png") };
 	int KeyBoadUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/KeyBoadUI.png") };
 	int MouseUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/MouseUI.png") };
@@ -84,7 +92,9 @@ private:
 	int firstBossHPBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/Boss1HP.png") };
 	int secondBossHPBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/Boss2HP.png") };
 	int thirdBossHPBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/Boss3HP.png") };
-	int bossHPGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/BossHPBar.png") };
+	int bossHPRedGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/BossHPRedBar.png") };
+	int bossHPGrayGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/BossHPGrayBar.png") };
+	int bossHPConsumptionGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/BossHPGageBlack.png") };
 	
 	int playerHPBarUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerHP.png") };
 	int playerHPGageUIGraphHandle_{ Novice::LoadTexture("./Resources/Images/UI/gage/PlayerHPBar.png") };
