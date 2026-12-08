@@ -48,7 +48,7 @@ class UIs
 {
 public:
 	UIs(Vector2 possition ,Vector2 Size);
-	void HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes, float DamageTime);
+	void HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes);
 	void Show();
 	void BottonPos();
 	void KeyBoadAndMousePos();

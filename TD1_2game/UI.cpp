@@ -190,7 +190,7 @@ void UIs::KeyBoadAndMousePos() {
 
 }
 
-void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes, float DamageTime) {
+void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyCloud* Cloud, EnemyCentipede* Centipede, int scenes) {
 
 	const float bossHp =
 		(scenes == FIRSTBOSS) ? Spark->Hp() :

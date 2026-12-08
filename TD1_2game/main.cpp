@@ -1224,7 +1224,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 			UI->Show();
-			UI->HPbarsPos(player,weapon ,enemyspark, enemycloud, enemycentipede, scene,damagedTimer);
+			UI->HPbarsPos(player,weapon ,enemyspark, enemycloud, enemycentipede, scene);
 
 
 #ifdef _DEBUG
