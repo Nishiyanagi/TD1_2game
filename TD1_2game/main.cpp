@@ -20,6 +20,8 @@
 #include "RegenEffect.h"  // 追加(回復)
 #include "Sound.h"
 #include "ResultMenu.h"   // 追加(クリア・ゲームオーバーのメニュー)
+#include "TitleMenu.h"     // 追加(タイトルのメニュー)
+#include "TitleEffect.h"   // 追加(タイトルの暗い部屋・ロゴの点灯・雷)
 #include <vector>        // 追加(回復)
 #include <algorithm>     // 追加(回復)
 #include <math.h>         // 追加(弾の回転の描画: cosf / sinf)
@@ -370,18 +372,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 回復アイテム
 	const int dropHealTexture = Novice::LoadTexture("./Resources/Images/Player/cake.png");// 回復アイテム
 
-	//プレイヤー
+	// プレイヤー
 	const int playerIdleTexture = Novice::LoadTexture("./Resources/Images/Player/Player_idle.png");	// プレイヤーの通常
 	const int playerRunTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Run.png");	// プレイヤーの移動
 	const int playerJumpTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Jump.png");	// プレイヤーのジャンプ
 	const int playerAttackTexture = Novice::LoadTexture("./Resources/Images/Player/Player_throw.png");	// プレイヤーの攻撃
 
-	//ブーメラン
+	// ブーメラン
 	const int predictionTexture = Novice::LoadTexture("./Resources/Images/UI/weaponPrediction.png");   // 予測線の点(8x8)
 	const int weaponNomalTexture = Novice::LoadTexture("./Resources/Images/Player/BoltBoomerang.png");	// ブーメランの通常
 	const int weaponElectricTexture = Novice::LoadTexture("./Resources/Images/Player/E_BoltBoomerang.png"); // ブーメランの帯電
 
-	//敵１
+	// 敵１
 	const int enemySparkTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss1.png");   // 敵１（人型）
 	const int enemyStaffTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss1Lod.png");   // 敵１の杖(32x128。先端が上向き)
 	const int enemyBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_Bullet.png");   // 敵１の単発弾
@@ -389,19 +391,21 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int enemyBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_Beam.png");   // 敵１のビーム
 	const int enemyHomingBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss1_HomingBullet.png");   // 敵１の誘導弾
 
-	//敵２
+	// 敵２
 	const int enemyCloudTexture = Novice::LoadTexture("./Resources/Images/Enemy/Boss2.png");   // 敵２（雷雲）
 	const int enemyCloudThunderTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Thunder.png");   // 敵２（落雷）
 	const int enemyCloudBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_Bullet.png");   // 敵２ の単発弾
 	const int enemyCloudBallBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss2_ballBullet.png");   // 敵２ のボール
 
-	//敵３
+	// 敵３
 	const int enemyCentipedeTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3.png");   // 敵３の頭・体・しっぽ
 	const int enemyCentipedeMinionTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Mob.png");   // 敵３の雑魚敵
 	const int enemyCentipedeBulletTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_Beam.png");   // 敵３の単発弾
 	const int enemyCentipedeBigBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_BigBeam.png");// 敵３の広範囲ビーム
 
-	//背景
+	// 背景
+	const int titleLogoTexture = Novice::LoadTexture("./Resources/Images/Scene/titleLogo.png");			// タイトルロゴ
+	const int generatorTexture = Novice::LoadTexture("./Resources/Images/Scene/generator.png");			// タイトルで使う発電機
 	const int boss1Background = Novice::LoadTexture("./Resources/Images/Scene/Boss1Background.png");	// 敵１の背景
 	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");	// 敵２の背景
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");	// 敵３の背景
@@ -410,6 +414,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int gameOverBackground = Novice::LoadTexture("./Resources/Images/Scene/gameOver.png");		// ゲームオーバー画面の背景
 	const int stageClearTexture = Novice::LoadTexture("./Resources/Images/Scene/stageClear.png");		// 「ステージクリア」の文字
 	const int resultMenuTexture = Novice::LoadTexture("./Resources/Images/UI/gameMenu.png");			// 結果メニュー
+
+	// エフェクト
+	const int thunderEffectTexture = Novice::LoadTexture("./Resources/Images/Effect/thunder.png");		// 雷のエフェクト
+	const int titleLightTexture = Novice::LoadTexture("./Resources/Images/Effect/blurredCircle.png");	// タイトルの光(512x512。白で、中心が不透明・外側が透明)
+	// 【仮】発電機の画像(56x128)ができたら、下の2行を LoadTexture に差し替える(TitleEffect::Init の最後の数字も 64 にする)
+	const int titlePlugTexture = generatorTexture;
+	const int kTitlePlugImageWidth = 56;
+	const int kTitlePlugImageHeight = 128;
+	// 【仮】タイトルのメニュー画像(PLAY GAME / EXIT GAME の「選んでいる絵」を横に2枚並べたもの)ができたら差し替える。大きさは下の定数に合わせる
+	const int titleMenuTexture = resultMenuTexture;
+	const int kTitleMenuFrameWidth = 576;    // メニュー画像の1枚の大きさ
+	const int kTitleMenuFrameHeight = 352;
+	const int kTitleMenuY = 640;             // メニューを描く高さ(画面の上から)
+
 #pragma endregion
 
 #pragma region Sounds
@@ -525,6 +543,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	ResultMenu resultMenu;
 	resultMenu.Init(resultMenuTexture, &sound);
 
+	// ---- タイトル ----
+	TitleEffect titleEffect;   // 暗い部屋・発電機・ロゴの点灯・雷。「ロゴが光ったか」もここで覚えている
+	titleEffect.Init(titleLogoTexture, thunderEffectTexture, titleLightTexture, titlePlugTexture, kTitlePlugImageWidth, kTitlePlugImageHeight);
+	TitleMenu titleMenu;
+	titleMenu.Init(titleMenuTexture, kTitleMenuFrameWidth, kTitleMenuFrameHeight, &sound);
+	bool prevTitleMenuReady = false;   // 前のフレームで、メニューが出ていたか
+	const unsigned int kTitleBackgroundColor = 0x3A4A66FF;   // 【仮】背景の色(専用の背景ができたら差し替える)
+	const unsigned int kTitleGroundColor = 0x586478FF;       // 【仮】地面の色
+	const int kTitleChargedFrames = 1000000000;              // タイトルでの帯電の長さ(切れないように、とても長くする)
+
 	// ステージを始める準備(stage: 0 = 1ステージ目 / 1 = 2ステージ目 / 2 = 3ステージ目)
 	// 前の戦闘のものを全部作り直すので、何度戦っても、毎回同じ状態から始まる
 	auto startStage = [&](int stage) {
@@ -595,6 +623,48 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 
+	// タイトルを始める準備。プレイヤー・ブーメラン・カメラを作り直す(戦闘の敵には触らない)
+	// keepLogoLit: true のとき、ロゴは光ったまま(クレジット・チュートリアル・設定などから戻ったとき)
+	auto startTitle = [&](bool keepLogoLit) {
+		delete weapon;
+		delete player;
+		delete camera;
+
+		camera = new Camera(
+			Vector2(kWindowWidth * 0.5f, kCameraY),
+			Vector2(static_cast<float>(kWindowWidth), static_cast<float>(kWindowHeight)),
+			kWorldWidth,
+			kCameraY,
+			kCameraY + (kBgHeight - kWindowHeight));
+
+		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
+		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f), weaponNomalTexture);
+
+		// タイトルには電気ゲージがない: 発電機に1回当たればすぐ帯電して、そのまま切れない
+		weapon->electric.gaugeMax = 1.0f;
+		weapon->electric.chargePerHit = 1.0f;
+		weapon->electric.hitIntervalFrames = 1;
+		weapon->electric.chargedFrames = kTitleChargedFrames;
+
+		mouseDirection = Vector2{};
+		boomerangPhaseId = 0;
+		prevFlying = false;
+		prevReturning = false;
+
+		titleEffect.Reset(keepLogoLit);
+		titleMenu.Reset();
+		prevTitleMenuReady = false;
+		};
+
+	// タイトルから行って、戻ってきたときにロゴを光らせたままにする場面(クレジット・チュートリアル・設定など)
+	// そういう場面を SceneType に足したら、ここに足す。ゲームの場面(ステージ・クリア・ゲームオーバー)から戻ったときは、ロゴは消える
+	auto isTitleSubScene = [](SceneType s) {
+		(void)s;
+		return false;
+		};
+
+	startTitle(false);   // 最初の場面はタイトル
+
 	/*float halfWidth = weapon->Size().x / 2.0f;
 	float halfHeight = weapon->Size().y / 2.0f;
 	Vector2 leftTop = { -halfWidth, -halfHeight };
@@ -638,22 +708,198 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		ResultMenu::Action menuAction = ResultMenu::Action::None;   // 結果メニューで選ばれたもの(このフレームの処理が終わってから実行する)
 
 		switch (scene) {
-		case SCENE_TITLE:
+		case SCENE_TITLE: {
+			// 必要なものが作られているか確認する(startTitle で作る。万一ないときは作り直す)
+			if (camera == nullptr || player == nullptr || weapon == nullptr) {
+				startTitle(false);
+			}
+
 			///
 			/// 更新処理
 			///
-			if (menu.confirm) {
-				nextScene = SCENE_STAGE_SELECT;
+
+			// フレームカウント(アニメーション用)
+			if (frameCount >= 0 && frameCount <= FPS) {
+				frameCount++;
+				if (frameCount == FPS) {
+					frameCount = 0;
+				}
 			}
+
+			// タイトルのBGM(音を用意したら、Sound に BGM::Title を足して、コメントを外す)
+			// sound.PlayBGM(BGM::Title);
+
+			titleEffect.Update();
+
+			// メニューが出た瞬間に、メニューを最初の状態に戻す
+			const bool menuReady = titleEffect.IsMenuReady();
+			if (menuReady && !prevTitleMenuReady) {
+				titleMenu.Reset();
+			}
+			prevTitleMenuReady = menuReady;
+
+#pragma region 戦闘シーンと同じようにプレイヤーを動かす
+
+			float preJumpCount = player->JumpCount();
+
+			// メニューが出ている間は、プレイヤーを止める(ジャンプ・移動・投げる)
+			if (!menuReady) {
+				// ジャンプ
+				player->Jump(inputKeys, inputPreKeys, *player->Velocity());
+				// 移動
+				player->Move(inputKeys, *player->Velocity(), pad);
+			}
+
+			pad->Input();
+
+			// ジャンプカウントが増えたら鳴らす
+			if (player->JumpCount() > preJumpCount) {
+				sound.PlaySE(SE::Jump, 0.08f);
+			}
+
+			// 重力は常にかかる(攻撃中も、空中にいれば落ちる)
+			player->UpdateGravity();
+
+			// ジャンプカウントが0（地面にいる）なら鳴らす
+			if (player->JumpCount() == 0 && preJumpCount > 0) {
+				sound.PlaySE(SE::LandingJump);
+			}
+
+			// タイトルは画面の中だけ動ける(カメラは動かさない)
+			player->ClampX(0.0f, static_cast<float>(kWindowWidth));
+
+			// 攻撃ボタンを押した瞬間にブーメランを投げる状態になる
+			if (!menuReady) {
+				player->UpdateAttack(mouseDirection);
+			}
+
+			// ブーメラン: 投げる → 飛行の更新 → キャッチ
+			const Vector2 playerCenterNow{
+				player->Pos().x + player->Size().x * 0.5f,
+				player->Pos().y - player->Size().y * 0.5f
+			};
+			if (player->isSingleAttack() && !weapon->IsFlying()) {
+				weapon->Throw(playerCenterNow, mouseDirection);
+			}
+			if (weapon->UpdateBoomerang(playerCenterNow)) {
+				player->SetSingleAttack(false);   // キャッチ → 次の攻撃が可能に
+				sound.StopSE(SE::Boomerang);
+			}
+
+			// 往路・復路が切り替わるたび(投げた瞬間も)に番号を進める
+			if ((weapon->IsFlying() && !prevFlying) || (weapon->IsReturning() && !prevReturning)) {
+				++boomerangPhaseId;
+				if (weapon->IsFlying()) {
+					sound.PlaySE(SE::Boomerang, 0.2f, true);
+				}
+			}
+			prevFlying = weapon->IsFlying();
+			prevReturning = weapon->IsReturning();
+
+			rotateTheta += 0.4f;   // ブーメランの回転
+
+#pragma endregion
+
+#pragma region 発電機・ロゴとの当たり判定
+
+			if (weapon->IsFlying()) {
+				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
+
+				// ブーメランが発電機に当たったら、帯電する
+				if (IsHit(weaponRect, titleEffect.PlugRect())) {
+					if (weapon->AddElectric()) {
+						// sound.PlaySE(SE::TitleCharge);   // ← 帯電の音を Sound に足したら、ここで鳴らす
+					}
+				}
+
+				// 帯電したブーメランがロゴに当たったら、ロゴが光る(光ったあとは、そのまま)
+				if (!titleEffect.IsLit() && weapon->IsCharged() && IsHit(weaponRect, titleEffect.LogoRect())) {
+					titleEffect.LightUp();
+					// sound.PlaySE(SE::TitleLogoLight);   // ← ロゴが光る音を Sound に足したら、ここで鳴らす
+				}
+			}
+
+#pragma endregion
+
+			// メニュー(光ってから数秒後に出る)。操作は結果メニューと同じ
+			if (menuReady) {
+				const TitleMenu::Action titleAction = titleMenu.Update(menu.moveY, menu.confirm);
+				if (titleAction == TitleMenu::Action::PlayGame) {
+					nextScene = SCENE_STAGE_SELECT;
+				}
+				else if (titleAction == TitleMenu::Action::Exit) {
+					isExitRequested = true;
+				}
+			}
+
 			///
 			/// 描画処理
 			///
-			Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0xFFD4DEFF, kFillModeSolid);
+
+			// 【仮】背景と地面(専用の背景ができたら差し替える)
+			Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, kTitleBackgroundColor, kFillModeSolid);
+			const int groundScreenY = static_cast<int>(camera->WorldToScreen(Vector2(0.0f, 0.0f)).y);
+			Novice::DrawBox(0, groundScreenY, kWindowWidth, kWindowHeight - groundScreenY, 0.0f, kTitleGroundColor, kFillModeSolid);
+
+			titleEffect.DrawPlug(*camera);        // 発電機
+			titleEffect.DrawDarkness();           // 暗さ
+
+			// プレイヤー(暗いときは、少し暗い色で描く)
+			const unsigned int actorTint = titleEffect.ActorTint();
+			if (weapon->IsFlying()) {//攻撃時
+				DrawWorldBox(*camera, player->Pos(), player->Size(), playerAttackTexture, 3, frameCount, player->isRight(), actorTint);
+			}
+			else if (player->isJump()) {//ジャンプ時
+				DrawWorldBox(*camera, player->Pos(), player->Size(), playerJumpTexture, 4, frameCount, player->isRight(), actorTint);
+			}
+			else if (!menuReady && player->PressMove()) {//移動
+				DrawWorldBox(*camera, player->Pos(), player->Size(), playerRunTexture, 4, frameCount, player->isRight(), actorTint);
+			}
+			else {//通常
+				DrawWorldBox(*camera, player->Pos(), player->Size(), playerIdleTexture, 4, frameCount, player->isRight(), actorTint);
+			}
+
+			// ブーメランの予測線: 手元にあるときだけ(メニューが出ている間は出さない)
+			if (!menuReady && !weapon->IsFlying()) {
+				Vector2 aimDirection{};
+				player->CalcAimDirection(aimDirection);
+				std::vector<Vector2> predictionDots;
+				weapon->PredictTrajectory(playerCenterNow, aimDirection, kPredictionSpacing, predictionDots);
+				DrawPredictionDots(*camera, predictionDots, predictionTexture);
+			}
+
+			// 武器の描画（weapon->Pos() が左上基準の場合）
+			Vector2 titleWeaponCenter = playerCenterNow;
+			if (weapon->IsActive()) {
+				titleWeaponCenter = {
+					weapon->Pos().x + weapon->Size().x * 0.5f,
+					weapon->Pos().y - weapon->Size().y * 0.5f
+				};
+				if (weapon->IsCharged()) {
+					DrawWorldRotatedBox(*camera, titleWeaponCenter, weapon->Size(), rotateTheta, weaponElectricTexture, 2, frameCount, 0xffffffff);
+				}
+				else {
+					DrawWorldRotatedBox(*camera, titleWeaponCenter, weapon->Size(), rotateTheta, weaponNomalTexture, 1, frameCount, actorTint);
+				}
+			}
+						
+			// 光(発電機・帯電したブーメラン・ロゴ)とフラッシュ
+			titleEffect.DrawLights(*camera, playerCenterNow, titleWeaponCenter, weapon->IsActive(), weapon->IsCharged());
+			titleEffect.DrawThunders(*camera);    // 雷(ロゴの背面)
+			titleEffect.DrawLogo(*camera);        // ロゴ			
+
+			// メニュー(いちばん手前)
+			if (menuReady) {
+				titleMenu.Draw((kWindowWidth - titleMenu.FrameWidth()) / 2, kTitleMenuY, titleEffect.MenuAlpha());
+			}
+
 #ifdef _DEBUG
 			Novice::ScreenPrintf(0, 0, "Scene: TITLE");
 			Novice::ScreenPrintf(0, 20, "Input: %s", InputDevice::UsePad() ? "PAD" : "KEYBOARD");
+			Novice::ScreenPrintf(0, 40, "Logo: %s  LitFrames:%d  Charged:%d", titleEffect.IsLit() ? "LIT" : "DARK", titleEffect.LitFrames(), weapon->IsCharged() ? 1 : 0);
 #endif
 			break;
+		}
 
 		case SCENE_STAGE_SELECT: {
 			///
@@ -1601,7 +1847,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		// シーンの切り替え。戦闘に入るときは、ステージを作り直す
 		if (nextScene != scene) {
-			if (nextScene >= SCENE_STAGE1 && nextScene <= SCENE_STAGE3) {
+			if (scene == SCENE_TITLE) {
+				sound.StopAllSE();   // タイトルで鳴っている音(ブーメランなど)を止める
+			}
+			if (nextScene == SCENE_TITLE) {
+				startTitle(isTitleSubScene(scene));   // クレジットなどから戻ったときだけ、ロゴは光ったまま
+			}
+			else if (nextScene >= SCENE_STAGE1 && nextScene <= SCENE_STAGE3) {
 				startStage(nextScene - SCENE_STAGE1);
 			}
 			scene = nextScene;
