@@ -406,6 +406,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 背景
 	const int titleLogoTexture = Novice::LoadTexture("./Resources/Images/Scene/titleLogo.png");			// タイトルロゴ
 	const int generatorTexture = Novice::LoadTexture("./Resources/Images/Scene/generator.png");			// タイトルで使う発電機
+	const int titleMenuTexture = Novice::LoadTexture("./Resources/Images/UI/titleMenu.png");			// タイトル画面のメニュー
 	const int boss1Background = Novice::LoadTexture("./Resources/Images/Scene/Boss1Background.png");	// 敵１の背景
 	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");	// 敵２の背景
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");	// 敵３の背景
@@ -423,9 +424,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int kTitlePlugImageWidth = 56;
 	const int kTitlePlugImageHeight = 128;
 	// 【仮】タイトルのメニュー画像(PLAY GAME / EXIT GAME の「選んでいる絵」を横に2枚並べたもの)ができたら差し替える。大きさは下の定数に合わせる
-	const int titleMenuTexture = resultMenuTexture;
-	const int kTitleMenuFrameWidth = 576;    // メニュー画像の1枚の大きさ
-	const int kTitleMenuFrameHeight = 352;
+	//const int titleMenuTexture = resultMenuTexture;
+	const int kTitleMenuFrameWidth = 512;    // メニュー画像の1枚の大きさ
+	const int kTitleMenuFrameHeight = 256;
 	const int kTitleMenuY = 640;             // メニューを描く高さ(画面の上から)
 
 #pragma endregion
