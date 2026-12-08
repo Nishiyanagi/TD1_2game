@@ -1930,16 +1930,24 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		case ResultMenu::Action::Retry:
 			// 同じステージを、すべてリセットして最初から
 			if (scene >= SCENE_STAGE1 && scene <= SCENE_STAGE3) {
+				sound.StopBGM();
+				sound.StopAllSE();
 				startStage(scene - SCENE_STAGE1);
 			}
 			break;
 		case ResultMenu::Action::StageSelect:
+			sound.StopBGM();
+			sound.StopAllSE();
 			nextScene = SCENE_STAGE_SELECT;
 			break;
 		case ResultMenu::Action::Title:
+			sound.StopBGM();
+			sound.StopAllSE();
 			nextScene = SCENE_TITLE;
 			break;
 		case ResultMenu::Action::Exit:
+			sound.StopBGM();
+			sound.StopAllSE();
 			isExitRequested = true;
 			break;
 		case ResultMenu::Action::None:
