@@ -570,7 +570,6 @@ void UIs::HPbarsPos(Player* player, Weapon* weapon, EnemySpark* Spark, EnemyClou
 		);
 	}
 #ifdef _DEBUG
-	Novice::ScreenPrintf(500, 20, "DamageTime: %d", DamageTime);
 #endif
 }
 

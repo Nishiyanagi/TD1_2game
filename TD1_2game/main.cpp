@@ -1349,7 +1349,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						enemycentipede->DefeatMinions(weaponRect);
 					}
 
-				// 本体(どこかの節に重なっていれば「重なっている」): 重なった瞬間だけ
+				// 本体(どこかの節に重なっていれば「重なっている」): 重なった瞬間だけHPbarsPos
 				Vector2 hitCenter{};
 				float damageRate = 0.0f;
 				const bool overlapped = flying && enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate);
@@ -1730,7 +1730,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			if (isPlaying) {   // 演出中は、HPバーなどを隠す
 				UI->Show();
-				UI->HPbarsPos(player, weapon, enemyspark, enemycloud, enemycentipede, scene);
+				UI->HPbarsPos(player, weapon, enemyspark, enemycloud, enemycentipede, nextScene);
 
 				if (player->DashCoolTimer_() > 0)
 				{

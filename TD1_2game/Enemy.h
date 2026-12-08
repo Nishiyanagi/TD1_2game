@@ -33,7 +33,7 @@ protected:
 	int graphHandle_{};
 
 	float hp_;
-	float maxHp_ = 100.0f;
+	float maxHp_;
 	float knockVelX_ = 0.0f;   // 吹っ飛びの横速度
 	bool isWeaponOverlapping_ = false;   // 前のフレームで、ブーメランが重なっていたか
 
