@@ -404,13 +404,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int enemyCentipedeBigBeamTexture = Novice::LoadTexture("./Resources/Images/Enemy/TD1_Boss3_BigBeam.png");// 敵３の広範囲ビーム
 
 	// 背景
+	const int titleBackground = Novice::LoadTexture("./Resources/Images/Scene/titleBackgroundTile.png");// タイトル画面背景
 	const int titleLogoTexture = Novice::LoadTexture("./Resources/Images/Scene/titleLogo.png");			// タイトルロゴ
 	const int generatorTexture = Novice::LoadTexture("./Resources/Images/Scene/generator.png");			// タイトルで使う発電機
 	const int titleMenuTexture = Novice::LoadTexture("./Resources/Images/UI/titleMenu.png");			// タイトル画面のメニュー
 	const int boss1Background = Novice::LoadTexture("./Resources/Images/Scene/Boss1Background.png");	// 敵１の背景
 	const int boss2Background = Novice::LoadTexture("./Resources/Images/Scene/Boss2Background.png");	// 敵２の背景
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");	// 敵３の背景
-	const int stageSelectBackground = Novice::LoadTexture("./Resources/Images/Scene/StageSelect/TD1_StageSelect.png");	// ステージ選択の背景
+	const int stageSelectBackground = Novice::LoadTexture("./Resources/Images/Scene/titleBackground.png");	// ステージ選択のUI
+	const int stageSelectTexture = Novice::LoadTexture("./Resources/Images/Scene/StageSelect/TD1_StageSelect.png");	// ステージ選択のUI
 	const int stageSelectArrow = Novice::LoadTexture("./Resources/Images/Scene/StageSelect/TD1_StageSelectArrow.png");	// ステージ選択の矢印
 	const int gameOverBackground = Novice::LoadTexture("./Resources/Images/Scene/gameOver.png");		// ゲームオーバー画面の背景
 	const int stageClearTexture = Novice::LoadTexture("./Resources/Images/Scene/stageClear.png");		// 「ステージクリア」の文字
@@ -837,10 +839,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			/// 描画処理
 			///
 
-			// 【仮】背景と地面(専用の背景ができたら差し替える)
-			Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, kTitleBackgroundColor, kFillModeSolid);
-			const int groundScreenY = static_cast<int>(camera->WorldToScreen(Vector2(0.0f, 0.0f)).y);
-			Novice::DrawBox(0, groundScreenY, kWindowWidth, kWindowHeight - groundScreenY, 0.0f, kTitleGroundColor, kFillModeSolid);
+			//// 【仮】背景と地面(専用の背景ができたら差し替える)
+			//Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, kTitleBackgroundColor, kFillModeSolid);
+			//const int groundScreenY = static_cast<int>(camera->WorldToScreen(Vector2(0.0f, 0.0f)).y);
+			//Novice::DrawBox(0, groundScreenY, kWindowWidth, kWindowHeight - groundScreenY, 0.0f, kTitleGroundColor, kFillModeSolid);
+
+			// 背景
+			Novice::DrawSprite(0, 0, titleBackground, 1.0f, 1.0f, 0.0f, WHITE);
 
 			titleEffect.DrawPlug(*camera);        // 発電機
 			titleEffect.DrawDarkness();           // 暗さ
@@ -883,7 +888,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					DrawWorldRotatedBox(*camera, titleWeaponCenter, weapon->Size(), rotateTheta, weaponNomalTexture, 1, frameCount, actorTint);
 				}
 			}
-						
+			
+			titleEffect.SetLogoLitColor(0xfff352);
+
 			// 光(発電機・帯電したブーメラン・ロゴ)とフラッシュ
 			titleEffect.DrawLights(*camera, playerCenterNow, titleWeaponCenter, weapon->IsActive(), weapon->IsCharged());
 			titleEffect.DrawThunders(*camera);    // 雷(ロゴの背面)
@@ -928,7 +935,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			///
 			/// 描画処理
 			///
+			
 			Novice::DrawSprite(0, 0, stageSelectBackground, 1.0f, 1.0f, 0.0f, WHITE);
+			Novice::DrawSprite(0, 0, stageSelectTexture, 1.0f, 1.0f, 0.0f, WHITE);
 			Novice::DrawSprite(320 + selectedStage * 500, 0, stageSelectArrow, 1.0f, 1.0f, 0.0f, WHITE);
 #ifdef _DEBUG
 			Novice::ScreenPrintf(0, 0, "Scene: STAGE SELECT");

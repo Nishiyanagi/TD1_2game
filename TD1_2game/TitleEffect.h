@@ -25,8 +25,10 @@ public:
 	static constexpr float kLogoWidth = 1016.0f;       // 画像の大きさ
 	static constexpr float kLogoHeight = 352.0f;
 	static constexpr float kLogoCenterX = 960.0f;      // 中心(左右の真ん中)
-	static constexpr float kLogoCenterY = 466.0f;      // 中心の高さ(地面から)。ジャンプしなくても、真上に投げたブーメランが届く高さ
-	static constexpr int kLogoUnlitAlpha = 50;         // 光る前のロゴの濃さ(0〜255。0 で完全に見えない)
+	static constexpr float kLogoCenterY = 466.0f;      // 中心の高さ(地面から)
+	static constexpr int kLogoUnlitAlpha = 50;         // 光る前のロゴの濃さ(0〜255)
+	static constexpr unsigned int kLogoLitColor = 0xFFF4C0; // 光った後のロゴの色(0xRRGGBB)
+	static constexpr int kLogoLitAlpha = 255;          // 光った後のロゴの濃さ(0〜255)
 	static constexpr int kLogoFadeFrames = 20;         // 光ってから、ロゴがはっきり見えるまでの時間
 
 	// ---- 発電機(プラグ) ----
@@ -122,6 +124,9 @@ public:
 	//    hasWeapon: ブーメランが飛んでいるか / weaponCharged: 帯電しているか
 	void DrawLights(const Camera& camera, const Vector2& playerCenter, const Vector2& weaponCenter, bool hasWeapon, bool weaponCharged) const;
 
+	// 光った後のロゴの色をプログラムから変更する(0xRRGGBB)
+	void SetLogoLitColor(unsigned int rgb) { logoLitColor_ = rgb & 0xFFFFFFu; }
+
 private:
 	struct Thunder {
 		Vector2 center;     // 中心(ワールド座標)
@@ -149,4 +154,7 @@ private:
 	float plugFlicker_ = 1.0f;
 	int totalFrames_ = 0;
 	std::vector<Thunder> thunders_;
+
+	unsigned int logoLitColor_ = kLogoLitColor;
+
 };

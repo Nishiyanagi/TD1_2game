@@ -229,9 +229,14 @@ void TitleEffect::DrawThunders(const Camera& camera) const
 
 void TitleEffect::DrawLogo(const Camera& camera) const
 {
-	int alpha = kLogoUnlitAlpha;
+	// 0xRRGGBBAA 形式の色を作る
+	const unsigned int unlitColor = 0xFFFFFF00u | static_cast<unsigned int>(kLogoUnlitAlpha);
+	const unsigned int litColor = (logoLitColor_ << 8) | static_cast<unsigned int>(kLogoLitAlpha);
+
+	unsigned int color = unlitColor;
 	if (isLit_) {
-		alpha = Lerp(kLogoUnlitAlpha, 255, Smooth(static_cast<float>(litFrames_) / kLogoFadeFrames));
+		const float t = Smooth(static_cast<float>(litFrames_) / kLogoFadeFrames);
+		color = LerpColor(unlitColor, litColor, t);
 	}
 
 	const Rect r = LogoRect();
@@ -243,7 +248,7 @@ void TitleEffect::DrawLogo(const Camera& camera) const
 		static_cast<int>(lt.x), static_cast<int>(lt.y), static_cast<int>(rt.x), static_cast<int>(rt.y),
 		static_cast<int>(lb.x), static_cast<int>(lb.y), static_cast<int>(rb.x), static_cast<int>(rb.y),
 		0, 0, static_cast<int>(kLogoWidth), static_cast<int>(kLogoHeight), logoTexture_,
-		0xFFFFFF00u | static_cast<unsigned int>(alpha));
+		color);
 }
 
 void TitleEffect::DrawGlow(const Camera& camera, const Vector2& worldCenter, float radius, unsigned int rgb, int alpha) const
