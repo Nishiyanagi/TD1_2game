@@ -552,8 +552,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	TitleMenu titleMenu;
 	titleMenu.Init(titleMenuTexture, kTitleMenuFrameWidth, kTitleMenuFrameHeight, &sound);
 	bool prevTitleMenuReady = false;   // 前のフレームで、メニューが出ていたか
-	const unsigned int kTitleBackgroundColor = 0x3A4A66FF;   // 【仮】背景の色(専用の背景ができたら差し替える)
-	const unsigned int kTitleGroundColor = 0x586478FF;       // 【仮】地面の色
+	
 	const int kTitleChargedFrames = 1000000000;              // タイトルでの帯電の長さ(切れないように、とても長くする)
 
 	// ステージを始める準備(stage: 0 = 1ステージ目 / 1 = 2ステージ目 / 2 = 3ステージ目)
