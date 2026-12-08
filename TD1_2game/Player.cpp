@@ -31,7 +31,7 @@ Player::Player(Vector2 position, Vector2 speed, Vector2 range, float hp, Camera*
 //}
 
 bool Player::PressMove() {
-	if (Novice::CheckHitKey(DIK_A)|| Novice::CheckHitKey(DIK_A)) {
+	if (Novice::CheckHitKey(DIK_A)|| Novice::CheckHitKey(DIK_D)) {
 		return true;
 	}
 	else {
@@ -42,7 +42,7 @@ bool Player::PressMove() {
 void Player::Jump(const char* keys, const char* preKeys, Vector2& speed) {
 
 	// ジャンプの入力: 上向きの初速を与えるだけ。動かすのは UpdateGravity
-	if ((keys[DIK_SPACE] && !preKeys[DIK_SPACE] || InputDevice::IsTriggerButton(kPadButton10)) /*&& !Player::Defence()*/) {
+	if (keys[DIK_SPACE] && !preKeys[DIK_SPACE] || InputDevice::IsTriggerButton(kPadButton10)) {
 		jumpCount_++;
 		speed.y = 10.0f * (1.0f - jumpCount_ / 20);
 
@@ -54,7 +54,6 @@ bool Player::isJump()
 {
 	return isJump_;
 }
-
 
 void Player::UpdateGravity() {
 	// 縦の移動(ジャンプの初速も、落下も、ここで動かす)
@@ -74,6 +73,7 @@ void Player::UpdateGravity() {
 		pos_.y = groundY;
 		velocity_.y = 0.0f;
 		jumpCount_ = 0;
+		isJump_ = false;
 	}
 }
 
@@ -278,6 +278,27 @@ void Player::Damage(float amount)
 	if (hp_ < 0.0f) { hp_ = 0.0f; }
 }
 
+bool Player::isAttack() {
+	if (isSingleAttack_)
+	{
+		attackFrame_++;
+		if (attackFrame_ <= 30)
+		{
+			return true;
+		}
+		else if (attackFrame_ >= 60)
+		{
+			attackFrame_ = 60;
+			return false;
+		}
+	}
+	else
+	{
+		attackFrame_ = 0;
+	}
+	return false;
+}
+
 Vector2 Player::Pos() {//場所確認
 	return pos_;
 }
@@ -298,14 +319,19 @@ float  Player::HPMax() {//HP確認
 	return maxHp_;
 }
 
-float Player::DashCoolTimer_()
+float Player::DashCoolTimer()
 {
 	return dashCoolTimer_;
 }
 
-float Player::DashCoolTimerMax_()
+float Player::DashCoolTimerMax()
 {
 	return dashCoolTimerMax_;
+}
+
+int Player::AttackFrame()
+{
+	return attackFrame_;
 }
 
 bool Player::isRight() {

@@ -245,7 +245,7 @@ private:
 	static constexpr float kBeamWidth = 64.0f;                   // 発射中のビームの太さ
 	static constexpr float kBeamAimWidth = 4.0f;                 // 狙いの線の太さ
 	static constexpr float kBeamLength = 2600.0f;                // ビームの長さの上限(地面で止まる)
-	static constexpr float kBeamDamagePerFrame = 0.06f;          // 1本が当たっている間の、1フレームあたりのダメージ
+	static constexpr float kBeamDamagePerFrame = 0.075f;          // 1本が当たっている間の、1フレームあたりのダメージ
 	static constexpr int kBeamBlinkInterval = 3;                 // 向きを固定した線の点滅の間隔(フレーム)
 
 	// ---- ③誘導弾 ----

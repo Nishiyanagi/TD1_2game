@@ -37,10 +37,12 @@ public:
 	bool isJump();//ジャンプ確認
 	float HP();//HP確認
 	float HPMax();//HPMax確認
-	float DashCoolTimer_();//ダッシュクールタイム確認
-	float DashCoolTimerMax_();//ダッシュクールタイム上限確認
+	float DashCoolTimer();//ダッシュクールタイム確認
+	float DashCoolTimerMax();//ダッシュクールタイム上限確認
+	int AttackFrame();//ダッシュタイマー確認
 	bool isRight();//向き確認
 	bool isSingleAttack();//単発攻撃確認
+	bool isAttack();//攻撃確認
 
 	const int& GraphHandle() const { return graphHandle_; }
 
@@ -71,11 +73,11 @@ private:
 	bool isJump_ = false;
 	bool prevAttackPressed_ = false;//前フレームで攻撃ボタンが押されていたか(押した瞬間の検出用)
 	bool isSingleAttack_ = false;
-	/*bool isDefence_ = false;*/
 	bool isRight_ = false;//右向いてるかどうか　true:右向き false:左向き
 
 	bool isAwayAttackWeapon_ = false;//プレイヤー自身の攻撃がプレイヤーから離れたら検知する
 	bool isHitAttackWeapon_ = false;//プレイヤー自身の攻撃がプレイヤーに接触したら検知する
+	int attackFrame_{};//攻撃中のフレーム数をカウントする変数
 
 	// 重力は acceleration_.y(一定)
 	static constexpr float kMaxFallSpeed = 25.0f;      // 落ちる速さの上限(これ以上は速くならない)

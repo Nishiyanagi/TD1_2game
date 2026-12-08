@@ -322,7 +322,7 @@ void UIs::DashGagePos(Player* player, Camera& camera) {
 		static_cast<int>(leftBottom.x + 2), static_cast<int>(leftBottom.y),
 		static_cast<int>(rightBottom.x + 2), static_cast<int>(rightBottom.y),
 
-		static_cast<int>(playerDashGageSize_.x * (1 - player->DashCoolTimer_() / player->DashCoolTimerMax_())), 0,
+		static_cast<int>(playerDashGageSize_.x * (1 - player->DashCoolTimer() / player->DashCoolTimerMax())), 0,
 		static_cast<int>(playerDashGageSize_.x - 2), static_cast<int>(playerDashGageSize_.y),
 		playerDashGageUIGraphHandle_, 0xffffffff
 	);

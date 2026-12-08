@@ -471,18 +471,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// ----EnemySpark----
 	const float kBoss1ShotDamage = 5.0f;
 	//const float kBoss1BeamDamage = 5.0f; これはEnemySpark.hで書いてある
-	const float kBoss1HomingDamage = 5.0f;
+	const float kBoss1HomingDamage = 8.0f;
 
 	// ----EnemyCloud----
 	const float kBoss2ShotDamage = 10.0f;
 	const float kBoss2OrbitDamage = 5.0f;
-	const float kBoss2ThunderDamage = 15.0f;
+	const float kBoss2ThunderDamage = 10.0f;
 
 	// ----EnemyCentipede----
-	const float kBoss3DashDamage = 20.0f;
+	const float kBoss3DashDamage = 15.0f;
 	//const float kBoss3BigBeamDamage = 8.0f; これはEnemyCentipede.hで書いてある
-	const float kBoss3SummonDamage = 5.0f;
-	const float kBoss3BeamDamage = 15.0f;
+	const float kBoss3SummonDamage = 10.0f;
+	const float kBoss3BeamDamage = 10.0f;
 
 #pragma endregion
 
@@ -970,7 +970,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					frameCount = 0;
 				}
 			}
-
 #pragma endregion
 
 #pragma region 演出(クリア・ゲームオーバー)
@@ -1645,8 +1644,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			else if (isDead) {   // やられた: 専用の絵ができるまでは、立ち絵のまま止める
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerIdleTexture, 4, 0, player->isRight(), WHITE);
 			}
-			else if (weapon->IsFlying()) {//攻撃時
-				DrawWorldBox(*camera, player->Pos(), player->Size(), playerAttackTexture, 3, frameCount, player->isRight(), WHITE);
+			else if (player->isAttack()) {//攻撃時
+				DrawWorldBox(*camera, player->Pos(), player->Size(), playerAttackTexture, 4, player->AttackFrame(), player->isRight(), WHITE);
 			}
 			else if (player->isJump()) {//ジャンプ時
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerJumpTexture, 4, frameCount, player->isRight(), WHITE);
@@ -1657,12 +1656,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			else {//攻撃、ガード無し（通常）
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerIdleTexture, 4, frameCount, player->isRight(), WHITE);
 			}
-
-			// プレイヤーの攻撃時エフェクト
-			//if (effect->IsActive())
-			//{
-			//	DrawWorldBox(*camera, effect->Pos(), effect->Size(), effectTexture, 3, frameCount, false, WHITE);
-			//}
 
 			// ブーメランの予測線: 手元に無い時も常に。いま投げたらこの軌道で飛ぶ(往路 + 折り返しのカーブまで)
 			if (isPlaying && player->HP() > 0.0f) {
@@ -1694,7 +1687,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (isPlaying) {   // 演出中は、HPバーなどを隠す
 				UI->Show();
 				UI->HPbarsPos(player, enemyspark, enemycloud, enemycentipede, scene);
-				if (player->DashCoolTimer_() > 0)
+				if (player->DashCoolTimer() > 0)
 				{
 					UI->DashGagePos(player, *camera);
 				}
