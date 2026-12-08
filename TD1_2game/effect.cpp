@@ -4,7 +4,6 @@
 #include <cstdlib>
 
 namespace {
-    // min ～ max の範囲でランダムな float を返すヘルパー関数
     float RandomFloat(float minVal, float maxVal) {
         if (minVal >= maxVal) return minVal;
         float t = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
@@ -42,7 +41,7 @@ void Effect::SpawnHitParticles(
 
             particles_[i].vx = std::cosf(moveAngle) * speed;
             particles_[i].vy = std::sinf(moveAngle) * speed;
-            particles_[i].damping = 0.92f; // 既存の減衰率を維持
+            particles_[i].damping = 0.92f;
 
             particles_[i].scale = 0.5f + static_cast<float>(rand() % 50) * 0.01f;
             particles_[i].angle = moveAngle;
@@ -64,6 +63,16 @@ void Effect::SpawnRisingParticles(
     float centerY,
     const RisingParticleParams& params
 ) {
+    if (params.spawnPerSecond <= 0.0f) return;
+
+    // 1フレーム分の発生数を加算し、1以上溜まった分だけ今回生成する
+    params.spawnAccumulator += params.spawnPerSecond * kDeltaTime;
+    int spawnCount = static_cast<int>(params.spawnAccumulator);
+    if (spawnCount <= 0) {
+        return;
+    }
+    params.spawnAccumulator -= static_cast<float>(spawnCount);
+
     int spawned = 0;
     for (int i = 0; i < kMaxParticles; i++) {
         if (!particles_[i].isActive) {
@@ -92,7 +101,7 @@ void Effect::SpawnRisingParticles(
             particles_[i].color = params.color;
 
             spawned++;
-            if (spawned >= params.count) {
+            if (spawned >= spawnCount) {
                 break;
             }
         }

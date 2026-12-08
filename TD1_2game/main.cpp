@@ -454,9 +454,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	healParams.graphHandle = crossTexture;
 	healParams.texWidth = 16;
 	healParams.texHeight = 16;
-	healParams.count = 1;
-	healParams.rangeX = 64.0f;       // キャラの横幅に合わせて発生
-	healParams.rangeY = 64.0f;
+	healParams.spawnPerSecond = 10.0f;
+	healParams.rangeX = 32.0f;       // キャラの横幅に合わせて発生
+	healParams.rangeY = 32.0f;
 	healParams.minSpeedY = 1.0f;     // ゆっくり上昇
 	healParams.maxSpeedY = 2.5f;
 	healParams.minScale = 0.5f;
