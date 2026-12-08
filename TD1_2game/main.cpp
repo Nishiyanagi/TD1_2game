@@ -1320,7 +1320,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					damagedTimer = 0;
 					UIsDamage = damage;
 					sound.PlaySE(SE::EnemyDamage, 0.2f);
-					effect.SpawnHitParticles(particleTexture, enemyCenter.x, enemyCenter.y, 8, 8, 60, 0xfffafaFF);
+					effect.SpawnHitParticles(particleTexture, enemyCenter.x, enemyCenter.y, 8, 8, 80, 0xba55d3FF);
 					// 一定確率でリジェネのアイテムが敵の位置に出る
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
