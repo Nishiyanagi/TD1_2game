@@ -25,6 +25,14 @@ float RegenEffect::Update()
 		}
 		--stack.tickTimer;
 		--stack.remaining;
+
+		if (stack.remaining <= 0) {
+			isRegen_ = false;
+		}
+		else {
+			isRegen_ = true;
+		}
+
 	}
 
 	// 持続が終わったものを取り除く

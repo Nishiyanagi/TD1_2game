@@ -3,6 +3,14 @@
 #include <cmath>
 #include <cstdlib>
 
+namespace {
+    float RandomFloat(float minVal, float maxVal) {
+        if (minVal >= maxVal) return minVal;
+        float t = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
+        return minVal + t * (maxVal - minVal);
+    }
+}
+
 void Effect::Initialize() {
     for (int i = 0; i < kMaxParticles; i++) {
         particles_[i].isActive = false;
@@ -33,6 +41,7 @@ void Effect::SpawnHitParticles(
 
             particles_[i].vx = std::cosf(moveAngle) * speed;
             particles_[i].vy = std::sinf(moveAngle) * speed;
+            particles_[i].damping = 0.92f;
 
             particles_[i].scale = 0.5f + static_cast<float>(rand() % 50) * 0.01f;
             particles_[i].angle = moveAngle;
@@ -49,6 +58,56 @@ void Effect::SpawnHitParticles(
     }
 }
 
+void Effect::SpawnRisingParticles(
+    float centerX,
+    float centerY,
+    const RisingParticleParams& params
+) {
+    if (params.spawnPerSecond <= 0.0f) return;
+
+    // 1フレーム分の発生数を加算し、1以上溜まった分だけ今回生成する
+    params.spawnAccumulator += params.spawnPerSecond * kDeltaTime;
+    int spawnCount = static_cast<int>(params.spawnAccumulator);
+    if (spawnCount <= 0) {
+        return;
+    }
+    params.spawnAccumulator -= static_cast<float>(spawnCount);
+
+    int spawned = 0;
+    for (int i = 0; i < kMaxParticles; i++) {
+        if (!particles_[i].isActive) {
+            particles_[i].isActive = true;
+            particles_[i].graphHandle = params.graphHandle;
+            particles_[i].texWidth = params.texWidth;
+            particles_[i].texHeight = params.texHeight;
+
+            // 指定範囲内のランダムな位置に配置
+            particles_[i].x = centerX + RandomFloat(-params.rangeX, params.rangeX);
+            particles_[i].y = centerY + RandomFloat(-params.rangeY, params.rangeY);
+
+            // 上昇速度と横揺れ
+            particles_[i].vx = RandomFloat(params.minSpeedX, params.maxSpeedX);
+            particles_[i].vy = RandomFloat(params.minSpeedY, params.maxSpeedY);
+            particles_[i].damping = params.damping;
+
+            // 大きさ・角度・寿命・色
+            particles_[i].scale = RandomFloat(params.minScale, params.maxScale);
+            particles_[i].angle = params.initialAngle;
+            particles_[i].vAngle = RandomFloat(-params.maxVAngle, params.maxVAngle);
+
+            int lifeRange = params.maxLife - params.minLife;
+            particles_[i].maxTimer = params.minLife + (lifeRange > 0 ? (rand() % (lifeRange + 1)) : 0);
+            particles_[i].timer = particles_[i].maxTimer;
+            particles_[i].color = params.color;
+
+            spawned++;
+            if (spawned >= spawnCount) {
+                break;
+            }
+        }
+    }
+}
+
 void Effect::Update() {
     for (int i = 0; i < kMaxParticles; i++) {
         if (!particles_[i].isActive) continue;
@@ -57,8 +116,8 @@ void Effect::Update() {
         particles_[i].y += particles_[i].vy;
         particles_[i].angle += particles_[i].vAngle;
 
-        particles_[i].vx *= 0.92f;
-        particles_[i].vy *= 0.92f;
+        particles_[i].vx *= particles_[i].damping;
+        particles_[i].vy *= particles_[i].damping;
 
         particles_[i].timer--;
         if (particles_[i].timer <= 0) {

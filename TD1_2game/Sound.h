@@ -13,6 +13,7 @@ enum class SE {
 	Boomerang,
 	Jump,
 	LandingJump,
+	Eat,
 	// Enemy
 	EnemyDamage,
 	BossBeam,
@@ -27,6 +28,7 @@ enum class SE {
 	Boss3Charge,
 	Boss3BigBeam,
 	Boss3Summon,
+	HealingItem,
 	// Scene(クリア・ゲームオーバーの音を用意したら、下のコメントを外す。Sound.cpp の Load にも読み込みを足す)
 	StageClear,   // ステージクリアのSE(クリア演出の最初で鳴らす)
 	GameOver,     // ゲームオーバーのSE(ゲームオーバー演出の最初で鳴らす)
