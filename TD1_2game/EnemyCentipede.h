@@ -64,6 +64,9 @@ public:
 	// 毎フレーム呼ぶ
 	void Move(const Vector2& targetPos, float screenCenterX, float screenHalfWidth);
 
+	// 体の真ん中
+	Vector2 BodyCenter() const { return { pos_.x + size_.x * 0.5f, pos_.y - size_.y * 0.5f }; }
+
 	// ---- プレイヤーへの当たり判定 ----
 	// 速いビームが当たったら true(当たったビームは消える)。接触ダメージは含まない
 	bool HitsPlayer(const Rect& playerRect);

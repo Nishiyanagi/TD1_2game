@@ -26,8 +26,8 @@ void Sound::Load()
 	seHandles_[static_cast<size_t>(SE::Boss3BigBeam)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3BigBeam.mp3");
 	seHandles_[static_cast<size_t>(SE::Boss3Summon)] = Novice::LoadAudio("./Resources/Sounds/SE/Enemy/boss3Summon.mp3");
 	// Scene(音を用意したら、コメントを外す。Sound.h の SE にも名前を足す)
-	//seHandles_[static_cast<size_t>(SE::StageClear)]		= Novice::LoadAudio("./Resources/Sounds/SE/Scene/stageClear.mp3");
-	//seHandles_[static_cast<size_t>(SE::GameOver)]			= Novice::LoadAudio("./Resources/Sounds/SE/Scene/gameOver.mp3");
+	seHandles_[static_cast<size_t>(SE::StageClear)]		= Novice::LoadAudio("./Resources/Sounds/SE/Scene/Clear/stageClear.mp3");
+	seHandles_[static_cast<size_t>(SE::GameOver)]			= Novice::LoadAudio("./Resources/Sounds/SE/Scene/GameOver/gameOver1.mp3");
 	// Title(音を用意したら、コメントを外す。Sound.h の SE にも名前を足す)
 	//seHandles_[static_cast<size_t>(SE::TitleCharge)]		= Novice::LoadAudio("./Resources/Sounds/SE/Title/titleCharge.mp3");
 	//seHandles_[static_cast<size_t>(SE::TitleLogoLight)]		= Novice::LoadAudio("./Resources/Sounds/SE/Title/titleLogoLight.mp3");
@@ -36,11 +36,12 @@ void Sound::Load()
 
 	// ====BGMHandle====
 	// Boss
-	bgmHandles_[static_cast<size_t>(BGM::Boss1)] = Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss1BGM.mp3");
-	bgmHandles_[static_cast<size_t>(BGM::Boss2)] = Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss2BGM.mp3");
-	bgmHandles_[static_cast<size_t>(BGM::Boss3)] = Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss3BGM.mp3");
-	// Title(音を用意したら、コメントを外す。Sound.h の BGM にも名前を足す)
-	//bgmHandles_[static_cast<size_t>(BGM::Title)] = Novice::LoadAudio("./Resources/Sounds/BGM/Title/titleBGM.mp3");
+	bgmHandles_[static_cast<size_t>(BGM::Boss1)]	= Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss1BGM.mp3");
+	bgmHandles_[static_cast<size_t>(BGM::Boss2)]	= Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss2BGM.mp3");
+	bgmHandles_[static_cast<size_t>(BGM::Boss3)]	= Novice::LoadAudio("./Resources/Sounds/BGM/Boss/boss3BGM.mp3");	
+	bgmHandles_[static_cast<size_t>(BGM::Title)]	= Novice::LoadAudio("./Resources/Sounds/BGM/Title/titleBGM1.mp3");
+	/*bgmHandles_[static_cast<size_t>(BGM::Clear)]	= Novice::LoadAudio("./Resources/Sounds/BGM/GameOver/gameOverBGM1.mp3");
+	bgmHandles_[static_cast<size_t>(BGM::GameOver)] = Novice::LoadAudio("./Resources/Sounds/BGM/Title/titleBGM1.mp3");*/
 
 
 }

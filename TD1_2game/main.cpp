@@ -436,6 +436,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Sound sound;
 	sound.Load();
 
+	Cooldown winLossStartSETimer{ 60 }; // どちらかのHPが0になってからSEを再生するまでの遅延
+	bool isWinLossSEPending = false;    // 再生待ちフラグ
+	SE pendingWinLossSE = SE::StageClear; // 鳴らすSEの種類
+
 #pragma endregion
 
 #pragma region エフェクト
@@ -731,10 +735,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (frameCount == FPS) {
 					frameCount = 0;
 				}
-			}
-
-			// タイトルのBGM(音を用意したら、Sound に BGM::Title を足して、コメントを外す)
-			// sound.PlayBGM(BGM::Title);
+			}			
 
 			titleEffect.Update();
 
@@ -809,6 +810,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma region 発電機・ロゴとの当たり判定
 
+			bool isTitleLightUp = false;
+
 			if (weapon->IsFlying()) {
 				const Rect weaponRect = MakeRect(weapon->Pos(), weapon->Size());
 
@@ -822,8 +825,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// 帯電したブーメランがロゴに当たったら、ロゴが光る(光ったあとは、そのまま)
 				if (!titleEffect.IsLit() && weapon->IsCharged() && IsHit(weaponRect, titleEffect.LogoRect())) {
 					titleEffect.LightUp();
+					isTitleLightUp = true;
 					// sound.PlaySE(SE::TitleLogoLight);   // ← ロゴが光る音を Sound に足したら、ここで鳴らす
 				}
+			}
+
+			if(isTitleLightUp) {
+				sound.PlayBGM(BGM::Title);
 			}
 
 #pragma endregion
@@ -831,12 +839,24 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// メニュー(光ってから数秒後に出る)。操作は結果メニューと同じ
 			if (menuReady) {
 				const TitleMenu::Action titleAction = titleMenu.Update(menu.moveY, menu.confirm);
+				TitleMenu::Action preTitleAction = titleAction;
+
 				if (titleAction == TitleMenu::Action::PlayGame) {
+					sound.PlaySE(SE::Decision);
 					nextScene = SCENE_STAGE_SELECT;
 				}
 				else if (titleAction == TitleMenu::Action::Exit) {
+					sound.PlaySE(SE::Decision);
 					isExitRequested = true;
 				}
+
+				// 実際に選択位置が変わったときだけSEを鳴らす
+				if (titleAction != preTitleAction) {
+					sound.PlaySE(SE::CursorMovement); // カーソルが移動した音
+				}
+					
+
+
 			}
 
 			///
@@ -1076,6 +1096,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				sound.PlayBGM(BGM::Boss3 );
 			}
 
+
+			// 勝敗SEの遅延再生処理（1回だけ鳴らす）
+			if (isWinLossSEPending) {
+				winLossStartSETimer.Update();
+				if (winLossStartSETimer.IsReady()) {
+					sound.PlaySE(pendingWinLossSE);
+					isWinLossSEPending = false; // フラグを折って2回目以降を防ぐ
+				}
+			}
+
 #pragma endregion
 
 #pragma region Enemy1
@@ -1290,6 +1320,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					damagedTimer = 0;
 					UIsDamage = damage;
 					sound.PlaySE(SE::EnemyDamage, 0.2f);
+					effect.SpawnHitParticles(particleTexture, enemyCenter.x, enemyCenter.y, 8, 8, 60, 0xfffafaFF);
 					// 一定確率でリジェネのアイテムが敵の位置に出る
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
@@ -1322,6 +1353,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					damagedTimer++;
 					UIsDamage = damage;
 					sound.PlaySE(SE::EnemyDamage, 0.2f);
+					effect.SpawnHitParticles(particleTexture, enemyCenter.x, enemyCenter.y, 8, 8, 60, 0xff3d3dFF);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(enemyCenter, 0));
 					}
@@ -1346,11 +1378,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				Vector2 hitCenter{};
 				float damageRate = 0.0f;
 				const bool overlapped = flying && enemycentipede->FindBodyHit(weaponRect, hitCenter, damageRate);
-				if (enemycentipede->UpdateWeaponOverlap(overlapped)) {
+				if (enemycentipede->UpdateWeaponOverlap(overlapped)) {					
 					enemycentipede->Damage(damage * damageRate);
 					damagedTimer = 1;
 					UIsDamage = damage * damageRate;
 					sound.PlaySE(SE::EnemyDamage, 0.2f);
+					effect.SpawnHitParticles(particleTexture, hitCenter.x, hitCenter.y, 8, 8, 60, 0xe6b422FF);
 					if (Random::Chance(kDropChance)) {
 						drops.push_back(HealDrop(hitCenter, 0));
 					}
@@ -1805,7 +1838,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					phaseTimer = 0;
 					sound.StopBGM();
 					sound.StopAllSE();
-					// sound.PlaySE(SE::GameOver);   // ← ゲームオーバーの音を Sound に足したら、ここで鳴らす
+
+					winLossStartSETimer.Start();
+					isWinLossSEPending = true;
+					pendingWinLossSE = SE::GameOver; // ゲームオーバーSEを予約
 				}
 				else if ((enableSpark && enemyspark->Hp() <= 0.0f) || (enableCloud && enemycloud->Hp() <= 0.0f) ||
 					(enableCentipede && enemycentipede->Hp() <= 0.0f)) {
@@ -1813,7 +1849,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					phaseTimer = 0;
 					sound.StopBGM();
 					sound.StopAllSE();
-					// sound.PlaySE(SE::StageClear);   // ← クリアの音を Sound に足したら、ここで鳴らす
+
+					winLossStartSETimer.Start();
+					isWinLossSEPending = true;
+					pendingWinLossSE = SE::StageClear; // クリアSEを予約
 				}
 			}
 			break;
@@ -1825,7 +1864,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			///
 			if (menu.confirm) {
 				nextScene = SCENE_STAGE_SELECT;
-			}
+			}			
 			///
 			/// 描画処理
 			///
