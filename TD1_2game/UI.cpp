@@ -610,7 +610,7 @@ void UIs::Show() {
 	if (InputDevice::UsePad()) {//コントローラー操作の時
 
 
-		if (Novice::IsPressButton(0, kPadButton8)) {//L1
+		/*if (Novice::IsPressButton(0, kPadButton8)) {//L1
 
 			controllerUIs_ = LB;
 			pressUIs_ = ON;
@@ -637,7 +637,7 @@ void UIs::Show() {
 			this->BottonPos();
 
 
-		}
+		}*/
 
 
 
@@ -679,7 +679,7 @@ void UIs::Show() {
 			pressUIs_ = OFF;
 			this->BottonPos();
 		}
-		if (InputDevice::IsPressButton(kPadButton11)) {//Bボタン
+		/*if (InputDevice::IsPressButton(kPadButton11)) {//Bボタン
 
 			controllerUIs_ = B;
 			pressUIs_ = ON;
@@ -689,7 +689,7 @@ void UIs::Show() {
 			controllerUIs_ = B;
 			pressUIs_ = OFF;
 			this->BottonPos();
-		}
+		}*/
 	}
 	else {
 		if (Novice::CheckHitKey(DIK_A)) {//Aキー押されたら
