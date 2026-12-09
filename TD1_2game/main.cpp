@@ -368,6 +368,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 回復アイテム
 	const int dropHealTexture = Novice::LoadTexture("./Resources/Images/Player/cake.png");// 回復アイテム
 
+	//看板
+	//const int dashSignboardTexture = Novice::LoadTexture("./Resources/Images/Signboard/DashSignboard.png");// ダッシュ看板
+	const int jumpSignboardTexture = Novice::LoadTexture("./Resources/Images/Signboard/JumpSignboard.png");// ジャンプ看板
+
 	// プレイヤー
 	const int playerIdleTexture = Novice::LoadTexture("./Resources/Images/Player/Player_idle.png");	// プレイヤーの通常
 	const int playerRunTexture = Novice::LoadTexture("./Resources/Images/Player/Player_Run.png");	// プレイヤーの移動
@@ -789,8 +793,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				sound.PlaySE(SE::LandingJump);
 			}
 
-			// タイトルは画面の中だけ動ける(カメラは動かさない)
-			player->ClampX(0.0f, static_cast<float>(kWindowWidth));
+			// タイトルは画面の中だけ動ける
+			player->ClampX(0.0f, kWorldWidth);
 
 			// 攻撃ボタンを押した瞬間にブーメランを投げる状態になる
 			if (!menuReady) {
@@ -852,6 +856,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma endregion
 
+			camera->Update(Vector2(
+				player->Pos().x + player->Size().x * 0.5f,
+				player->Pos().y - player->Size().y * 0.5f));
+
 			// メニュー(光ってから数秒後に出る)。操作は結果メニューと同じ
 			if (menuReady) {
 				const TitleMenu::Action titleAction = titleMenu.Update(menu.moveY, menu.confirm);
@@ -870,9 +878,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (titleAction != preTitleAction) {
 					sound.PlaySE(SE::CursorMovement); // カーソルが移動した音
 				}
-
-
-
 			}
 
 			///
@@ -890,8 +895,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			titleEffect.DrawPlug(*camera);        // 発電機
 			titleEffect.DrawDarkness();           // 暗さ
 
-			// プレイヤー(暗いときは、少し暗い色で描く)
 			const unsigned int actorTint = titleEffect.ActorTint();
+
+			// ダッシュ看板
+			Vector2 jumpSignboardPos = { 640.0f, 192.0f };
+			Vector2 jumpSignboardSize = { 128.0f, 192.0f };
+			DrawWorldBox(*camera, jumpSignboardPos, jumpSignboardSize, jumpSignboardTexture, 2, frameCount, false, actorTint);
+
+			// プレイヤー(暗いときは、少し暗い色で描く)
 			if (player->isAttack()) {//攻撃時
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerAttackTexture, 4, player->AttackFrame(), player->isRight(), actorTint);
 			}
@@ -1701,11 +1712,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 				// ザコ敵
 				if (drawEnemyAttacks) {
-					std::vector<Rect> minions;
-					enemycentipede->GetMinions(minions);
-					for (const Rect& rect : minions) {
-						DrawWorldBox(*camera, { rect.left, rect.top }, { rect.right - rect.left, rect.top - rect.bottom },
-							enemyCentipedeMinionTexture, 2, frameCount, false, WHITE);
+					std::vector<Minion> minionStructs;
+					enemycentipede->GetMinions(minionStructs);
+					for (const Minion& minion : minionStructs) {
+						DrawWorldBox(*camera, { minion.pos.x, minion.pos.y }, { minion.size.x, minion.size.y },
+							enemyCentipedeMinionTexture, 2, frameCount, minion.isRight, WHITE);
 					}
 				}
 

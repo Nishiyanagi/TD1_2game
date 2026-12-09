@@ -41,6 +41,16 @@ struct CentipedeBigBeamDraw {
 	bool isVisible;
 };
 
+struct Minion {
+	Vector2 pos;        // 左上
+	Vector2 size;       // サイズ
+	Vector2 velocity;
+	bool isOnGround;
+	bool isRight;
+	int turnTimer;      // 向きを変えるまでの残りフレーム
+	int life;
+};
+
 // ムカデの敵。64x64 の節が連なっている(頭 + 体 × bodyCount + しっぽ)
 //   移動: ∞の形に飛ぶ。体は頭が通った道をそのままたどる
 //   攻撃: ①体当たり ②回りながらチャージ → 下向きの広範囲ビーム ③ザコ敵を出す ④速いビーム
@@ -85,7 +95,7 @@ public:
 
 	// ---- 描画用 ----
 	void GetSegments(std::vector<CentipedeSegmentDraw>& out) const;   // しっぽ → 頭の順(この順に描くと頭が手前になる)
-	void GetMinions(std::vector<Rect>& out) const;                    // ザコ敵
+	void GetMinions(std::vector<Minion>& out) const;                    // ザコ敵
 	void GetFastBeams(std::vector<AttackBox>& out) const;             // 速いビーム
 	bool GetAimLine(CentipedeAimDraw& out) const;                     // 予兆の線があれば true
 	bool GetBigBeam(CentipedeBigBeamDraw& out) const;                 // 広範囲ビーム(予兆を含む)があれば true
@@ -113,14 +123,6 @@ private:
 	};
 
 	enum class Attack { Dash, Circle, Summon, Beam };
-
-	struct Minion {
-		Vector2 pos;        // 左上
-		Vector2 velocity;
-		bool isOnGround;
-		int turnTimer;      // 向きを変えるまでの残りフレーム
-		int life;
-	};
 
 	struct FastBeam {
 		Vector2 center;
@@ -251,6 +253,7 @@ private:
 	static constexpr int kMinionTurnMaxFrames = 240;
 	static constexpr int kMinionLifeFrames = 900;        // 消えるまで(15秒)
 	static constexpr int kSummonRecoverFrames = 15;
+	static constexpr bool minionIsRight = true;
 
 	// ---- ④速いビーム ----
 	static constexpr int kBeamChargeFrames = 30;

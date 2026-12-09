@@ -410,6 +410,7 @@ void EnemyCentipede::SpawnMinions()
 		// 左右に分かれて飛び出す
 		m.velocity = { (i % 2 == 0) ? -kMinionSpeed : kMinionSpeed, Random::RangeF(3.0f, 6.0f) };
 		m.isOnGround = false;
+		m.size = { kMinionSize, kMinionSize };
 		m.turnTimer = Random::Range(kMinionTurnMinFrames, kMinionTurnMaxFrames);
 		m.life = kMinionLifeFrames;
 		minions_.push_back(m);
@@ -420,6 +421,8 @@ void EnemyCentipede::UpdateMinions()
 {
 	for (Minion& m : minions_) {
 		--m.life;
+
+		m.isRight = m.velocity.x >= 0.1f ? true : false;
 
 		// 重力
 		m.velocity.y = fmaxf(m.velocity.y - kMinionGravity, -kMinionMaxFallSpeed);
@@ -658,10 +661,10 @@ void EnemyCentipede::GetSegments(std::vector<CentipedeSegmentDraw>& out) const
 	}
 }
 
-void EnemyCentipede::GetMinions(std::vector<Rect>& out) const
+void EnemyCentipede::GetMinions(std::vector<Minion>& out) const
 {
 	for (const Minion& m : minions_) {
-		out.push_back(MakeRect(m.pos, { kMinionSize, kMinionSize }));
+		out.push_back(m);
 	}
 }
 
