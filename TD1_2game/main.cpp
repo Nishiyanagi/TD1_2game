@@ -818,8 +818,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				player->Pos().x + player->Size().x * 0.5f,
 				player->Pos().y - player->Size().y * 0.5f
 			};
+			// 投げる処理
 			if (player->isSingleAttack() && !weapon->IsFlying()) {
-				weapon->Throw(playerCenterNow, mouseDirection);
+				weapon->Throw(playerCenterNow, mouseDirection, player->isRight());
 			}
 			if (weapon->UpdateBoomerang(playerCenterNow)) {
 				player->SetSingleAttack(false);   // キャッチ → 次の攻撃が可能に
@@ -926,7 +927,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				Vector2 aimDirection{};
 				player->CalcAimDirection(aimDirection);
 				std::vector<Vector2> predictionDots;
-				weapon->PredictTrajectory(playerCenterNow, aimDirection, kPredictionSpacing, predictionDots);
+				weapon->PredictTrajectory(playerCenterNow, aimDirection, player->isRight(), kPredictionSpacing, predictionDots);
 				DrawPredictionDots(*camera, predictionDots, predictionTexture);
 			}
 
@@ -1206,8 +1207,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				player->Pos().x + player->Size().x * 0.5f,
 				player->Pos().y - player->Size().y * 0.5f
 			};
+			// 投げる処理
 			if (isPlaying && player->isSingleAttack() && !weapon->IsFlying()) {
-				weapon->Throw(playerCenterNow, mouseDirection);
+				weapon->Throw(playerCenterNow, mouseDirection, player->isRight());
 			}
 			if (!isDead && weapon->UpdateBoomerang(playerCenterNow)) {   // クリアのときは、ブーメランが戻るまで飛ばし続ける。やられたときは止める
 				player->SetSingleAttack(false);   // キャッチ → 次の攻撃が可能に
@@ -1778,7 +1780,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				Vector2 aimDirection{};
 				player->CalcAimDirection(aimDirection);
 				std::vector<Vector2> predictionDots;
-				weapon->PredictTrajectory(playerCenterNow, aimDirection, kPredictionSpacing, predictionDots);
+				weapon->PredictTrajectory(playerCenterNow, aimDirection, player->isRight(), kPredictionSpacing, predictionDots);
 				DrawPredictionDots(*camera, predictionDots, predictionTexture);
 			}
 

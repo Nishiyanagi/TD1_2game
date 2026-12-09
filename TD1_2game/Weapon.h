@@ -15,14 +15,15 @@ public:
 
 	// ---- ブーメラン ----
 	// originCenter: 投げる位置(プレイヤーの中心) / direction: 狙う方向(長さは何でもよい)
-	void Throw(const Vector2& originCenter, const Vector2& direction);
+	void Throw(const Vector2& originCenter, const Vector2& direction, bool isRight);
+	// UpdateBoomerang はそのまま
 	// 毎フレーム呼ぶ。playerCenter は復路の目標。キャッチした「そのフレームだけ」true を返す
 	bool UpdateBoomerang(const Vector2& playerCenter);
 	// 今投げたときの軌道(往路の直線 + 折り返しのカーブの途中まで)を、点の位置で返す(予測線用)
 	// 実際に投げる処理と同じ計算を、コピーした Weapon で動かして求める(Weapon の動きを変えると自動で追従する)
 	// 復路はプレイヤーの位置で変わるので、プレイヤーは動かないものとして、カーブの途中までだけ計算する
 	// spacing: 点の間隔(px) / out: 点の中心の座標(出発点は含まない)
-	void PredictTrajectory(const Vector2& playerCenter, const Vector2& direction, float spacing, std::vector<Vector2>& out) const;
+	void PredictTrajectory(const Vector2& playerCenter, const Vector2& direction, bool isRight, float spacing, std::vector<Vector2>& out) const;
 
 	bool IsFlying() const { return phase_ != Phase::Idle; }
 	bool IsReturning() const { return phase_ == Phase::Return; }
@@ -65,6 +66,7 @@ private:
 	Vector2 size_{};
 	Vector2 velocity_{};
 	bool isActive_ = false;
+	bool isRight_ = true; // 投げたときのプレイヤーの向き
 
 	int graphHandle_{};
 

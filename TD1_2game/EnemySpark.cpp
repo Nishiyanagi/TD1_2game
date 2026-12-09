@@ -56,7 +56,7 @@ void EnemySpark::ComputeBeamLayout()
 	// Weapon の動き(速さ・半径・飛距離など)を変えると、この軌道も変わり、起点の位置も自動で追従する。
 	Weapon probe(Vector2(0.0f, 0.0f), Vector2(kProbeWeaponSize, kProbeWeaponSize), Vector2(5.0f, 5.0f), 0);
 	const Vector2 origin(0.0f, kPlayerCenterY);   // プレイヤーの中心(x=0 が敵の真下)
-	probe.Throw(origin, Vector2(0.0f, 1.0f));
+	probe.Throw(origin, Vector2(0.0f, 1.0f), true);
 
 	std::vector<Vector2> path;
 	int apexIndex = -1;
