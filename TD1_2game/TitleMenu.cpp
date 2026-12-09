@@ -37,7 +37,8 @@ TitleMenu::Action TitleMenu::Update(int moveY, bool confirm)
 		if (sound_) { sound_->PlaySE(SE::Decision); }
 		switch (cursor_) {
 		case 0: return Action::PlayGame;
-		case 1: return Action::Exit;
+		case 1: return Action::SETTING;
+		case 2: return Action::Exit;
 		}
 	}
 	return Action::None;

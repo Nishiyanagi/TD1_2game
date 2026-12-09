@@ -11,17 +11,12 @@ enum class SE {
 	// Player
 	PlayerDamage,
 	Boomerang,
-	WeaponElectric,
-	WeaponCharge,
 	Jump,
 	LandingJump,
-	Eat,
 	// Enemy
 	EnemyDamage,
 	BossBeam,
 	Boss1Beam,
-	Boss1BeamSpawn,
-	Boss1BeamCharge,
 	Boss1Homing,
 	Boss2OrbitAttack,
 	Boss2Split,
@@ -30,10 +25,9 @@ enum class SE {
 	Boss3Charge,
 	Boss3BigBeam,
 	Boss3Summon,
-	HealingItem,
 	// Scene(クリア・ゲームオーバーの音を用意したら、下のコメントを外す。Sound.cpp の Load にも読み込みを足す)
-	StageClear,   // ステージクリアのSE(クリア演出の最初で鳴らす)
-	GameOver,     // ゲームオーバーのSE(ゲームオーバー演出の最初で鳴らす)
+	// StageClear,   // ステージクリアのSE(クリア演出の最初で鳴らす)
+	// GameOver,     // ゲームオーバーのSE(ゲームオーバー演出の最初で鳴らす)
 	// Title(タイトルの音を用意したら、下のコメントを外す。Sound.cpp の Load にも読み込みを足す)
 	// TitleCharge,      // 発電機に当たって、ブーメランが帯電したとき
 	// TitleLogoLight,   // 帯電したブーメランが当たって、ロゴが光ったとき
@@ -53,9 +47,7 @@ enum class BGM {
 	Boss1,
 	Boss2,
 	Boss3,
-	Title,
-	//Clear,	SEで鳴らす
-	//GameOver,
+	// Title,   // タイトルのBGM(用意したら、コメントを外す。Sound.cpp の Load にも読み込みを足す)
 
 	Count, // 要素数を数えるため
 	None,  // 「何も再生していない」の状態
@@ -107,5 +99,21 @@ private:
 	// 現在再生中のBGMの種類と、その再生ハンドル
 	BGM currentBGM_ = BGM::None;
 	int currentBGMVoiceHandle_ = -1;
+
+	//// ====BGMHandle====
+	//int boss1BGM_{};
+	//int boss2BGM_{};
+	//int boss3BGM_{};
+
+	//// ====BGMのプレイハンドル====
+	//int boss1PlayHandle_{};
+	//int boss2PlayHandle_{};
+	//int boss3PlayHandle_{};
+
+	//// ====SoundsEffects====
+	//// UI
+	//int cursorMovementSE_{};
+	//int decisionSE_{};
+	//int cancelSE_{};
 
 };
