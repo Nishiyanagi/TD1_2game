@@ -469,20 +469,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	healParams.color = 0x55FF88FF;   // 明るい緑
 
 	// 武器の帯電エフェクト
-	//AnimatedParticleParams thunderParams;
-	//thunderParams.graphHandle = thunderEffectTexture;
-	//thunderParams.texWidth = 40;
-	//thunderParams.texHeight = 40;
-	//thunderParams.frameCount = 4;
-	//thunderParams.frameDuration = 2;      // 2Fごとに切り替わり、計8Fで消える
-	//thunderParams.spawnPerSecond = 12.0f; // 1秒間に12回バチッと発生
-	//thunderParams.rangeX = 24.0f;         // 武器のサイズに合わせる
-	//thunderParams.rangeY = 24.0f;
-	//thunderParams.minAngle = 0.0f;        // 向きをランダムにして毎回違う形の雷に見せる
-	//thunderParams.maxAngle = 6.283185f;
-	//thunderParams.minScale = 0.6f;
-	//thunderParams.maxScale = 1.0f;
-	//thunderParams.color = WHITE;
+	AnimatedParticleParams thunderParams;
+	thunderParams.graphHandle = thunderEffectTexture;
+	thunderParams.texWidth = 40;
+	thunderParams.texHeight = 40;
+	thunderParams.frameCount = 4;
+	thunderParams.frameDuration = 2;      // 2Fごとに切り替わり、計8Fで消える
+	thunderParams.spawnPerSecond = 60.0f; // 1秒間に発生させる回数
+	thunderParams.rangeX = 24.0f;         // 武器のサイズに合わせる
+	thunderParams.rangeY = 24.0f;
+	thunderParams.minAngle = 0.0f;        // 向きをランダムにして毎回違う形の雷に見せる
+	thunderParams.maxAngle = 6.283185f;
+	thunderParams.minScale = 0.6f;
+	thunderParams.maxScale = 1.0f;
+	thunderParams.color = WHITE;
 
 #pragma endregion
 
@@ -520,8 +520,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const float kBoss1HomingDamage = 8.0f;//誘導弾のダメージ
 
 	// ----EnemyCloud----
-	const float kBoss2ShotDamage = 10.0f;//単発弾のダメージ
-	const float kBoss2OrbitDamage = 5.0f;//ボールのダメージ
+	const float kBoss2ShotDamage = 8.0f;//単発弾のダメージ
+	const float kBoss2OrbitDamage = 8.0f;//ボールのダメージ
 	const float kBoss2ThunderDamage = 10.0f;//落雷のダメージ
 
 	// ----EnemyCentipede----
@@ -1344,7 +1344,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					if (enableCloud && enemycloud->HitsWeapon(weaponRectForElectric)) { electricHit = true; }
 					if (enableSpark && enemyspark->HitsWeapon(weaponRectForElectric)) { electricHit = true; }
 					if (enableCentipede && enemycentipede->HitsWeapon(weaponRectForElectric)) { electricHit = true; }
-					if (electricHit) { weapon->AddElectric(); }
+
+					// &weaponCenter を渡すことで、雷エフェクトが飛んでいるブーメランに追従する
+					if (electricHit && weapon->AddElectric()) {
+						effect.SpawnAnimatedParticles(weaponCenter.x, weaponCenter.y, thunderParams, &weaponCenter);
+						sound.PlaySE(SE::WeaponElectric, 0.3f);
+					}
 				}
 
 				// 武器(ブーメラン) → 敵: ブーメランが敵に重なった瞬間だけダメージが入る(往路・復路は関係なし)

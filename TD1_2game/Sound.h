@@ -11,6 +11,7 @@ enum class SE {
 	// Player
 	PlayerDamage,
 	Boomerang,
+	WeaponElectric,
 	Jump,
 	LandingJump,
 	Eat,

@@ -25,6 +25,11 @@ struct Particle {
     int currentFrame = 0;       // 現在のコマ番号
     int frameTimer = 0;         // コマ切り替え用タイマー
     bool fadeOut = true;        // 時間経過で徐々に透明・縮小するか
+
+    // --- 追従用 ---
+    const Vector2* followTarget = nullptr; // 追従する座標のポインタ（nullptr ならその場に留まる）
+    float offsetX = 0.0f;                  // 追従対象からの X オフセット
+    float offsetY = 0.0f;                  // 追従対象からの Y オフセット
 };
 
 // 範囲内から上昇するパーティクルの汎用設定パラメータ
@@ -119,7 +124,8 @@ public:
     void SpawnAnimatedParticles(
         float centerX,
         float centerY,
-        const AnimatedParticleParams& params
+        const AnimatedParticleParams& params,
+        const Vector2* followTarget = nullptr
     );
 
 private:

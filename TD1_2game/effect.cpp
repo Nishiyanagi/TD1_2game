@@ -32,6 +32,7 @@ void Effect::SpawnHitParticles(
             particles_[i].isActive = true;
             particles_[i].isAnimated = false;
             particles_[i].fadeOut = true;
+            particles_[i].followTarget = nullptr; // 追従なし
             particles_[i].graphHandle = graphHandle;
             particles_[i].texWidth = texWidth;
             particles_[i].texHeight = texHeight;
@@ -80,6 +81,7 @@ void Effect::SpawnRisingParticles(
             particles_[i].isActive = true;
             particles_[i].isAnimated = false;
             particles_[i].fadeOut = true;
+            particles_[i].followTarget = nullptr; // 追従なし
             particles_[i].graphHandle = params.graphHandle;
             particles_[i].texWidth = params.texWidth;
             particles_[i].texHeight = params.texHeight;
@@ -111,7 +113,8 @@ void Effect::SpawnRisingParticles(
 void Effect::SpawnAnimatedParticles(
     float centerX,
     float centerY,
-    const AnimatedParticleParams& params
+    const AnimatedParticleParams& params,
+    const Vector2* followTarget
 ) {
     if (params.spawnPerSecond <= 0.0f) return;
 
@@ -131,7 +134,6 @@ void Effect::SpawnAnimatedParticles(
             particles_[i].texWidth = params.texWidth;
             particles_[i].texHeight = params.texHeight;
 
-            // アニメーション設定（全コマ再生し終えるフレーム数を寿命にする）
             particles_[i].frameCount = (params.frameCount > 0) ? params.frameCount : 1;
             particles_[i].frameDuration = (params.frameDuration > 0) ? params.frameDuration : 1;
             particles_[i].currentFrame = 0;
@@ -139,14 +141,24 @@ void Effect::SpawnAnimatedParticles(
             particles_[i].maxTimer = particles_[i].frameCount * particles_[i].frameDuration;
             particles_[i].timer = particles_[i].maxTimer;
 
-            // 位置・速度
-            particles_[i].x = centerX + RandomFloat(-params.rangeX, params.rangeX);
-            particles_[i].y = centerY + RandomFloat(-params.rangeY, params.rangeY);
+            // 中心からのランダムなズレを計算
+            particles_[i].offsetX = RandomFloat(-params.rangeX, params.rangeX);
+            particles_[i].offsetY = RandomFloat(-params.rangeY, params.rangeY);
+            particles_[i].followTarget = followTarget;
+
+            if (followTarget != nullptr) {
+                particles_[i].x = followTarget->x + particles_[i].offsetX;
+                particles_[i].y = followTarget->y + particles_[i].offsetY;
+            }
+            else {
+                particles_[i].x = centerX + particles_[i].offsetX;
+                particles_[i].y = centerY + particles_[i].offsetY;
+            }
+
             particles_[i].vx = RandomFloat(params.minSpeedX, params.maxSpeedX);
             particles_[i].vy = RandomFloat(params.minSpeedY, params.maxSpeedY);
             particles_[i].damping = params.damping;
 
-            // 見た目
             particles_[i].scale = RandomFloat(params.minScale, params.maxScale);
             particles_[i].angle = RandomFloat(params.minAngle, params.maxAngle);
             particles_[i].vAngle = 0.0f;
@@ -165,14 +177,23 @@ void Effect::Update() {
     for (int i = 0; i < kMaxParticles; i++) {
         if (!particles_[i].isActive) continue;
 
-        particles_[i].x += particles_[i].vx;
-        particles_[i].y += particles_[i].vy;
+        if (particles_[i].followTarget != nullptr) {
+            // 追従対象がいる場合は、対象からの相対位置を更新して座標を合わせる
+            particles_[i].offsetX += particles_[i].vx;
+            particles_[i].offsetY += particles_[i].vy;
+            particles_[i].x = particles_[i].followTarget->x + particles_[i].offsetX;
+            particles_[i].y = particles_[i].followTarget->y + particles_[i].offsetY;
+        }
+        else {
+            particles_[i].x += particles_[i].vx;
+            particles_[i].y += particles_[i].vy;
+        }
+
         particles_[i].angle += particles_[i].vAngle;
 
         particles_[i].vx *= particles_[i].damping;
         particles_[i].vy *= particles_[i].damping;
 
-        // コマアニメーションの進行
         if (particles_[i].isAnimated) {
             particles_[i].frameTimer++;
             if (particles_[i].frameTimer >= particles_[i].frameDuration) {
@@ -190,6 +211,7 @@ void Effect::Update() {
         }
     }
 }
+
 
 void Effect::Draw(const Camera& camera) const {
     const float zoom = camera.Zoom();

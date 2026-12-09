@@ -11,6 +11,7 @@ void Sound::Load()
 	// Player
 	seHandles_[static_cast<size_t>(SE::PlayerDamage)] = Novice::LoadAudio("./Resources/Sounds/SE/Player/playerDamage.mp3");
 	seHandles_[static_cast<size_t>(SE::Boomerang)] = Novice::LoadAudio("./Resources/Sounds/SE/Player/boomerang.mp3");
+	seHandles_[static_cast<size_t>(SE::WeaponElectric)] = Novice::LoadAudio("./Resources/Sounds/SE/Player/weaponElectric.mp3");
 	seHandles_[static_cast<size_t>(SE::Jump)] = Novice::LoadAudio("./Resources/Sounds/SE/Player/jump.mp3");
 	seHandles_[static_cast<size_t>(SE::LandingJump)] = Novice::LoadAudio("./Resources/Sounds/SE/Player/landingJump.mp3");
 	seHandles_[static_cast<size_t>(SE::Eat)] = Novice::LoadAudio("./Resources/Sounds/SE/Player/eat.mp3");

@@ -205,7 +205,7 @@ private:
 	static constexpr int kThunderMaxTravelFrames = 130;          // 移動にかかる時間の上限(遠いときの最大)
 	static constexpr float kThunderArcHeight = 90.0f;            // 移動の弧の高さの上限(px。上へふわっと持ち上がる)
 	static constexpr float kThunderArcRatio = 0.15f;             // 弧の高さ = 移動距離 × この値(短い移動では弧も小さい)
-	static constexpr int kThunderWarnFrames = 30;                // 予兆の長さ
+	static constexpr int kThunderWarnFrames = 60;                // 予兆の長さ
 	static constexpr int kThunderBlinkInterval = 6;              // 予兆の点滅の間隔(フレーム。この間隔ごとに 表示 ⇔ 非表示)
 	static constexpr int kThunderStrikeFrames = 180;              // 落雷の長さ(当たり判定あり)
 	static constexpr int kThunderRecoverFrames = 15;             // 落とした後の硬直

@@ -157,18 +157,22 @@ void EnemyCloud::Move(const Vector2& targetPos, float screenCenterX, float scree
 		++timer_;
 
 		if (!isSplit_) {
-			// 1体のとき: プレイヤーのX座標を追従し、真上に着くか一定時間経ったらその場で止まる
-			const float targetX = Clamp(target_.x, size_.x * 0.5f, kWorldWidth - size_.x * 0.5f);
+			// 1体のとき: プレイヤーのX座標を追従する
+			const float halfWidth = size_.x * 0.5f;
+			const float targetX = Clamp(target_.x, halfWidth, kWorldWidth - halfWidth);
 
-			const bool arrived = MoveToward(targetX, kThunderTrackSpeed);
-			if (arrived || timer_ >= kThunderTrackMaxFrames) {
+			MoveToward(targetX, kThunderTrackSpeed);
+
+			// 敵の横幅がプレイヤーの頭上に重なったら（中心のX距離が幅の半分以内）、または時間切れで停止して予兆へ
+			const bool isOverlapping = fabsf(CenterX() - targetX) <= halfWidth;
+			if (isOverlapping || timer_ >= kThunderTrackMaxFrames) {
 				state_ = State::ThunderWarn;
 				timer_ = kThunderWarnFrames;
 			}
 			break;
 		}
 
-		// ---- 以下、2体(分裂中)のときは今まで通り弧を描いて移動 ----
+		// ---- 以下、2体(分裂中)のときは今まで通り ----
 		float t = static_cast<float>(timer_) / static_cast<float>(moveFrames_);
 		if (t > 1.0f) { t = 1.0f; }
 		const float eased = t * t * (3.0f - 2.0f * t);
