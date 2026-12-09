@@ -44,6 +44,9 @@ private:
 	float minY_ = 0.0f;   // カメラ中心Yの下限
 	float maxY_ = 0.0f;   // カメラ中心Yの上限
 
+	static constexpr float kEdgeMarginX = 450.0f; // 左右の画面端から何pxのラインを越えたらスクロールするか
+	static constexpr float kEdgeMarginY = 200.0f; // 上下の画面端から何pxのラインを越えたらスクロールするか
+
 	static constexpr float kFollow = 0.1f;  // 追従のなめらかさ(0〜1。小さいほどゆっくり)
 	static constexpr float kFollowY = 0.06f; // 縦の追従(横よりゆっくり。落ちるときに、カメラが一緒に下がって落下が遅く見えるのを抑える)
 };
