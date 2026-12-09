@@ -295,6 +295,10 @@ bool Weapon::AddElectric()
 		electricGauge_ = electric.gaugeMax;
 		isCharged_ = true;
 		chargedFramesLeft_ = electric.chargedFrames;
+		// 最大になった音
+		if (sound_) {
+			sound_->PlaySE(SE::WeaponCharge, 0.5f);
+		}
 	}
 	return true;
 }

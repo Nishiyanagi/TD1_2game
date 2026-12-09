@@ -629,6 +629,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera, whiteTexture);
 
 		weapon = new Weapon(Vector2(640.0f, 25.0f), Vector2(29.0f, 48.0f), Vector2(5.0f, 5.0f), weaponNomalTexture);
+		weapon->SetSound(&sound);
 
 		// 雲の敵
 		enemycloud = new EnemyCloud(Vector2(1200.0f, 640.0f), Vector2(512.0f, 256.0f), Vector2(0.0f, 0.0f), 200.0f, whiteTexture);
@@ -855,7 +856,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// ブーメランが発電機に当たったら、帯電する
 				if (IsHit(weaponRect, titleEffect.PlugRect())) {
 					if (weapon->AddElectric()) {
-						// sound.PlaySE(SE::TitleCharge);   // ← 帯電の音を Sound に足したら、ここで鳴らす
+						sound.PlaySE(SE::WeaponElectric);   // ← 帯電の音を Sound に足したら、ここで鳴らす
 					}
 				}
 
@@ -863,7 +864,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (!titleEffect.IsLit() && weapon->IsCharged() && IsHit(weaponRect, titleEffect.LogoRect())) {
 					titleEffect.LightUp();
 					isTitleLightUp = true;
-					// sound.PlaySE(SE::TitleLogoLight);   // ← ロゴが光る音を Sound に足したら、ここで鳴らす
+					sound.PlaySE(SE::WeaponCharge);   // ← ロゴが光る音を Sound に足したら、ここで鳴らす
 				}
 			}
 
@@ -1348,7 +1349,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					// &weaponCenter を渡すことで、雷エフェクトが飛んでいるブーメランに追従する
 					if (electricHit && weapon->AddElectric()) {
 						effect.SpawnAnimatedParticles(weaponCenter.x, weaponCenter.y, thunderParams, &weaponCenter);
-						sound.PlaySE(SE::WeaponElectric, 0.3f);
+						// まだ帯電していない（ゲージ溜め途中の）ときだけ通常の電気SEを鳴らす
+						if (!weapon->IsCharged()) {
+							sound.PlaySE(SE::WeaponElectric, 0.3f);
+						}
 					}
 				}
 

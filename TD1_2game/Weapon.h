@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector2.h"
+#include "Sound.h"
 #include <vector>
 
 class Weapon
@@ -55,6 +56,10 @@ public:
 	Vector2 Size();//大きさ確認
 	Vector2 Velocity();//速度確認	
 	bool IsActive();//アクティブ確認
+
+	// Soundのポインタを受け取る
+	void SetSound(Sound* sound) { sound_ = sound; }
+
 private:
 	Vector2 CenterToPos(const Vector2& center) const;
 	float DecideTurnDir(const Vector2& playerCenter) const;   // 折り返しで曲がる向きを決める(+1: 左回り / -1: 右回り)
@@ -111,4 +116,6 @@ private:
 	static constexpr float kRecoilSpring = 0.9f;      // ずれが軌道へ戻る強さ(小さいほど早く戻る)
 	static constexpr float kGroundHop = 14.0f;        // 復路で地面に触れたときの跳ね上がり
 	static constexpr float kHorizontalBulgeThreshold = 0.3f; // 投げた方向が横寄りか上下寄りかの境目(垂直方向のX成分の大きさ)
+
+	Sound* sound_ = nullptr; // ポインタを保持
 };
