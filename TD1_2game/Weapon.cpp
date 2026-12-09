@@ -49,18 +49,16 @@ Vector2 Weapon::CenterToPos(const Vector2& center) const
 
 float Weapon::DecideTurnDir(const Vector2& playerCenter) const
 {
+	(void)playerCenter; // 使わなくなったため警告防止
+
 	// 往路の向きに対する左側の垂直方向。曲がる側(円の中心がある側)の候補は +/- の2通り
 	const Vector2 normal = { -dir_.y, dir_.x };
 
-	// 折り返し地点がプレイヤーの左右どちら側か
-	const float side = apex_.x - playerCenter.x;
-
 	float sign = 1.0f;
 	if (fabsf(normal.x) >= kHorizontalBulgeThreshold) {
-		// 上下に近い方向へ投げたとき: 左側にあれば左へ、右側にあれば右へ膨らませる
-		if (fabsf(side) >= 1.0f) {   // ほぼ真上・真下のときは固定の向き
-			sign = ((side >= 0.0f) == (normal.x >= 0.0f)) ? 1.0f : -1.0f;
-		}
+		// 上下に近い方向へ投げたとき: プレイヤーが右向きなら右へ、左向きなら左へ膨らませる
+		const float targetDirX = isRight_ ? 1.0f : -1.0f;
+		sign = ((normal.x >= 0.0f) == (targetDirX >= 0.0f)) ? 1.0f : -1.0f;
 	}
 	else {
 		// 横に近い方向へ投げたとき: 左右には膨らませにくいので、上側へ膨らませる
@@ -112,8 +110,9 @@ void Weapon::StepReturn(float stepLen, const Vector2& target)
 	retPos_.y += sinf(heading_) * stepLen;
 }
 
-void Weapon::Throw(const Vector2& originCenter, const Vector2& direction)
+void Weapon::Throw(const Vector2& originCenter, const Vector2& direction, bool isRight)
 {
+	isRight_ = isRight;
 	float len = sqrtf(direction.x * direction.x + direction.y * direction.y);
 	if (len < 0.0001f) {
 		dir_ = { 1.0f, 0.0f };   // 方向が無いときは右
@@ -236,14 +235,14 @@ bool Weapon::UpdateBoomerang(const Vector2& playerCenter)
 	return false;
 }
 
-void Weapon::PredictTrajectory(const Vector2& playerCenter, const Vector2& direction, float spacing, std::vector<Vector2>& out) const
+void Weapon::PredictTrajectory(const Vector2& playerCenter, const Vector2& direction, bool isRight, float spacing, std::vector<Vector2>& out) const
 {
 	out.clear();
 	if (spacing < 1.0f) { spacing = 1.0f; }
 
 	// 自分のコピーを実際に投げて動かす(本物の状態は変えない)
 	Weapon sim(*this);
-	sim.Throw(playerCenter, direction);
+	sim.Throw(playerCenter, direction, isRight);
 
 	Vector2 prev = playerCenter;
 	float carry = 0.0f;           // 最後に点を置いてから進んだ距離

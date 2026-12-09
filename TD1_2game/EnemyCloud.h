@@ -108,7 +108,7 @@ private:
 	bool MoveToward(float targetCenterX, float speed);   // 本体を横へ移動(着いたら true)
 	void ClampBody();
 	float ThunderTargetX(int waypointIndex) const;
-	int ThunderWaypointCount() const { return isSplit_ ? 2 : 3; }
+	int ThunderWaypointCount() const { return isSplit_ ? 2 : 1; } // 2体のときは2回(端→中央)、1体のときは1回
 	float OrbitScale() const;                             // 電気玉の腕の伸び具合(0〜1)
 	void ComputeOrbitCircles(std::vector<AttackCircle>& out) const;
 
@@ -195,6 +195,8 @@ private:
 	static constexpr float kMergeSpeed = 8.0f;                   // 本体に戻る速さ
 
 	// ---- ④雷 ----
+	static constexpr float kThunderTrackSpeed = 12.0f;           // 1体時: プレイヤーを追従する速さ
+	static constexpr int kThunderTrackMaxFrames = 90;            // 1体時: 追従する最大フレーム数(この時間が経つとその場で止まる)
 	static constexpr int kThunderCircleFrames = 48;              // 移動前に、その場で円を描く時間
 	static constexpr float kThunderCircleLaps = 2.0f;            // 円を何周するか
 	static constexpr float kThunderCircleRadius = 30.0f;         // 円の大きさ(半径px。始めと終わりは小さく、真ん中で最大)

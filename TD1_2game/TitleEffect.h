@@ -47,12 +47,12 @@ public:
 
 	// ---- 光(加算合成) ----
 	static constexpr unsigned int kChargedGlowColor = 0xFFE060;   // 帯電したブーメランの光の色(0xRRGGBB)
-	static constexpr int kChargedGlowAlpha = 210;
-	static constexpr float kChargedGlowRadius = 110.0f;
+	static constexpr int kChargedGlowAlpha = 210;				  // 帯電したブーメランの光
+	static constexpr float kChargedGlowRadius = 110.0f;			  // ブーメランの光の半径
 	static constexpr unsigned int kLogoGlowColor = 0xFFF4C0;      // ロゴの光の色
-	static constexpr int kLogoGlowAlpha = 230;
+	static constexpr int kLogoGlowAlpha = 230;					  // ロゴの近くを強く照らす光の明るさ
 	static constexpr float kLogoGlowRadius = 760.0f;              // ロゴの光の半径(近くを強く照らす)
-	static constexpr int kLogoWideGlowAlpha = 90;
+	static constexpr int kLogoWideGlowAlpha = 90;				  // 周りを広くうすく照らす光の明るさ
 	static constexpr float kLogoWideGlowRadius = 1300.0f;         // ロゴの光の半径(広く、うすく)
 	static constexpr int kLogoGlowGrowFrames = 30;                // 光が広がるまでの時間
 	static constexpr int kFlashFrames = 24;                       // 光った瞬間のフラッシュの長さ

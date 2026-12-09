@@ -16,10 +16,38 @@ Camera::Camera(Vector2 position, Vector2 screenSize, float worldWidth, float min
 
 void Camera::Update(const Vector2& targetPos)
 {
-	// 追いかける目標を、先にカメラが映せる範囲に収めておく。
-	// (範囲の外の目標を追いかけて、最後に ClampToWorld で急に止めると、
-	//  画面の中のプレイヤーの動きが、その瞬間だけ急に速く見えてしまう)
-	const Vector2 target = ClampTarget(targetPos);
+	Vector2 desiredPos = pos_;
+
+	if (zoom_ > 1.0f) {
+		// クリア・ゲームオーバー演出のズーム中は、プレイヤーが画面中央に来るように追う
+		desiredPos = targetPos;
+	}
+	else {
+		// 画面中心から「スクロール開始ライン」までの距離
+		const float limitX = (screenSize_.x * 0.5f) - kEdgeMarginX;
+		const float limitY = (screenSize_.y * 0.5f) - kEdgeMarginY;
+
+		// 横方向: 左右のラインを越えた分だけカメラの目標位置を押し出す
+		const float diffX = targetPos.x - pos_.x;
+		if (diffX > limitX) {
+			desiredPos.x = targetPos.x - limitX;
+		}
+		else if (diffX < -limitX) {
+			desiredPos.x = targetPos.x + limitX;
+		}
+
+		// 縦方向: 上下のラインを越えた分だけカメラの目標位置を押し出す
+		const float diffY = targetPos.y - pos_.y;
+		if (diffY > limitY) {
+			desiredPos.y = targetPos.y - limitY;
+		}
+		else if (diffY < -limitY) {
+			desiredPos.y = targetPos.y + limitY;
+		}
+	}
+
+	// 追いかける目標を、先にカメラが映せる範囲に収めておく
+	const Vector2 target = ClampTarget(desiredPos);
 
 	// ガクッとならないよう、少しずつ近づける(縦は横よりゆっくり)
 	pos_.x += (target.x - pos_.x) * kFollow;

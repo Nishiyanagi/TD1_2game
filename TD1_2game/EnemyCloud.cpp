@@ -97,7 +97,10 @@ void EnemyCloud::Move(const Vector2& targetPos, float screenCenterX, float scree
 	case State::OrbitAttack:
 		++timer_;
 		orbitAngle_ -= kOrbitSpeed;
-		if (timer_ >= kOrbitTotalFrames) { EnterIdle(); }
+		if (timer_ >= kOrbitTotalFrames) {
+			sound_->StopSE(SE::Boss2OrbitAttack);
+			EnterIdle();
+		}
 		break;
 
 		// ---- ③分裂 ----
@@ -151,13 +154,26 @@ void EnemyCloud::Move(const Vector2& targetPos, float screenCenterX, float scree
 
 	case State::ThunderMove:
 	{
-		// 落とす場所へ、ふわっと弧を描いて移動(ゆっくり出て、ゆっくり止まる)
 		++timer_;
+
+		if (!isSplit_) {
+			// 1体のとき: プレイヤーのX座標を追従し、真上に着くか一定時間経ったらその場で止まる
+			const float targetX = Clamp(target_.x, size_.x * 0.5f, kWorldWidth - size_.x * 0.5f);
+
+			const bool arrived = MoveToward(targetX, kThunderTrackSpeed);
+			if (arrived || timer_ >= kThunderTrackMaxFrames) {
+				state_ = State::ThunderWarn;
+				timer_ = kThunderWarnFrames;
+			}
+			break;
+		}
+
+		// ---- 以下、2体(分裂中)のときは今まで通り弧を描いて移動 ----
 		float t = static_cast<float>(timer_) / static_cast<float>(moveFrames_);
 		if (t > 1.0f) { t = 1.0f; }
-		const float eased = t * t * (3.0f - 2.0f * t);   // 出だしと終わりがゆるやか
+		const float eased = t * t * (3.0f - 2.0f * t);
 		SetCenterX(Anchor() + moveStartX_ + (moveTargetX_ - moveStartX_) * eased);
-		pos_.y = kHoverY + moveArcHeight_ * sinf(kPi * t);   // 上へ持ち上がってから降りる弧
+		pos_.y = kHoverY + moveArcHeight_ * sinf(kPi * t);
 		if (t >= 1.0f) {
 			SetCenterX(Anchor() + moveTargetX_);
 			pos_.y = kHoverY;
@@ -275,7 +291,7 @@ void EnemyCloud::StartOrbit()
 	orbitAngle_ = Random::RangeF(0.0f, 2.0f * kPi);
 	// 攻撃のSE
 	if (sound_) {
-		sound_->PlaySE(SE::Boss2OrbitAttack);
+		sound_->PlaySE(SE::Boss2OrbitAttack, 0.1f);
 	}
 }
 
@@ -301,20 +317,25 @@ void EnemyCloud::BeginThunderCircle()
 
 void EnemyCloud::BeginThunderTravel()
 {
-	// 出発点と目標は、ここで決めて動かさない(途中で画面が動いても、軌道がぶれない)
+	// 1体のときはプレイヤーを追従するモードで開始
+	if (!isSplit_) {
+		timer_ = 0;
+		state_ = State::ThunderMove;
+		return;
+	}
+
+	// ---- 以下、2体(分裂中)のときは今まで通り ----
 	moveStartX_ = circleBaseX_;
 	moveTargetX_ = ThunderTargetX(thunderIndex_) - Anchor();
 
 	const float distance = fabsf(moveTargetX_ - moveStartX_);
 	if (distance <= kArriveDistance) {
-		// すでにその場所にいる
 		SetCenterX(Anchor() + moveTargetX_);
 		state_ = State::ThunderWarn;
 		timer_ = kThunderWarnFrames;
 		return;
 	}
 
-	// 遠いほど時間をかける(ただし上限・下限あり)。速さは出だしと終わりがゆるやか
 	const float frames = Clamp(distance / kThunderAvgSpeed,
 		static_cast<float>(kThunderMinTravelFrames), static_cast<float>(kThunderMaxTravelFrames));
 	moveFrames_ = static_cast<int>(ceilf(frames));
