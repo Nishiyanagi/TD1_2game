@@ -961,6 +961,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			titleEffect.SetLogoLitColor(0xfff352);
 
+			UI->Show();
 			// 光(発電機・帯電したブーメラン・ロゴ)とフラッシュ
 			titleEffect.DrawLights(*camera, playerCenterNow, titleWeaponCenter, weapon->IsActive(), weapon->IsCharged());
 			titleEffect.DrawThunders(*camera);    // 雷(ロゴの背面)
