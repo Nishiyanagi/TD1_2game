@@ -18,6 +18,7 @@ TriggerControllerAndKeyBoadUIs pressUIs_;		//OFF = 1,ON = 2
 UIs::UIs(Vector2 possition, Vector2 Size)
 	: pos_{ possition },
 	size_{ Size },
+	keyboadSize_{64.0f,64.0f},
 	bossBarSize_{ 1252.0f,64.0f },//playerHpバーの大きさ
 	playerBarSize_{ 416.0f,64.0f },//bossHpバーの大きさ
 	boltBarSize_{ 256.0f,64.0f },//boltバーの大きさ
@@ -128,43 +129,43 @@ void UIs::BottonPos() {
 void UIs::KeyBoadAndMousePos() {
 	if (keyBoads_ == AKEY) {
 		Vector2 leftTop = { AKeyPos_.x ,AKeyPos_.y };
-		Vector2 rightTop = { leftTop.x + size_.x	,leftTop.y };
-		Vector2 leftBottom = { leftTop.x			,leftTop.y + size_.y };
-		Vector2 rightBottom = { leftTop.x + size_.x	,leftTop.y + size_.y };
-		Novice::DrawQuad(static_cast<int>(leftTop.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftTop.y),
-			static_cast<int>(rightTop.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightTop.y),
-			static_cast<int>(leftBottom.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftBottom.y),
-			static_cast<int>(rightBottom.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightBottom.y),
-			static_cast<int>(size_.x * static_cast<int>(keyBoads_)), static_cast<int>(size_.y * static_cast<int>(pressUIs_)),
-			static_cast<int>(size_.x), static_cast<int>(size_.y),
+		Vector2 rightTop = { leftTop.x + keyboadSize_.x	,leftTop.y };
+		Vector2 leftBottom = { leftTop.x			,leftTop.y + keyboadSize_.y };
+		Vector2 rightBottom = { leftTop.x + keyboadSize_.x	,leftTop.y + keyboadSize_.y };
+		Novice::DrawQuad(static_cast<int>(leftTop.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightBottom.y),
+			static_cast<int>(keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(keyboadSize_.y * static_cast<int>(pressUIs_)),
+			static_cast<int>(keyboadSize_.x), static_cast<int>(keyboadSize_.y),
 			KeyBoadUIGraphHandle_, 0xffffffff
 		);
 	}
 	if (keyBoads_ == DKEY) {
 		Vector2 leftTop = { DKeyPos_.x ,DKeyPos_.y };
-		Vector2 rightTop = { leftTop.x + size_.x	,leftTop.y };
-		Vector2 leftBottom = { leftTop.x			,leftTop.y + size_.y };
-		Vector2 rightBottom = { leftTop.x + size_.x	,leftTop.y + size_.y };
-		Novice::DrawQuad(static_cast<int>(leftTop.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftTop.y),
-			static_cast<int>(rightTop.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightTop.y),
-			static_cast<int>(leftBottom.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftBottom.y),
-			static_cast<int>(rightBottom.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightBottom.y),
-			static_cast<int>(size_.x * static_cast<int>(keyBoads_)), static_cast<int>(size_.y * static_cast<int>(pressUIs_)),
-			static_cast<int>(size_.x), static_cast<int>(size_.y),
+		Vector2 rightTop = { leftTop.x + keyboadSize_.x	,leftTop.y };
+		Vector2 leftBottom = { leftTop.x			,leftTop.y + keyboadSize_.y };
+		Vector2 rightBottom = { leftTop.x + keyboadSize_.x	,leftTop.y + keyboadSize_.y };
+		Novice::DrawQuad(static_cast<int>(leftTop.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightBottom.y),
+			static_cast<int>(keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(keyboadSize_.y * static_cast<int>(pressUIs_)),
+			static_cast<int>(keyboadSize_.x), static_cast<int>(keyboadSize_.y),
 			KeyBoadUIGraphHandle_, 0xffffffff
 		);
 	}
 	if (keyBoads_ == SPACEKEY) {
 		Vector2 leftTop = { SpaceKeyPos_.x ,SpaceKeyPos_.y };
-		Vector2 rightTop = { leftTop.x + size_.x * 2	,leftTop.y };
-		Vector2 leftBottom = { leftTop.x			,leftTop.y + size_.y };
-		Vector2 rightBottom = { leftTop.x + size_.x * 2	,leftTop.y + size_.y };
-		Novice::DrawQuad(static_cast<int>(leftTop.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftTop.y),
-			static_cast<int>(rightTop.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightTop.y),
-			static_cast<int>(leftBottom.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftBottom.y),
-			static_cast<int>(rightBottom.x + size_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightBottom.y),
-			static_cast<int>(size_.x * static_cast<int>(keyBoads_)), static_cast<int>(size_.y * static_cast<int>(pressUIs_)),
-			static_cast<int>(size_.x * 2 + 2), static_cast<int>(size_.y),
+		Vector2 rightTop = { leftTop.x + keyboadSize_.x * 2	,leftTop.y };
+		Vector2 leftBottom = { leftTop.x			,leftTop.y + keyboadSize_.y };
+		Vector2 rightBottom = { leftTop.x + keyboadSize_.x * 2	,leftTop.y + keyboadSize_.y };
+		Novice::DrawQuad(static_cast<int>(leftTop.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x + keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(rightBottom.y),
+			static_cast<int>(keyboadSize_.x * static_cast<int>(keyBoads_)), static_cast<int>(keyboadSize_.y * static_cast<int>(pressUIs_)),
+			static_cast<int>(keyboadSize_.x * 2 + 2), static_cast<int>(keyboadSize_.y),
 			KeyBoadUIGraphHandle_, 0xffffffff
 		);
 	}
@@ -174,16 +175,16 @@ void UIs::KeyBoadAndMousePos() {
 		Mouse_ == RIGHTCLICK ||
 		Mouse_ == BOTHCLICK
 		) {
-		Vector2 leftTop = { MousePos_.x ,MousePos_.y - size_.y };
-		Vector2 rightTop = { leftTop.x + size_.x * 2	,leftTop.y };
-		Vector2 leftBottom = { leftTop.x			,leftTop.y + size_.y * 2 };
-		Vector2 rightBottom = { leftTop.x + size_.x * 2	,leftTop.y + size_.y * 2 };
-		Novice::DrawQuad(static_cast<int>(leftTop.x + size_.x * static_cast<int>(5)), static_cast<int>(leftTop.y),
-			static_cast<int>(rightTop.x + size_.x * static_cast<int>(5)), static_cast<int>(rightTop.y),
-			static_cast<int>(leftBottom.x + size_.x * static_cast<int>(5)), static_cast<int>(leftBottom.y),
-			static_cast<int>(rightBottom.x + size_.x * static_cast<int>(5)), static_cast<int>(rightBottom.y),
-			static_cast<int>(size_.x * static_cast<int>(Mouse_)), 0,
-			static_cast<int>(size_.x), static_cast<int>(size_.y),
+		Vector2 leftTop = { MousePos_.x ,MousePos_.y - keyboadSize_.y };
+		Vector2 rightTop = { leftTop.x + keyboadSize_.x * 2	,leftTop.y };
+		Vector2 leftBottom = { leftTop.x			,leftTop.y + keyboadSize_.y * 2 };
+		Vector2 rightBottom = { leftTop.x + keyboadSize_.x * 2	,leftTop.y + keyboadSize_.y * 2 };
+		Novice::DrawQuad(static_cast<int>(leftTop.x + keyboadSize_.x * static_cast<int>(5)), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x + keyboadSize_.x * static_cast<int>(5)), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x + keyboadSize_.x * static_cast<int>(5)), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x + keyboadSize_.x * static_cast<int>(5)), static_cast<int>(rightBottom.y),
+			static_cast<int>(keyboadSize_.x * static_cast<int>(Mouse_)), 0,
+			static_cast<int>(keyboadSize_.x), static_cast<int>(keyboadSize_.y),
 			MouseUIGraphHandle_, 0xffffffff
 		);
 	}

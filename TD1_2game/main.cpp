@@ -426,6 +426,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int resultMenuTexture = Novice::LoadTexture("./Resources/Images/UI/gameMenu.png");			// 結果メニュー
 	const int settingTexture = Novice::LoadTexture("./Resources/Images/UI/Settings.png");			// 設定メニュー
 	const int returnTitleTexture = Novice::LoadTexture("./Resources/Images/UI/returnTitle.png");			// セレクト画面のボタンでタイトルに戻る
+	const int pauseSceneBottanTexture = Novice::LoadTexture("./Resources/Images/UI/PauseBottan.png");			// 戦闘画面のボタンでポーズ
 	const int pauseMenuTexture = Novice::LoadTexture("./Resources/Images/UI/pouseMenu-Sheet.png");			// ポーズメニュー
 
 	// エフェクト
@@ -523,7 +524,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera,
 		Novice::LoadTexture("./NoviceResources/white1x1.png"));
 
-	UI = new UIs(Vector2(1500.0f, 960.0f), Vector2(128.0f, 64.0f));
+	UI = new UIs(Vector2(1400.0f, 960.0f), Vector2(128.0f, 64.0f));
 	// 回復(数値はここで調整)
 	//const int kFlaskCooldown = 600;       // 常備の回復のクールタイム(フレーム。600 = 10秒)
 	//const float kFlaskAmount = 20.0f;     // 常備の回復の回復量
@@ -2001,6 +2002,32 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					Novice::DrawSprite(0, 0, gameOverBackground, 1.0f, 1.0f, 0.0f, 0xFFFFFF00u | static_cast<unsigned int>(imageAlpha));
 				}
 				resultMenu.Draw((kWindowWidth - ResultMenu::kFrameWidth) / 2, kDeadMenuY, menuAlpha);
+			}
+			else if(!allStopAction){
+				Vector2 bottanSize = { 485.0f,64.0f };
+				Vector2 drawSize = { 320.0f,54.0f };
+				if (!InputDevice::UsePad()) {
+					Novice::DrawQuad(
+						static_cast<int>(kScreenMin.x+20), static_cast<int>(kScreenMin.y + 20),
+						static_cast<int>(drawSize.x + 20), static_cast<int>(kScreenMin.y + 20),
+						static_cast<int>(kScreenMin.x + 20), static_cast<int>(drawSize.y + 20),
+						static_cast<int>(drawSize.x + 20), static_cast<int>(bottanSize.y + 20),
+						static_cast<int>(bottanSize.x), 0,
+						static_cast<int>(bottanSize.x), static_cast<int>(bottanSize.y),
+						pauseSceneBottanTexture, WHITE);
+
+				}
+				else {
+					Novice::DrawQuad(
+						static_cast<int>(kScreenMin.x + 20), static_cast<int>(kScreenMin.y + 20),
+						static_cast<int>(drawSize.x + 20), static_cast<int>(kScreenMin.y + 20),
+						static_cast<int>(kScreenMin.x + 20), static_cast<int>(drawSize.y + 20),
+						static_cast<int>(drawSize.x + 20), static_cast<int>(bottanSize.y + 20),
+						static_cast<int>(0), 0,
+						static_cast<int>(bottanSize.x), static_cast<int>(bottanSize.y),
+						pauseSceneBottanTexture, WHITE);
+
+				}
 			}
 
 
