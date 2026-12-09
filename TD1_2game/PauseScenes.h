@@ -17,7 +17,7 @@ public:
 
 	static constexpr int kItemCount = 5;        // 項目の数
 	static constexpr int kFrameWidth = 576;     // 1枚の大きさ
-	static constexpr int kFrameHeight = 352;
+	static constexpr int kFrameHeight = 600;
 
 	// 最初に1回。graphHandle: メニューの画像 / sound: カーソルの移動と決定のSEを鳴らす(nullptr なら鳴らさない)
 	void Init(int graphHandle, Sound* sound);
@@ -29,8 +29,8 @@ public:
 	// 決定されたフレームだけ、選ばれた項目を返す。それ以外は None
 	Action Update(int moveY, bool confirm);
 
-	// x, y: 左上の画面の位置 / alpha: 濃さ(0〜255)
-	void Draw(int x, int y, int alpha) const;
+	// x, y: 左上の画面の位置
+	void Draw(int x, int y) const;
 
 	int Cursor() const { return cursor_; }
 

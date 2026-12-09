@@ -44,11 +44,9 @@ PauseScenes::Action PauseScenes::Update(int moveY, bool confirm)
 	return Action::None;
 }
 
-void PauseScenes::Draw(int x, int y, int alpha) const
+void PauseScenes::Draw(int x, int y) const
 {
-	if (alpha <= 0) { return; }
-	if (alpha > 255) { alpha = 255; }
-	const unsigned int color = 0xFFFFFF00u | static_cast<unsigned int>(alpha);
+	
 
 	// カーソルの位置と同じ番号の1枚を切り出して描く
 	Novice::DrawQuad(
@@ -57,5 +55,5 @@ void PauseScenes::Draw(int x, int y, int alpha) const
 		x, y + kFrameHeight,
 		x + kFrameWidth, y + kFrameHeight,
 		cursor_ * kFrameWidth, 0, kFrameWidth, kFrameHeight,
-		graphHandle_, color);
+		graphHandle_, 0xffffffff);
 }

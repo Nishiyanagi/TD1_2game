@@ -83,14 +83,14 @@ void UIs::BottonPos() {
 		);
 	}
 	if (controllerUIs_ == RB) {
-		Vector2 leftTop = { RBButtonPos_.x ,RBButtonPos_.y };
+		Vector2 leftTop = { RBButtonPos_.x ,RBButtonPos_.y - size_.x };
 		Vector2 rightTop = { leftTop.x + size_.x	,leftTop.y };
 		Vector2 leftBottom = { leftTop.x			,leftTop.y + size_.y };
 		Vector2 rightBottom = { leftTop.x + size_.x	,leftTop.y + size_.y };
-		Novice::DrawQuad(static_cast<int>(leftTop.x + size_.x * static_cast<int>(controllerUIs_)), static_cast<int>(leftTop.y - size_.y),
-			static_cast<int>(rightTop.x + size_.x * static_cast<int>(controllerUIs_)), static_cast<int>(rightTop.y - size_.y),
-			static_cast<int>(leftBottom.x + size_.x * static_cast<int>(controllerUIs_)), static_cast<int>(leftBottom.y - size_.y),
-			static_cast<int>(rightBottom.x + size_.x * static_cast<int>(controllerUIs_)), static_cast<int>(rightBottom.y - size_.y),
+		Novice::DrawQuad(static_cast<int>(leftTop.x + size_.x * static_cast<int>(controllerUIs_-2) + 64), static_cast<int>(leftTop.y ) + 64,
+			static_cast<int>(rightTop.x + size_.x * static_cast<int>(controllerUIs_ - 2) + 64), static_cast<int>(rightTop.y ) + 64,
+			static_cast<int>(leftBottom.x + size_.x * static_cast<int>(controllerUIs_ - 2) + 64), static_cast<int>(leftBottom.y ) + 64,
+			static_cast<int>(rightBottom.x + size_.x * static_cast<int>(controllerUIs_ - 2) + 64), static_cast<int>(rightBottom.y ) + 64,
 			static_cast<int>(size_.x * static_cast<int>(controllerUIs_)), static_cast<int>(size_.y * static_cast<int>(pressUIs_)),
 			static_cast<int>(size_.x), static_cast<int>(size_.y),
 			controllerUIGraphHandle_, 0xffffffff
@@ -115,10 +115,10 @@ void UIs::BottonPos() {
 		Vector2 rightTop = { leftTop.x + size_.x	,leftTop.y };
 		Vector2 leftBottom = { leftTop.x			,leftTop.y + size_.y };
 		Vector2 rightBottom = { leftTop.x + size_.x	,leftTop.y + size_.y };
-		Novice::DrawQuad(static_cast<int>(leftTop.x + size_.x * static_cast<int>(controllerUIs_ - 2)), static_cast<int>(leftTop.y),
-			static_cast<int>(rightTop.x + size_.x * static_cast<int>(controllerUIs_ - 2)), static_cast<int>(rightTop.y),
-			static_cast<int>(leftBottom.x + size_.x * static_cast<int>(controllerUIs_ - 2)), static_cast<int>(leftBottom.y),
-			static_cast<int>(rightBottom.x + size_.x * static_cast<int>(controllerUIs_ - 2)), static_cast<int>(rightBottom.y),
+		Novice::DrawQuad(static_cast<int>(leftTop.x + size_.x * static_cast<int>(controllerUIs_ - 3) - 64), static_cast<int>(leftTop.y),
+			static_cast<int>(rightTop.x + size_.x * static_cast<int>(controllerUIs_ - 3) - 64), static_cast<int>(rightTop.y),
+			static_cast<int>(leftBottom.x + size_.x * static_cast<int>(controllerUIs_ - 3) - 64), static_cast<int>(leftBottom.y),
+			static_cast<int>(rightBottom.x + size_.x * static_cast<int>(controllerUIs_ - 3)-64), static_cast<int>(rightBottom.y),
 			static_cast<int>(size_.x * static_cast<int>(controllerUIs_)), static_cast<int>(size_.y * static_cast<int>(pressUIs_)),
 			static_cast<int>(size_.x), static_cast<int>(size_.y),
 			controllerUIGraphHandle_, 0xffffffff
