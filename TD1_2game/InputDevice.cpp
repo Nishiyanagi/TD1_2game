@@ -3,7 +3,7 @@
 #include <string.h>
 
 namespace {
-	bool g_usePad = false;   // 最初はキーボード+マウス
+	bool g_usePad = true;   // 最初はキーボード+マウス
 }
 
 namespace InputDevice {

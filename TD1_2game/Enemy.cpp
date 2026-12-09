@@ -9,6 +9,7 @@ Enemy::Enemy(Vector2 position, Vector2 size, Vector2 velocity, float hp, int gra
 	size_{ size },
 	velocity_{ velocity },
 	hp_{ float(hp) },
+	maxHp_{ float(hp) },
 	graphHandle_{ graphHandle } {
 }
 

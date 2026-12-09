@@ -11,7 +11,7 @@ public:
 		None,          // まだ決定されていない
 		Retry,         // もう一度同じステージを、最初から(画像では CONTINUE と書いてある)
 		StageSelect,   // ステージ選択へ
-		Title,         // タイトルへ
+		Title,         // タイトルへxxxxx
 		Exit,          // ゲームを終わる
 	};
 

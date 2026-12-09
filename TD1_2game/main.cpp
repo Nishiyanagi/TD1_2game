@@ -20,6 +20,7 @@
 #include "RegenEffect.h"  // 追加(回復)
 #include "Sound.h"
 #include "ResultMenu.h"   // 追加(クリア・ゲームオーバーのメニュー)
+#include "PauseScenes.h"   // 追加(ポーズのメニュー)
 #include "TitleMenu.h"     // 追加(タイトルのメニュー)
 #include "TitleEffect.h"   // 追加(タイトルの暗い部屋・ロゴの点灯・雷)
 #include <vector>        // 追加(回復)
@@ -223,8 +224,10 @@ enum class BattlePhase {
 	ClearWait,    // クリア: 敵を倒した。ブーメランが戻り、プレイヤーが地面に着くのを待つ
 	ClearShrink,  // クリア: 敵が小さくなって消える
 	ClearZoom,    // クリア: プレイヤーが手を挙げ、カメラが寄り、暗くなり、文字とメニューが出る
+
 	DeadZoom,     // ゲームオーバー: カメラが寄って、画面が暗くなる
 	DeadImage,    // ゲームオーバー: 画像とメニューが出る
+	PAUSESCENE,    // ポーズ画面: 暗くなり、文字とメニューが出る
 };
 
 // クリア
@@ -287,6 +290,8 @@ enum SceneType {
 	SCENE_STAGE3,        // 3ステージ目: ムカデのような敵
 	SCENE_GAME_CLEAR,    // ゲームクリア
 	SCENE_GAME_OVER,     // ゲームオーバー
+	SCENE_GAME_SETTING,     // ゲームの設定画面
+	SCENE_GAME_PAUSE,     // ゲームのポーズ画面
 };
 
 // ステージ選択で出すデバッグ表示用の名前
@@ -330,6 +335,8 @@ static MenuInput ReadMenuInput(const char* keys, const char* preKeys, int& prevS
 
 	// パッド: A で決定。Lスティックで選択(倒した瞬間だけ反応する)。メニューでは操作デバイスに関係なく読む
 	if (Novice::IsTriggerButton(0, kPadButton10)) { input.confirm = true; usedPad = true; }
+	if (Novice::IsTriggerButton(0, kPadButton11)) { input.confirm = false; usedPad = true; }
+	if (Novice::IsTriggerButton(0, kPadButton9)) { input.confirm = false; usedPad = true; }
 
 	int lx = 0;
 	int ly = 0;
@@ -414,10 +421,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int boss3Background = Novice::LoadTexture("./Resources/Images/Scene/Boss3Background.png");	// 敵３の背景
 	const int stageSelectBackground = Novice::LoadTexture("./Resources/Images/Scene/titleBackground.png");	// ステージ選択のUI
 	const int stageSelectTexture = Novice::LoadTexture("./Resources/Images/Scene/StageSelect/TD1_StageSelect.png");	// ステージ選択のUI
-	const int stageSelectArrow = Novice::LoadTexture("./Resources/Images/Scene/StageSelect/TD1_StageSelectArrow.png");	// ステージ選択の矢印
+	int stageSelectArrow = Novice::LoadTexture("./Resources/Images/Scene/StageSelect/TD1_StageSelectArrow.png");	// ステージ選択の矢印
 	const int gameOverBackground = Novice::LoadTexture("./Resources/Images/Scene/gameOver.png");		// ゲームオーバー画面の背景
 	const int stageClearTexture = Novice::LoadTexture("./Resources/Images/Scene/stageClear.png");		// 「ステージクリア」の文字
 	const int resultMenuTexture = Novice::LoadTexture("./Resources/Images/UI/gameMenu.png");			// 結果メニュー
+	const int settingTexture = Novice::LoadTexture("./Resources/Images/UI/Settings.png");			// 設定メニュー
+	const int returnTitleTexture = Novice::LoadTexture("./Resources/Images/UI/returnTitle.png");			// セレクト画面のボタンでタイトルに戻る
+	const int pauseSceneBottanTexture = Novice::LoadTexture("./Resources/Images/UI/PauseBottan.png");			// 戦闘画面のボタンでポーズ
+	const int pauseMenuTexture = Novice::LoadTexture("./Resources/Images/UI/pouseMenu-Sheet.png");			// ポーズメニュー
 
 	// エフェクト
 	const int thunderEffectTexture	= Novice::LoadTexture("./Resources/Images/Effect/thunder.png");			// 雷のエフェクト
@@ -432,8 +443,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	// 【仮】タイトルのメニュー画像(PLAY GAME / EXIT GAME の「選んでいる絵」を横に2枚並べたもの)ができたら差し替える。大きさは下の定数に合わせる
 	//const int titleMenuTexture = resultMenuTexture;
 	const int kTitleMenuFrameWidth = 512;    // メニュー画像の1枚の大きさ
-	const int kTitleMenuFrameHeight = 256;
+	const int kTitleMenuFrameHeight = 384;
 	const int kTitleMenuY = 640;             // メニューを描く高さ(画面の上から)
+
 
 #pragma endregion
 
@@ -488,6 +500,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	// ---- シーン ----
 	SceneType scene = SCENE_TITLE;
+	SceneType beforeScene = SCENE_TITLE;
 	int selectedStage = 0;   // ステージ選択で選んでいるステージ(0: 人型 / 1: 雲 / 2: ムカデ)
 	int prevStickX = 0;      // 前のフレームの、Lスティックの向き(メニュー用)
 	int prevStickY = 0;
@@ -547,7 +560,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	player = new Player(Vector2(640.0f, 64.0f), Vector2(5.0f, 5.0f), Vector2(64.0f, 64.0f), 100.0f, camera,
 		Novice::LoadTexture("./NoviceResources/white1x1.png"));
 
-	UI = new UIs(Vector2(1600.0f, 960.0f), Vector2(32.0f, 32.0f));
+	UI = new UIs(Vector2(1400.0f, 960.0f), Vector2(128.0f, 64.0f));
 	// 回復(数値はここで調整)
 	const int kRegenFrames = 300;         // リジェネ1個分の持続時間(フレーム。300 = 5秒)
 	const int kRegenTickInterval = 60;    // 何フレームに一回回復するか(60 = 1秒に一回)
@@ -596,6 +609,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	TitleMenu titleMenu;
 	titleMenu.Init(titleMenuTexture, kTitleMenuFrameWidth, kTitleMenuFrameHeight, &sound);
 	bool prevTitleMenuReady = false;   // 前のフレームで、メニューが出ていたか
+
+	PauseScenes pauseScenes;
+	pauseScenes.Init(pauseMenuTexture, &sound);
 
 	const int kTitleChargedFrames = 1000000000;              // タイトルでの帯電の長さ(切れないように、とても長くする)
 
@@ -726,6 +742,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	float damagedTimer = 0;//ダメージ当たった瞬間に0にする
 	float UIsDamage = 0;//ダメージ回収変数
 
+
+
+
+	Vector2 kScreenMax = { 1920.0f,1080.0f };
+	Vector2 kScreenMin = { 0.0f,0.0f };
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
@@ -748,12 +769,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		InputDevice::FilterKeys(preKeys, inputPreKeys);
 
 		// メニュー(タイトル・ステージ選択・ゲームクリア・ゲームオーバー)の入力。毎フレーム読む
-		const bool isMenuScene = (scene == SCENE_TITLE || scene == SCENE_STAGE_SELECT ||
-			scene == SCENE_GAME_CLEAR || scene == SCENE_GAME_OVER);
-		const MenuInput menu = ReadMenuInput(keys, preKeys, prevStickX, prevStickY, isMenuScene);
+		const bool isMenuScene = (scene == SCENE_GAME_SETTING);
+		MenuInput menu = ReadMenuInput(keys, preKeys, prevStickX, prevStickY, isMenuScene);
 
 		SceneType nextScene = scene;   // シーンの切り替えは、このフレームの処理が終わってから行う
-		ResultMenu::Action menuAction = ResultMenu::Action::None;   // 結果メニューで選ばれたもの(このフレームの処理が終わってから実行する)
+		ResultMenu::Action menuResultAction = ResultMenu::Action::None;   // 結果メニューで選ばれたもの(このフレームの処理が終わってから実行する)
+		PauseScenes::Action menuPauseAction = PauseScenes::Action::None;   // ポーズ画面メニューで選ばれたもの(このフレームの処理が終わってから実行する)
 
 		switch (scene) {
 		case SCENE_TITLE: {
@@ -881,7 +902,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 				if (titleAction == TitleMenu::Action::PlayGame) {
 					sound.PlaySE(SE::Decision);
+					beforeScene = scene;
 					nextScene = SCENE_STAGE_SELECT;
+				}
+				else if (titleAction == TitleMenu::Action::SETTING) {
+					beforeScene = scene;
+					nextScene = SCENE_GAME_SETTING;
 				}
 				else if (titleAction == TitleMenu::Action::Exit) {
 					sound.PlaySE(SE::Decision);
@@ -971,12 +997,82 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (menuReady) {
 				titleMenu.Draw((kWindowWidth - titleMenu.FrameWidth()) / 2, kTitleMenuY, titleEffect.MenuAlpha());
 			}
-
+			UI->Show();
 #ifdef _DEBUG
 			Novice::ScreenPrintf(0, 0, "Scene: TITLE");
 			Novice::ScreenPrintf(0, 20, "Input: %s", InputDevice::UsePad() ? "PAD" : "KEYBOARD");
 			Novice::ScreenPrintf(0, 40, "Logo: %s  LitFrames:%d  Charged:%d", titleEffect.IsLit() ? "LIT" : "DARK", titleEffect.LitFrames(), weapon->IsCharged() ? 1 : 0);
 #endif
+			break;
+		}
+		case SCENE_GAME_SETTING: {
+
+
+			Novice::DrawSprite(0, 0, titleBackground, 1.0f, 1.0f, 0.0f, WHITE);
+
+			if (InputDevice::UsePad()) {
+				Novice::DrawQuad(
+					static_cast<int>(kScreenMin.x), static_cast<int>(kScreenMin.y),
+					static_cast<int>(kScreenMax.x), static_cast<int>(kScreenMin.y),
+					static_cast<int>(kScreenMin.x), static_cast<int>(kScreenMax.y),
+					static_cast<int>(kScreenMax.x), static_cast<int>(kScreenMax.y),
+					static_cast<int>(0), 0,
+					static_cast<int>(kScreenMax.x), static_cast<int>(kScreenMax.y),
+					settingTexture, WHITE);
+
+			}
+			else {
+				Novice::DrawQuad(
+					static_cast<int>(kScreenMin.x), static_cast<int>(kScreenMin.y),
+					static_cast<int>(kScreenMax.x), static_cast<int>(kScreenMin.y),
+					static_cast<int>(kScreenMin.x), static_cast<int>(kScreenMax.y),
+					static_cast<int>(kScreenMax.x), static_cast<int>(kScreenMax.y),
+					static_cast<int>(kScreenMax.x), 0,
+					static_cast<int>(kScreenMax.x), static_cast<int>(kScreenMax.y),
+					settingTexture, WHITE);
+			}
+
+			titleEffect.DrawDarkness();           // 暗さ
+			if ((keys[DIK_ESCAPE] && !preKeys[DIK_ESCAPE] || keys[DIK_SPACE] && !preKeys[DIK_SPACE]) && !InputDevice::UsePad()) {
+				
+				if (beforeScene == SCENE_STAGE1) {
+					beforeScene = scene;
+					nextScene = SCENE_STAGE1;
+				}
+				else if (beforeScene == SCENE_STAGE2) {
+					beforeScene = scene;
+					nextScene = SCENE_STAGE2;
+				}
+				else if (beforeScene == SCENE_STAGE3) {
+					beforeScene = scene;
+					nextScene = SCENE_STAGE3;
+				}
+				else {
+					beforeScene = scene;
+					nextScene = SCENE_TITLE;
+				}
+
+			}
+			else if ((InputDevice::IsTriggerButton(kPadButton10)) && InputDevice::UsePad()) {
+				if (beforeScene == SCENE_STAGE1) {
+					beforeScene = scene;
+					nextScene = SCENE_STAGE1;
+				}
+				else if (beforeScene == SCENE_STAGE2) {
+					beforeScene = scene;
+					nextScene = SCENE_STAGE2;
+				}
+				else if (beforeScene == SCENE_STAGE3) {
+					beforeScene = scene;
+					nextScene = SCENE_STAGE3;
+				}
+				else {
+					beforeScene = scene;
+					nextScene = SCENE_TITLE;
+				}
+			}
+			menu = ReadMenuInput(keys, preKeys, prevStickX, prevStickY, isMenuScene);
+
 			break;
 		}
 
@@ -985,6 +1081,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			/// 更新処理
 			///
 
+			Vector2 bottanSize = { 466.0f,64.0f };
+			Vector2 drawSize = { 266.0f,64.0f };
 			// 移動する前の選択番号を記憶
 			int preStage = selectedStage;
 
@@ -1000,16 +1098,57 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			if (menu.confirm) {
 				sound.PlaySE(SE::Decision);
+				beforeScene = scene;
 				nextScene = static_cast<SceneType>(SCENE_STAGE1 + selectedStage);
 			}
 
+
+
+			if ((keys[DIK_ESCAPE] && !preKeys[DIK_ESCAPE]) && !InputDevice::UsePad()) {
+				beforeScene = scene;
+				nextScene = SCENE_TITLE;
+			}
+			else if ((InputDevice::IsTriggerButton(kPadButton11)) && InputDevice::UsePad()) {
+				beforeScene = scene;
+				nextScene = SCENE_TITLE;
+			}
 			///
 			/// 描画処理
 			///
 
 			Novice::DrawSprite(0, 0, stageSelectBackground, 1.0f, 1.0f, 0.0f, WHITE);
 			Novice::DrawSprite(0, 0, stageSelectTexture, 1.0f, 1.0f, 0.0f, WHITE);
-			Novice::DrawSprite(320 + selectedStage * 500, 0, stageSelectArrow, 1.0f, 1.0f, 0.0f, WHITE);
+
+
+
+
+			if (!InputDevice::UsePad()) {
+				stageSelectArrow = Novice::LoadTexture("./Resources/Images/Scene/StageSelect/TD1_StageSelectArrow.png");	// ステージ選択の矢印
+				Novice::DrawQuad(
+					static_cast<int>(kScreenMin.x), static_cast<int>(kScreenMin.y),
+					static_cast<int>(bottanSize.x), static_cast<int>(kScreenMin.y),
+					static_cast<int>(kScreenMin.x), static_cast<int>(bottanSize.y),
+					static_cast<int>(bottanSize.x), static_cast<int>(bottanSize.y),
+					static_cast<int>(bottanSize.x), 0,
+					static_cast<int>(bottanSize.x), static_cast<int>(bottanSize.y),
+					returnTitleTexture, WHITE);
+
+			}
+			else {
+				stageSelectArrow = Novice::LoadTexture("./Resources/Images/Scene/StageSelect/TD1_StageSelectPad.png");	// ステージ選択の矢印
+				Novice::DrawQuad(
+					static_cast<int>(kScreenMin.x), static_cast<int>(kScreenMin.y),
+					static_cast<int>(bottanSize.x), static_cast<int>(kScreenMin.y),
+					static_cast<int>(kScreenMin.x), static_cast<int>(bottanSize.y),
+					static_cast<int>(bottanSize.x), static_cast<int>(bottanSize.y),
+					static_cast<int>(0), 0,
+					static_cast<int>(bottanSize.x), static_cast<int>(bottanSize.y),
+					returnTitleTexture, WHITE);
+
+			}
+			Novice::DrawSprite(280 + selectedStage * 500, 70, stageSelectArrow, 1.0f, 0.8f, 0.0f, WHITE);
+
+
 #ifdef _DEBUG
 			Novice::ScreenPrintf(0, 0, "Scene: STAGE SELECT");
 			Novice::ScreenPrintf(0, 20, "Selected: %d  (%s)", selectedStage + 1, kStageNames[selectedStage]);
@@ -1023,6 +1162,33 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		case SCENE_STAGE2:
 		case SCENE_STAGE3:
 		{
+			if (!InputDevice::UsePad()) {//キーボード時
+				if (keys[DIK_ESCAPE] && !preKeys[DIK_ESCAPE] && (battlePhase != BattlePhase::PAUSESCENE )) {
+					beforeScene = scene;
+					battlePhase = BattlePhase::PAUSESCENE;
+					pauseScenes.Reset();
+				}
+				
+			}
+			else {
+				if (InputDevice::IsTriggerButton(kPadButton4) && (battlePhase != BattlePhase::PAUSESCENE )) {
+					beforeScene = scene;
+					battlePhase = BattlePhase::PAUSESCENE;
+					pauseScenes.Reset();
+				}
+				
+			}
+
+
+
+			Novice::DrawBox(
+				static_cast<int>(kScreenMin.x), static_cast<int>(kScreenMin.y),
+				static_cast<int>(kScreenMax.x), static_cast<int>(kScreenMax.y),
+				0.0f, 0xffffff90, kFillModeSolid
+			);
+
+
+
 			// 戦闘に必要なものが作られているか確認する(startStage で作る。万一ないときは、ステージ選択へ戻す)
 			if (camera == nullptr || player == nullptr || weapon == nullptr || enemycloud == nullptr || enemyspark == nullptr || enemycentipede == nullptr) {
 				nextScene = SCENE_STAGE_SELECT;
@@ -1077,12 +1243,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 			case BattlePhase::Playing:
 				break;
+			case BattlePhase::PAUSESCENE:
+				break;
 			}
 
 			const bool isPlaying = (battlePhase == BattlePhase::Playing);
 			const bool isClear = (battlePhase == BattlePhase::ClearWait || battlePhase == BattlePhase::ClearShrink || battlePhase == BattlePhase::ClearZoom);
 			const bool isDead = (battlePhase == BattlePhase::DeadZoom || battlePhase == BattlePhase::DeadImage);
 			const bool drawEnemyAttacks = !isClear;   // クリアの演出中は、敵の攻撃を全部消す(描かない・動かさない・当たらない)
+			const bool allStopAction = (battlePhase == BattlePhase::PAUSESCENE);   // ポーズ中は動かさない(動かさない・当たらない)
+
 
 			// 敵の大きさ(クリアで縮んで消える。最初はゆっくり、最後は速く)
 			float enemyScale = 1.0f;
@@ -1122,7 +1292,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 				if (phaseTimer >= menuDelay) {
 					menuAlpha = static_cast<int>(255.0f * Clamp01(static_cast<float>(phaseTimer - menuDelay) / kMenuFadeFrames));
-					menuAction = resultMenu.Update(menu.moveY, menu.confirm);
+					menuResultAction = resultMenu.Update(menu.moveY, menu.confirm);
 				}
 			}
 
@@ -1582,7 +1752,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			if (enableCloud) {
 				// 雷(予兆は落雷と同じ太さで、赤く点滅。落雷は黄色い柱)
-				if (drawEnemyAttacks) {
+				if (drawEnemyAttacks || !allStopAction) {
 					std::vector<ThunderBolt> bolts;
 					enemycloud->GetThunders(bolts);
 					for (const ThunderBolt& bolt : bolts) {
@@ -1610,7 +1780,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 
 				// 単発弾(プレイヤーの方向を向いた長方形)
-				if (drawEnemyAttacks) {
+				if (drawEnemyAttacks || !allStopAction) {
 					std::vector<AttackBox> bullets;
 					enemycloud->GetBullets(bullets);
 					for (const AttackBox& bullet : bullets) {
@@ -1619,7 +1789,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 
 				// 回転する電気玉
-				if (drawEnemyAttacks) {
+				if (drawEnemyAttacks || !allStopAction) {
 					std::vector<AttackCircle> circles;
 					enemycloud->GetDamageCircles(circles);
 					for (const AttackCircle& circle : circles) {
@@ -1816,6 +1986,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 			}
 
+
+			
 			// 地面
 			//DrawWorldLine(*camera, line->StartPos(), line->EndPos(), 0xffffffff);
 
@@ -1825,15 +1997,72 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			if (isPlaying) {   // 演出中は、HPバーなどを隠す
 				UI->Show();
-				UI->HPbarsPos(player, weapon, enemyspark, enemycloud, enemycentipede, scene);
+				UI->HPbarsPos(player, weapon, enemyspark, enemycloud, enemycentipede, nextScene);
+
 				if (player->DashCoolTimer() > 0)
 				{
 					UI->DashGagePos(player, *camera);
 				}
 			}
+			if (allStopAction) {
 
+				menuPauseAction = pauseScenes.Update(menu.moveY, menu.confirm);
+				if (!InputDevice::UsePad()) {//キーボード時
+					
+					if ( (keys[DIK_SPACE] && !preKeys[DIK_SPACE]) && (battlePhase == BattlePhase::PAUSESCENE && menuPauseAction == PauseScenes::Action::CONTINUE)) {
+						beforeScene = scene;
+						battlePhase = BattlePhase::Playing;
+					}
+					
+				}
+				else {
+					
+					if ((InputDevice::IsTriggerButton(kPadButton10)) && (/**/battlePhase == BattlePhase::PAUSESCENE && menuPauseAction == PauseScenes::Action::CONTINUE)) {
+						beforeScene = scene;
+						battlePhase = BattlePhase::Playing;
+
+					}
+					
+				}
+				if (menuPauseAction == PauseScenes::Action::CONTINUE) {
+					if (beforeScene == SCENE_STAGE1) {
+						beforeScene = scene;
+						nextScene = SCENE_STAGE1;
+					}
+					else if (beforeScene == SCENE_STAGE2) {
+						beforeScene = scene;
+						nextScene = SCENE_STAGE2;
+					}
+					else if (beforeScene == SCENE_STAGE3) {
+						beforeScene = scene;
+						nextScene = SCENE_STAGE3;
+					}
+				}
+				else if (menuPauseAction == PauseScenes::Action::SETTING) {
+					beforeScene = scene;
+					nextScene = SCENE_GAME_SETTING;
+				}
+				else if (menuPauseAction == PauseScenes::Action::StageSelect) {
+					beforeScene = scene;
+					nextScene = SCENE_STAGE_SELECT;
+				}
+				else if (menuPauseAction == PauseScenes::Action::Title) {
+					beforeScene = scene;
+					nextScene = SCENE_TITLE;
+				}
+				else if (menuPauseAction == PauseScenes::Action::Exit) {
+					isExitRequested = true;
+				}
+
+				Novice::DrawBox(
+					static_cast<int>(kScreenMin.x), static_cast<int>(kScreenMin.y),
+					static_cast<int>(kScreenMax.x), static_cast<int>(kScreenMax.y),
+					0.0f, 0x000000A0, kFillModeSolid
+				);
+				pauseScenes.Draw((kWindowWidth - PauseScenes::kFrameWidth) / 2, kDeadMenuY / 4);
+			}
 			// ---- 演出: 暗くする・文字・メニュー ----
-			if (isClear) {
+			else if (isClear) {
 				// 黒の半透明をだんだん濃くする(最大でも、後ろが少し透ける)
 				if (battlePhase == BattlePhase::ClearZoom) {
 					const int overlayAlpha = static_cast<int>(kClearOverlayMaxAlpha * Clamp01(static_cast<float>(phaseTimer) / kClearDarkFrames));
@@ -1867,8 +2096,34 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 				resultMenu.Draw((kWindowWidth - ResultMenu::kFrameWidth) / 2, kDeadMenuY, menuAlpha);
 			}
+			else if(!allStopAction){
+				Vector2 bottanSize = { 485.0f,64.0f };
+				Vector2 drawSize = { 320.0f,54.0f };
+				if (!InputDevice::UsePad()) {
+					Novice::DrawQuad(
+						static_cast<int>(kScreenMin.x+20), static_cast<int>(kScreenMin.y + 20),
+						static_cast<int>(drawSize.x + 20), static_cast<int>(kScreenMin.y + 20),
+						static_cast<int>(kScreenMin.x + 20), static_cast<int>(drawSize.y + 20),
+						static_cast<int>(drawSize.x + 20), static_cast<int>(bottanSize.y + 20),
+						static_cast<int>(bottanSize.x), 0,
+						static_cast<int>(bottanSize.x), static_cast<int>(bottanSize.y),
+						pauseSceneBottanTexture, WHITE);
 
-			UI->Show();
+				}
+				else {
+					Novice::DrawQuad(
+						static_cast<int>(kScreenMin.x + 20), static_cast<int>(kScreenMin.y + 20),
+						static_cast<int>(drawSize.x + 20), static_cast<int>(kScreenMin.y + 20),
+						static_cast<int>(kScreenMin.x + 20), static_cast<int>(drawSize.y + 20),
+						static_cast<int>(drawSize.x + 20), static_cast<int>(bottanSize.y + 20),
+						static_cast<int>(0), 0,
+						static_cast<int>(bottanSize.x), static_cast<int>(bottanSize.y),
+						pauseSceneBottanTexture, WHITE);
+
+				}
+			}
+
+
 
 #ifdef _DEBUG
 			Novice::ScreenPrintf(500, 20, "DamageTime: %d", damagedTimer);
@@ -1931,6 +2186,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 			}
 			break;
+
 		}
 
 		case SCENE_GAME_CLEAR:
@@ -1969,11 +2225,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			Novice::ScreenPrintf(0, 0, "Scene: GAME OVER");
 			Novice::ScreenPrintf(0, 20, "Input: %s", InputDevice::UsePad() ? "PAD" : "KEYBOARD");
 #endif
+
 			break;
 		}
 
 		// 結果メニューで選ばれたものを実行する
-		switch (menuAction) {
+		switch (menuResultAction) {
 		case ResultMenu::Action::Retry:
 			// 同じステージを、すべてリセットして最初から
 			if (scene >= SCENE_STAGE1 && scene <= SCENE_STAGE3) {
@@ -2000,6 +2257,39 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		case ResultMenu::Action::None:
 			break;
 		}
+		switch (menuPauseAction) {
+		case PauseScenes::Action::CONTINUE:
+				if (beforeScene == SCENE_STAGE1) {
+					beforeScene = scene;
+					nextScene = SCENE_STAGE1;
+				}
+				else if (beforeScene == SCENE_STAGE2) {
+					beforeScene = scene;
+					nextScene = SCENE_STAGE2;
+				}
+				else if (beforeScene == SCENE_STAGE3) {
+					beforeScene = scene;
+					nextScene = SCENE_STAGE3;
+				}
+			
+			break;
+		case PauseScenes::Action::SETTING:
+			nextScene = SCENE_GAME_SETTING;
+			break;
+		case PauseScenes::Action::StageSelect:
+			nextScene = SCENE_STAGE_SELECT;
+			sound.StopBGM();
+			break;
+		case PauseScenes::Action::Title:
+			nextScene = SCENE_TITLE;
+			sound.StopBGM();
+			break;
+		case PauseScenes::Action::Exit:
+			isExitRequested = true;
+			break;
+		case PauseScenes::Action::None:
+			break;
+		}
 
 		// シーンの切り替え。戦闘に入るときは、ステージを作り直す
 		if (nextScene != scene) {
@@ -2014,12 +2304,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 			scene = nextScene;
 		}
-
+		/*Novice::ScreenPrintf(0, 0, ":Scene:%d", beforeScene);
+		Novice::ScreenPrintf(0, 20, ":menuPauseAction:%d", menuPauseAction);
+		Novice::ScreenPrintf(0, 40, ":battlePhase:%d", battlePhase);*/
 		// フレームの終了
 		Novice::EndFrame();
 
 		// ESCキーが押されたらループを抜ける
-		if (isExitRequested || (preKeys[DIK_ESCAPE] == 0 && keys[DIK_ESCAPE] != 0)) {
+		if (isExitRequested /*|| (preKeys[DIK_ESCAPE] == 0 && keys[DIK_ESCAPE] != 0)*/) {
 			break;
 		}
 	}

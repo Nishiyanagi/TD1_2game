@@ -74,6 +74,7 @@ private:
 	Vector2 boltFramePos_{ 20.0f,932.0f };//boltHP位置
 	
 	Vector2 size_{};//大きさ
+	Vector2 keyboadSize_{};//大きさ
 	Vector2 halfSize_{};//半分の大きさ
 	Vector2 bossBarSize_{1252.0f,64.0f};//バーの大きさ
 	Vector2 playerBarSize_{416.0f,64.0f};//バーの大きさ

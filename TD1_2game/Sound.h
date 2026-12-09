@@ -11,12 +11,17 @@ enum class SE {
 	// Player
 	PlayerDamage,
 	Boomerang,
+	WeaponElectric,
+	WeaponCharge,
 	Jump,
+	Eat,
 	LandingJump,
 	// Enemy
 	EnemyDamage,
 	BossBeam,
+	Boss1BeamSpawn,
 	Boss1Beam,
+	Boss1BeamCharge,
 	Boss1Homing,
 	Boss2OrbitAttack,
 	Boss2Split,
@@ -25,13 +30,15 @@ enum class SE {
 	Boss3Charge,
 	Boss3BigBeam,
 	Boss3Summon,
-	// Scene(クリア・ゲームオーバーの音を用意したら、下のコメントを外す。Sound.cpp の Load にも読み込みを足す)
-	// StageClear,   // ステージクリアのSE(クリア演出の最初で鳴らす)
-	// GameOver,     // ゲームオーバーのSE(ゲームオーバー演出の最初で鳴らす)
-	// Title(タイトルの音を用意したら、下のコメントを外す。Sound.cpp の Load にも読み込みを足す)
-	// TitleCharge,      // 発電機に当たって、ブーメランが帯電したとき
-	// TitleLogoLight,   // 帯電したブーメランが当たって、ロゴが光ったとき
-	// TitleThunder,     // ロゴの雷(必要なら。鳴らす場所は TitleEffect に足す)
+	HealingItem,
+
+	 Scene,			//(クリア・ゲームオーバーの音を用意したら、下のコメントを外す。Sound.cpp の Load にも読み込みを足す)
+	 StageClear,   // ステージクリアのSE(クリア演出の最初で鳴らす)
+	 GameOver,     // ゲームオーバーのSE(ゲームオーバー演出の最初で鳴らす)
+	 Title,				//(タイトルの音を用意したら、下のコメントを外す。Sound.cpp の Load にも読み込みを足す)
+	 TitleCharge,      // 発電機に当たって、ブーメランが帯電したとき
+	 TitleLogoLight,   // 帯電したブーメランが当たって、ロゴが光ったとき
+	 TitleThunder,     // ロゴの雷(必要なら。鳴らす場所は TitleEffect に足す)
 
 	Count // 要素数を数えるため
 };
@@ -47,7 +54,7 @@ enum class BGM {
 	Boss1,
 	Boss2,
 	Boss3,
-	// Title,   // タイトルのBGM(用意したら、コメントを外す。Sound.cpp の Load にも読み込みを足す)
+	Title,   // タイトルのBGM(用意したら、コメントを外す。Sound.cpp の Load にも読み込みを足す)
 
 	Count, // 要素数を数えるため
 	None,  // 「何も再生していない」の状態

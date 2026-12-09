@@ -267,8 +267,8 @@ void Player::GetCursorDirection(Vector2& mouseDirection) {
 
 	CalcAimDirection(mouseDirection);
 
-	Novice::ScreenPrintf(200, 0, "mouseDirection.x:%.1f", mouseDirection.x);
-	Novice::ScreenPrintf(200, 20, "mouseDirection.y:%.1f", mouseDirection.y);
+	//Novice::ScreenPrintf(200, 0, "mouseDirection.x:%.1f", mouseDirection.x);
+	//Novice::ScreenPrintf(200, 20, "mouseDirection.y:%.1f", mouseDirection.y);
 }
 
 void Player::UpdateAttack(Vector2& mouseDirection) {

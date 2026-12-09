@@ -14,10 +14,11 @@ public:
 	enum class Action {
 		None,       // まだ決定されていない
 		PlayGame,   // ゲームを始める(ステージ選択へ)
+		SETTING,       // ゲーム設定（操作端末切り替え）
 		Exit,       // ゲームを終わる
 	};
 
-	static constexpr int kItemCount = 2;   // 項目の数(上から PLAY GAME / EXIT GAME)
+	static constexpr int kItemCount = 3;   // 項目の数(上から PLAY GAME / EXIT GAME)
 
 	// 最初に1回。graphHandle: メニューの画像 / frameWidth・frameHeight: 1枚の大きさ(px) / sound: SE を鳴らす(nullptr なら鳴らさない)
 	void Init(int graphHandle, int frameWidth, int frameHeight, Sound* sound);
