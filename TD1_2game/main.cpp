@@ -369,7 +369,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const int dropHealTexture = Novice::LoadTexture("./Resources/Images/Player/cake.png");// 回復アイテム
 
 	//看板
-	//const int dashSignboardTexture = Novice::LoadTexture("./Resources/Images/Signboard/DashSignboard.png");// ダッシュ看板
+	const int dashSignboardTexture = Novice::LoadTexture("./Resources/Images/Signboard/DashSignboard.png");// ダッシュ看板
 	const int jumpSignboardTexture = Novice::LoadTexture("./Resources/Images/Signboard/JumpSignboard.png");// ジャンプ看板
 
 	// プレイヤー
@@ -810,7 +810,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 
 			// タイトルは画面の中だけ動ける
-			player->ClampX(0.0f, kWorldWidth);
+			player->ClampX(0.0f, kBgWidth);
 
 			// 攻撃ボタンを押した瞬間にブーメランを投げる状態になる
 			if (!menuReady) {
@@ -873,10 +873,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 #pragma endregion
 
-			camera->Update(Vector2(
-				player->Pos().x + player->Size().x * 0.5f,
-				player->Pos().y - player->Size().y * 0.5f));
-
 			// メニュー(光ってから数秒後に出る)。操作は結果メニューと同じ
 			if (menuReady) {
 				const TitleMenu::Action titleAction = titleMenu.Update(menu.moveY, menu.confirm);
@@ -915,9 +911,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			const unsigned int actorTint = titleEffect.ActorTint();
 
 			// ダッシュ看板
-			Vector2 jumpSignboardPos = { 640.0f, 192.0f };
-			Vector2 jumpSignboardSize = { 128.0f, 192.0f };
-			DrawWorldBox(*camera, jumpSignboardPos, jumpSignboardSize, jumpSignboardTexture, 2, frameCount, false, actorTint);
+			{
+				Vector2 jumpSignboardPos = { 150.0f, 448.0f };
+				Vector2 jumpSignboardSize = { 128.0f, 448.0f };
+				Vector2 dashSignboardPos = { 300.0f, 320.0f };
+				Vector2 dashSignboardSize = { 128.0f, 320.0f };
+				DrawWorldBox(*camera, jumpSignboardPos, jumpSignboardSize, jumpSignboardTexture, 2, frameCount, false, actorTint);
+				DrawWorldBox(*camera, dashSignboardPos, dashSignboardSize, dashSignboardTexture, 4, frameCount, false, actorTint);
+			}
 
 			// プレイヤー(暗いときは、少し暗い色で描く)
 			if (player->isAttack()) {//攻撃時
@@ -926,7 +927,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			else if (player->isJump()) {//ジャンプ時
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerJumpTexture, 4, frameCount, player->isRight(), actorTint);
 			}
-			else if (!menuReady && player->PressMove()) {//移動
+			else if (!menuReady && (player->PressMove() || player->isDash())) {//移動
 				DrawWorldBox(*camera, player->Pos(), player->Size(), playerRunTexture, 4, frameCount, player->isRight(), actorTint);
 			}
 			else {//通常

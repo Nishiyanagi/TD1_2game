@@ -44,6 +44,7 @@ public:
 	bool isRight();//向き確認
 	bool isSingleAttack();//単発攻撃確認
 	bool isAttack();//攻撃確認
+	bool isDash();//ダッシュ確認
 
 	const int& GraphHandle() const { return graphHandle_; }
 

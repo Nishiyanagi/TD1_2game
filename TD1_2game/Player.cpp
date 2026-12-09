@@ -310,6 +310,11 @@ bool Player::isAttack() {
 	return false;
 }
 
+bool Player::isDash()
+{
+	return isDash_;
+}
+
 Vector2 Player::Pos() {//場所確認
 	return pos_;
 }
