@@ -30,6 +30,8 @@ void Effect::SpawnHitParticles(
     for (int i = 0; i < kMaxParticles; i++) {
         if (!particles_[i].isActive) {
             particles_[i].isActive = true;
+            particles_[i].isAnimated = false;
+            particles_[i].fadeOut = true;
             particles_[i].graphHandle = graphHandle;
             particles_[i].texWidth = texWidth;
             particles_[i].texHeight = texHeight;
@@ -65,7 +67,6 @@ void Effect::SpawnRisingParticles(
 ) {
     if (params.spawnPerSecond <= 0.0f) return;
 
-    // 1フレーム分の発生数を加算し、1以上溜まった分だけ今回生成する
     params.spawnAccumulator += params.spawnPerSecond * kDeltaTime;
     int spawnCount = static_cast<int>(params.spawnAccumulator);
     if (spawnCount <= 0) {
@@ -77,20 +78,19 @@ void Effect::SpawnRisingParticles(
     for (int i = 0; i < kMaxParticles; i++) {
         if (!particles_[i].isActive) {
             particles_[i].isActive = true;
+            particles_[i].isAnimated = false;
+            particles_[i].fadeOut = true;
             particles_[i].graphHandle = params.graphHandle;
             particles_[i].texWidth = params.texWidth;
             particles_[i].texHeight = params.texHeight;
 
-            // 指定範囲内のランダムな位置に配置
             particles_[i].x = centerX + RandomFloat(-params.rangeX, params.rangeX);
             particles_[i].y = centerY + RandomFloat(-params.rangeY, params.rangeY);
 
-            // 上昇速度と横揺れ
             particles_[i].vx = RandomFloat(params.minSpeedX, params.maxSpeedX);
             particles_[i].vy = RandomFloat(params.minSpeedY, params.maxSpeedY);
             particles_[i].damping = params.damping;
 
-            // 大きさ・角度・寿命・色
             particles_[i].scale = RandomFloat(params.minScale, params.maxScale);
             particles_[i].angle = params.initialAngle;
             particles_[i].vAngle = RandomFloat(-params.maxVAngle, params.maxVAngle);
@@ -98,6 +98,59 @@ void Effect::SpawnRisingParticles(
             int lifeRange = params.maxLife - params.minLife;
             particles_[i].maxTimer = params.minLife + (lifeRange > 0 ? (rand() % (lifeRange + 1)) : 0);
             particles_[i].timer = particles_[i].maxTimer;
+            particles_[i].color = params.color;
+
+            spawned++;
+            if (spawned >= spawnCount) {
+                break;
+            }
+        }
+    }
+}
+
+void Effect::SpawnAnimatedParticles(
+    float centerX,
+    float centerY,
+    const AnimatedParticleParams& params
+) {
+    if (params.spawnPerSecond <= 0.0f) return;
+
+    params.spawnAccumulator += params.spawnPerSecond * kDeltaTime;
+    int spawnCount = static_cast<int>(params.spawnAccumulator);
+    if (spawnCount <= 0) {
+        return;
+    }
+    params.spawnAccumulator -= static_cast<float>(spawnCount);
+
+    int spawned = 0;
+    for (int i = 0; i < kMaxParticles; i++) {
+        if (!particles_[i].isActive) {
+            particles_[i].isActive = true;
+            particles_[i].isAnimated = true;
+            particles_[i].graphHandle = params.graphHandle;
+            particles_[i].texWidth = params.texWidth;
+            particles_[i].texHeight = params.texHeight;
+
+            // アニメーション設定（全コマ再生し終えるフレーム数を寿命にする）
+            particles_[i].frameCount = (params.frameCount > 0) ? params.frameCount : 1;
+            particles_[i].frameDuration = (params.frameDuration > 0) ? params.frameDuration : 1;
+            particles_[i].currentFrame = 0;
+            particles_[i].frameTimer = 0;
+            particles_[i].maxTimer = particles_[i].frameCount * particles_[i].frameDuration;
+            particles_[i].timer = particles_[i].maxTimer;
+
+            // 位置・速度
+            particles_[i].x = centerX + RandomFloat(-params.rangeX, params.rangeX);
+            particles_[i].y = centerY + RandomFloat(-params.rangeY, params.rangeY);
+            particles_[i].vx = RandomFloat(params.minSpeedX, params.maxSpeedX);
+            particles_[i].vy = RandomFloat(params.minSpeedY, params.maxSpeedY);
+            particles_[i].damping = params.damping;
+
+            // 見た目
+            particles_[i].scale = RandomFloat(params.minScale, params.maxScale);
+            particles_[i].angle = RandomFloat(params.minAngle, params.maxAngle);
+            particles_[i].vAngle = 0.0f;
+            particles_[i].fadeOut = params.fadeOut;
             particles_[i].color = params.color;
 
             spawned++;
@@ -119,6 +172,18 @@ void Effect::Update() {
         particles_[i].vx *= particles_[i].damping;
         particles_[i].vy *= particles_[i].damping;
 
+        // コマアニメーションの進行
+        if (particles_[i].isAnimated) {
+            particles_[i].frameTimer++;
+            if (particles_[i].frameTimer >= particles_[i].frameDuration) {
+                particles_[i].frameTimer = 0;
+                particles_[i].currentFrame++;
+                if (particles_[i].currentFrame >= particles_[i].frameCount) {
+                    particles_[i].currentFrame = particles_[i].frameCount - 1;
+                }
+            }
+        }
+
         particles_[i].timer--;
         if (particles_[i].timer <= 0) {
             particles_[i].isActive = false;
@@ -133,26 +198,63 @@ void Effect::Draw(const Camera& camera) const {
         if (!particles_[i].isActive) continue;
 
         float ratio = static_cast<float>(particles_[i].timer) / static_cast<float>(particles_[i].maxTimer);
-        float currentScale = particles_[i].scale * ratio * zoom;
 
-        unsigned int alpha = static_cast<unsigned int>(255.0f * ratio);
-        unsigned int drawColor = (particles_[i].color & 0xFFFFFF00) | alpha;
+        float currentScale = particles_[i].fadeOut
+            ? (particles_[i].scale * ratio * zoom)
+            : (particles_[i].scale * zoom);
 
-        // プロジェクトのカメラ変換をそのまま使う
+        unsigned int drawColor = particles_[i].color;
+        if (particles_[i].fadeOut) {
+            unsigned int baseAlpha = particles_[i].color & 0xFF;
+            unsigned int alpha = static_cast<unsigned int>(static_cast<float>(baseAlpha) * ratio);
+            drawColor = (particles_[i].color & 0xFFFFFF00) | alpha;
+        }
+
         const Vector2 screenPos = camera.WorldToScreen({ particles_[i].x, particles_[i].y });
 
-        // 画像の中心が screenPos に来るように左上座標を計算
-        float drawX = screenPos.x - (particles_[i].texWidth * currentScale) * 0.5f;
-        float drawY = screenPos.y - (particles_[i].texHeight * currentScale) * 0.5f;
+        if (particles_[i].isAnimated) {
+            // スクリーン座標上で回転させた四隅を計算して DrawQuad で描画
+            const float hw = (particles_[i].texWidth * currentScale) * 0.5f;
+            const float hh = (particles_[i].texHeight * currentScale) * 0.5f;
+            const float c = std::cosf(particles_[i].angle);
+            const float s = std::sinf(particles_[i].angle);
 
-        Novice::DrawSprite(
-            static_cast<int>(drawX),
-            static_cast<int>(drawY),
-            particles_[i].graphHandle,
-            currentScale,
-            currentScale,
-            particles_[i].angle,
-            drawColor
-        );
+            const int ltX = static_cast<int>(screenPos.x + (-hw * c - -hh * s));
+            const int ltY = static_cast<int>(screenPos.y + (-hw * s + -hh * c));
+            const int rtX = static_cast<int>(screenPos.x + (hw * c - -hh * s));
+            const int rtY = static_cast<int>(screenPos.y + (hw * s + -hh * c));
+            const int lbX = static_cast<int>(screenPos.x + (-hw * c - hh * s));
+            const int lbY = static_cast<int>(screenPos.y + (-hw * s + hh * c));
+            const int rbX = static_cast<int>(screenPos.x + (hw * c - hh * s));
+            const int rbY = static_cast<int>(screenPos.y + (hw * s + hh * c));
+
+            const int srcX = particles_[i].currentFrame * particles_[i].texWidth;
+
+            Novice::DrawQuad(
+                ltX, ltY,
+                rtX, rtY,
+                lbX, lbY,
+                rbX, rbY,
+                srcX, 0,
+                particles_[i].texWidth,
+                particles_[i].texHeight,
+                particles_[i].graphHandle,
+                drawColor
+            );
+        }
+        else {
+            float drawX = screenPos.x - (particles_[i].texWidth * currentScale) * 0.5f;
+            float drawY = screenPos.y - (particles_[i].texHeight * currentScale) * 0.5f;
+
+            Novice::DrawSprite(
+                static_cast<int>(drawX),
+                static_cast<int>(drawY),
+                particles_[i].graphHandle,
+                currentScale,
+                currentScale,
+                particles_[i].angle,
+                drawColor
+            );
+        }
     }
 }

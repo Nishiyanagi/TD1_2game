@@ -464,6 +464,22 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	healParams.maxScale = 1.0f;
 	healParams.color = 0x55FF88FF;   // 明るい緑
 
+	// 武器の帯電エフェクト
+	//AnimatedParticleParams thunderParams;
+	//thunderParams.graphHandle = thunderEffectTexture;
+	//thunderParams.texWidth = 40;
+	//thunderParams.texHeight = 40;
+	//thunderParams.frameCount = 4;
+	//thunderParams.frameDuration = 2;      // 2Fごとに切り替わり、計8Fで消える
+	//thunderParams.spawnPerSecond = 12.0f; // 1秒間に12回バチッと発生
+	//thunderParams.rangeX = 24.0f;         // 武器のサイズに合わせる
+	//thunderParams.rangeY = 24.0f;
+	//thunderParams.minAngle = 0.0f;        // 向きをランダムにして毎回違う形の雷に見せる
+	//thunderParams.maxAngle = 6.283185f;
+	//thunderParams.minScale = 0.6f;
+	//thunderParams.maxScale = 1.0f;
+	//thunderParams.color = WHITE;
+
 #pragma endregion
 
 	// ---- シーン ----
@@ -1209,6 +1225,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			prevFlying = weapon->IsFlying();
 			prevReturning = weapon->IsReturning();
 
+			Vector2 weaponCenter{
+			weapon->Pos().x + weapon->Size().x * 0.5f,
+			weapon->Pos().y - weapon->Size().y * 0.5f
+			};
+
+			if (weapon->IsCharged() && weapon->IsFlying()) {
+				//effect.SpawnAnimatedParticles(weaponCenter.x, weaponCenter.y, thunderParams);
+				effect.SpawnHitParticles(particleTexture, weaponCenter.x, weaponCenter.y, 8, 8, 3, 0xffdc00ff);
+			}
+			
+
 #pragma region Collision
 
 			const Rect playerRect = MakeRect(player->Pos(), player->Size());
@@ -1756,11 +1783,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 
 			// 武器の描画（weapon->Pos() が左上基準の場合）
-			if (weapon->IsActive()) {
-				const Vector2 weaponCenter = {
-					weapon->Pos().x + weapon->Size().x * 0.5f,
-					weapon->Pos().y - weapon->Size().y * 0.5f
-				};
+			if (weapon->IsActive()) {				
 				if (weapon->IsCharged()) {
 					DrawWorldRotatedBox(*camera, weaponCenter, weapon->Size(), rotateTheta, weaponElectricTexture, 2, frameCount, 0xffffffff);
 				}

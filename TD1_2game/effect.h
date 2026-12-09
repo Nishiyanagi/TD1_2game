@@ -3,8 +3,8 @@
 
 struct Particle {
     int graphHandle;
-    int texWidth;
-    int texHeight;
+    int texWidth;       // 1コマあたりの幅
+    int texHeight;      // 1コマあたりの高さ
     float x;            // ワールド座標 X
     float y;            // ワールド座標 Y
     float vx;
@@ -17,6 +17,14 @@ struct Particle {
     int maxTimer;
     unsigned int color;
     bool isActive;
+
+    // --- コマアニメーション用 ---
+    bool isAnimated = false;    // true なら DrawSpriteRect でコマ送り描画
+    int frameCount = 1;         // 総コマ数（横並び前提）
+    int frameDuration = 1;      // 1コマあたりの表示フレーム数
+    int currentFrame = 0;       // 現在のコマ番号
+    int frameTimer = 0;         // コマ切り替え用タイマー
+    bool fadeOut = true;        // 時間経過で徐々に透明・縮小するか
 };
 
 // 範囲内から上昇するパーティクルの汎用設定パラメータ
@@ -25,41 +33,67 @@ struct RisingParticleParams {
     int texWidth = 32;
     int texHeight = 32;
 
-    float spawnPerSecond = 10.0f;       // 1秒あたりに発生するパーティクル数（小数も指定可）
+    float spawnPerSecond = 10.0f;
 
-    // 発生範囲（中心座標からの ± オフセット幅）
-    float rangeX = 40.0f;               // X方向の広がり（-rangeX ～ +rangeX）
-    float rangeY = 20.0f;               // Y方向の広がり（-rangeY ～ +rangeY）
+    float rangeX = 40.0f;
+    float rangeY = 20.0f;
 
-    // 上昇速度の範囲
     float minSpeedY = 1.5f;
     float maxSpeedY = 3.5f;
-
-    // 横揺れ（X方向速度）の範囲
     float minSpeedX = -0.5f;
     float maxSpeedX = 0.5f;
 
-    // 大きさ（スケール）の範囲
     float minScale = 0.4f;
     float maxScale = 0.9f;
 
-    // 回転・寿命・減衰
-    float initialAngle = 0.0f;          // 初期角度（ラジアン）
-    float maxVAngle = 0.0f;             // 回転速度の最大幅（0.0f なら回転しない）
-    int minLife = 30;                   // 最短生存フレーム
-    int maxLife = 60;                   // 最長生存フレーム
-    float damping = 0.98f;              // 減衰率（1.0f で減速なし、0.98f でゆるやかに減速）
+    float initialAngle = 0.0f;
+    float maxVAngle = 0.0f;
+    int minLife = 30;
+    int maxLife = 60;
+    float damping = 0.98f;
 
-    unsigned int color = 0xFFFFFFFF;    // 色（RGBA）
+    unsigned int color = 0xFFFFFFFF;
+    mutable float spawnAccumulator = 0.0f;
+};
 
-    // 内部計算用（1フレーム未満の端数を蓄積するカウンター）
+// コマアニメーション付きエフェクトの汎用設定パラメータ
+struct AnimatedParticleParams {
+    int graphHandle = 0;
+    int texWidth = 64;                  // 1コマの幅
+    int texHeight = 64;                 // 1コマの高さ
+    int frameCount = 4;                 // 総コマ数（横に並んでいる数）
+    int frameDuration = 3;              // 1コマを何フレーム表示するか（例: 4コマ×3F = 12Fで再生完了）
+
+    float spawnPerSecond = 8.0f;        // 1秒あたりの発生数
+
+    // 発生範囲（中心座標からの ± オフセット幅）
+    float rangeX = 32.0f;
+    float rangeY = 32.0f;
+
+    // 移動速度（雷などその場に出すなら 0.0f、炎など昇らせるなら Y を設定）
+    float minSpeedX = 0.0f;
+    float maxSpeedX = 0.0f;
+    float minSpeedY = 0.0f;
+    float maxSpeedY = 0.0f;
+    float damping = 1.0f;
+
+    // 大きさ・角度・色
+    float minScale = 0.8f;
+    float maxScale = 1.2f;
+    float minAngle = 0.0f;              // 初期角度の最小値（ラジアン）
+    float maxAngle = 0.0f;              // 初期角度の最大値（雷なら 0 ～ 6.28f でランダム向き）
+    bool fadeOut = false;               // 雷や炎はクッキリ見せるためデフォルト false
+
+    unsigned int color = 0xFFFFFFFF;
+
+    // 内部計算用
     mutable float spawnAccumulator = 0.0f;
 };
 
 class Effect {
 public:
     static constexpr int kMaxParticles = 256;
-    static constexpr float kDeltaTime = 1.0f / 60.0f; // 60FPS基準の1フレーム時間
+    static constexpr float kDeltaTime = 1.0f / 60.0f;
 
     void Initialize();
     void Update();
@@ -75,11 +109,17 @@ public:
         unsigned int color = 0xFFFFFFFF
     );
 
-    // 毎フレーム呼び出すことで、params.spawnPerSecond に応じたペースで生成する
     void SpawnRisingParticles(
         float centerX,
         float centerY,
         const RisingParticleParams& params
+    );
+
+    // 指定範囲内のランダムな位置にコマアニメエフェクトを生成
+    void SpawnAnimatedParticles(
+        float centerX,
+        float centerY,
+        const AnimatedParticleParams& params
     );
 
 private:
