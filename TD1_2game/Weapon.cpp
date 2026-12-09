@@ -295,6 +295,10 @@ bool Weapon::AddElectric()
 		electricGauge_ = electric.gaugeMax;
 		isCharged_ = true;
 		chargedFramesLeft_ = electric.chargedFrames;
+		// 最大になった音
+		if (sound_) {
+			sound_->PlaySE(SE::WeaponCharge, 0.5f);
+		}
 	}
 	return true;
 }
@@ -306,7 +310,11 @@ void Weapon::UpdateElectric()
 	// 帯電が終わったら、ゲージを0に戻して、また溜められるようにする
 	if (isCharged_) {
 		--chargedFramesLeft_;
-		if (chargedFramesLeft_ <= 0) {
+		if (chargedFramesLeft_ > 0 && electric.chargedFrames > 0) {
+			const float ratio = static_cast<float>(chargedFramesLeft_) / static_cast<float>(electric.chargedFrames);
+			electricGauge_ = electric.gaugeMax * ratio;
+		}
+		else {
 			chargedFramesLeft_ = 0;
 			isCharged_ = false;
 			electricGauge_ = 0.0f;
