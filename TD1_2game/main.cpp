@@ -515,9 +515,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 #pragma region 敵の攻撃力
 
 	// ----EnemySpark----
-	const float kBoss1ShotDamage = 5.0f;//単発弾のダメージ
+	const float kBoss1ShotDamage = 4.0f;//単発弾のダメージ
 	//const float kBoss1BeamDamage = 5.0f;// これはEnemySpark.hで書いてある
-	const float kBoss1HomingDamage = 8.0f;//誘導弾のダメージ
+	const float kBoss1HomingDamage = 5.0f;//誘導弾のダメージ
 
 	// ----EnemyCloud----
 	const float kBoss2ShotDamage = 8.0f;//単発弾のダメージ

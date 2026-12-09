@@ -646,8 +646,8 @@ bool EnemySpark::HitsWeapon(const Rect& weaponRect) const
 
 int EnemySpark::BreakBeamNodes(const Rect& weaponRect)
 {
-	// 起点が出ている間(飛び出し・貯め・発射)は壊せる
-	if (state_ != State::BeamSpawn && state_ != State::BeamCharge && state_ != State::BeamFire) { return 0; }
+	// 起点が出きったあと(貯め・発射中)だけ壊せる
+	if (state_ != State::BeamCharge && state_ != State::BeamFire) { return 0; }
 
 	int broken = 0;
 	for (BeamNode& node : beamNodes_) {

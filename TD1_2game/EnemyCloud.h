@@ -164,13 +164,13 @@ private:
 	static constexpr int kOrbitChance = 30;                      // ②電気玉
 	static constexpr int kSplitChance = 15;                      // ③分裂   (残りが④雷)
 	// 分裂中(③は選ばれない): ①35% / ②30% / ④35%
-	static constexpr int kSplitShotChance = 35;
+	static constexpr int kSplitShotChance = 40;
 	static constexpr int kSplitOrbitChance = 30;
 
 	// ---- ①単発弾 ----
 	static constexpr int kShotChargeFrames = 20;                 // 撃つ前の溜め
 	static constexpr int kShotRecoverFrames = 25;                // 撃った後の硬直
-	static constexpr float kBulletSpeed = 15.0f;                 // 弾の速さ
+	static constexpr float kBulletSpeed = 20.0f;                 // 弾の速さ
 	static constexpr float kBulletLength = 128.0f;                // 弾の長さ(進む向き)
 	static constexpr float kBulletWidth = 32.0f;                 // 弾の幅
 	static constexpr int kBulletLife = 360;                      // 弾が消えるまでのフレーム
